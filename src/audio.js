@@ -19,6 +19,8 @@ export function createAudio() {
   let laserActive = false;
   let lastLaserRefundAt = -1;
   let lastBlasterRefundAt = -1;
+  let lastSwordBuffAt = -1;
+  let lastGlaiveIgniteAt = -1;
 
   function ensureContext() {
     if (ctx) return ctx;
@@ -240,6 +242,28 @@ export function createAudio() {
     playNoiseBurst({ duration: 0.024, freqStart: 3600, freqEnd: 1800, filterType: 'bandpass', q: 3.4, gain: 0.026 });
   }
 
+  function playSwordBuff() {
+    if (!isReady()) return;
+    const now = ctx.currentTime;
+    if (lastSwordBuffAt >= 0 && now - lastSwordBuffAt < 0.25) return;
+    lastSwordBuffAt = now;
+    playTone({ type: 'triangle', f0: 293.66, f1: 587.33, duration: 0.28, gain: 0.18, attack: 0.01 });
+    playTone({ type: 'sawtooth', f0: 440, f1: 880, duration: 0.22, gain: 0.075, attack: 0.012, delay: 0.03 });
+    playTone({ type: 'sine', f0: 880, f1: 1174.66, duration: 0.24, gain: 0.08, attack: 0.008, delay: 0.06 });
+    playNoiseBurst({ duration: 0.2, freqStart: 1200, freqEnd: 3400, filterType: 'bandpass', q: 2.2, gain: 0.13 });
+  }
+
+  function playGlaiveIgnite() {
+    if (!isReady()) return;
+    const now = ctx.currentTime;
+    if (lastGlaiveIgniteAt >= 0 && now - lastGlaiveIgniteAt < 0.25) return;
+    lastGlaiveIgniteAt = now;
+    playNoiseBurst({ duration: 0.26, freqStart: 680, freqEnd: 2400, filterType: 'bandpass', q: 1.4, gain: 0.22 });
+    playNoiseBurst({ duration: 0.18, freqStart: 3200, freqEnd: 920, filterType: 'bandpass', q: 2.4, gain: 0.1, delay: 0.05 });
+    playTone({ type: 'triangle', f0: 220, f1: 132, duration: 0.22, gain: 0.15, attack: 0.006 });
+    playTone({ type: 'sine', f0: 520, f1: 780, duration: 0.14, gain: 0.06, attack: 0.004, delay: 0.04 });
+  }
+
   function handleEvents(events) {
     if (!events || !events.length || !isReady()) return;
 
@@ -276,6 +300,10 @@ export function createAudio() {
           playNoiseBurst({ duration: 0.22, freqStart: 3200, freqEnd: 620, filterType: 'bandpass', q: 2.8, gain: 0.22 });
           playTone({ type: 'sawtooth', f0: 440, f1: 1180, duration: 0.09, gain: 0.09, attack: 0.004 });
           playTone({ type: 'triangle', f0: 980, f1: 180, duration: 0.18, gain: 0.12, attack: 0.005, delay: 0.05 });
+          break;
+        }
+        case 'sword_buff': {
+          playSwordBuff();
           break;
         }
         case 'bolt_ricochet': {
@@ -380,6 +408,10 @@ export function createAudio() {
         case 'glaive_recall': {
           playNoiseBurst({ duration: 0.12, freqStart: 920, freqEnd: 2900, filterType: 'bandpass', q: 2.8, gain: 0.14 });
           playTone({ type: 'sine', f0: 420, f1: 920, duration: 0.1, gain: 0.08, attack: 0.003 });
+          break;
+        }
+        case 'glaive_ignite': {
+          playGlaiveIgnite();
           break;
         }
         case 'glaive_storm': {
@@ -561,6 +593,8 @@ export function createAudio() {
     updateLaser,
     playLaserRefund,
     playBlasterRefund,
+    playSwordBuff,
+    playGlaiveIgnite,
     handleEvents,
     stopAll,
   };

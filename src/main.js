@@ -72,6 +72,7 @@ const els = {
   hudWaveBarFill: document.getElementById('hud-wave-bar-fill'),
   hudScore: document.getElementById('hud-score'),
   hudBest: document.getElementById('hud-best'),
+  hudClassBadge: document.getElementById('hud-class-badge'),
   hudClassName: document.getElementById('hud-class-name'),
   hudHpWrap: document.querySelector('.dock-hp'),
   hudHpText: document.getElementById('hud-hp-text'),
@@ -185,6 +186,8 @@ const uiCache = {
   weaponMagSize: -1,
   weaponLowAmmo: null,
   weaponStorm: null,
+  weaponIgnited: null,
+  swordOverdrive: null,
   weaponRefund: null,
   weaponBlasterRefund: null,
   specialText: '',
@@ -548,9 +551,11 @@ function syncUI(dt) {
     let wReloading = false;
     let wLowAmmo = false;
     let wStorm = false;
+    let wIgnited = false;
     let wRefund = false;
     let wBlasterRefund = false;
     let wShatterReady = false;
+    let swordOverdrive = false;
 
     const cid = state.player.classId;
     if (cid === 'laser') {
@@ -586,6 +591,7 @@ function syncUI(dt) {
       wLabel = 'CLEAVE';
       wReady = timer <= 0.001;
       wText = wReady ? 'READY' : `${timer.toFixed(2)}s`;
+      swordOverdrive = Boolean(w.specialActive || w.swordBuffActive);
     } else if (cid === 'blaster') {
       lastHudLaserCharge = null;
       laserRefundFlashTimer = 0;
@@ -662,12 +668,15 @@ function syncUI(dt) {
       lastHudBlasterSpecialCd = null;
       blasterRefundFlashTimer = 0;
       const cryoDef = CLASSES.cryo;
-      const snapR = cryoDef.specialRadius ?? 440;
       const thresh = cryoDef.specialPrimedThreshold ?? 0.45;
+      const snap = getSnapshot(state);
       let primed = 0;
-      for (let i = 0; i < state.enemies.length; i++) {
-        const e = state.enemies[i];
-        if (Math.hypot(e.x - state.player.x, e.y - state.player.y) <= snapR + (e.radius || 0)) {
+      if (snap && snap.weapon && typeof snap.weapon.primedCount === 'number' && Number.isFinite(snap.weapon.primedCount)) {
+        primed = Math.max(0, Math.floor(snap.weapon.primedCount));
+      } else {
+        for (let i = 0; i < state.enemies.length; i++) {
+          const e = state.enemies[i];
+          if (!e || e.orphaned || (e.hp !== undefined && e.hp <= 0)) continue;
           if ((e.freezeTimer || 0) > 0 || (e.chill || 0) >= thresh) primed += 1;
         }
       }
@@ -706,32 +715,27 @@ function syncUI(dt) {
       blasterRefundFlashTimer = 0;
       const maxB = Math.max(1, CLASSES.glaive.maxBlades || 6);
       let docked = 0;
-      let inStorm = w.bladesInStorm || 0;
       if (state.blades) {
-        inStorm = 0;
         for (let i = 0; i < state.blades.length; i++) {
-          const bs = state.blades[i].state;
-          if (bs === 'orbit') docked += 1;
-          else if (bs === 'storm') inStorm += 1;
+          if (state.blades[i].state === 'orbit') docked += 1;
         }
-      } else if (w.bladesActive !== undefined) {
-        docked = w.bladesDocked ?? 0;
-        inStorm = Math.max(inStorm, w.bladesActive - docked);
+      } else if (w.bladesDocked !== undefined) {
+        docked = w.bladesDocked;
       }
-      const activeTotal = Math.min(maxB, docked + inStorm);
-      wStorm = inStorm > 0 || Boolean(w.specialActive);
-      const displayCount = wStorm ? (activeTotal > 0 ? activeTotal : maxB) : Math.min(maxB, docked);
-      wLabel = wStorm ? 'STORM' : 'BLADES';
-      wText = `${displayCount} / ${maxB}`;
-      wRatio = displayCount / maxB;
+      docked = Math.max(0, Math.min(maxB, docked));
+      wIgnited = Boolean(w.specialActive || w.glaiveFireActive);
+      wStorm = false;
+      wLabel = 'BLADES';
+      wText = `${docked} / ${maxB}`;
+      wRatio = docked / maxB;
       wMagView = true;
-      wReady = displayCount === maxB;
-      if (maxB !== uiCache.weaponMagSize || displayCount !== uiCache.weaponAmmo) {
+      wReady = docked === maxB;
+      if (maxB !== uiCache.weaponMagSize || docked !== uiCache.weaponAmmo) {
         ensureMagPips(maxB);
         uiCache.weaponMagSize = maxB;
-        uiCache.weaponAmmo = displayCount;
+        uiCache.weaponAmmo = docked;
         for (let i = 0; i < magPipEls.length; i++) {
-          magPipEls[i].classList.toggle('is-filled', i < displayCount);
+          magPipEls[i].classList.toggle('is-filled', i < docked);
         }
       }
     }
@@ -774,6 +778,14 @@ function syncUI(dt) {
       uiCache.weaponStorm = wStorm;
       els.hudWeaponWrap.classList.toggle('is-storm', wStorm);
     }
+    if (wIgnited !== uiCache.weaponIgnited) {
+      uiCache.weaponIgnited = wIgnited;
+      els.hudWeaponWrap.classList.toggle('is-ignited', wIgnited);
+    }
+    if (els.hudClassBadge && swordOverdrive !== uiCache.swordOverdrive) {
+      uiCache.swordOverdrive = swordOverdrive;
+      els.hudClassBadge.classList.toggle('is-overdrive', swordOverdrive);
+    }
     if (wRefund !== uiCache.weaponRefund) {
       uiCache.weaponRefund = wRefund;
       els.hudWeaponWrap.classList.toggle('is-refund', wRefund);
@@ -791,7 +803,7 @@ function syncUI(dt) {
     if (els.hudSpecialWrap && els.hudSpecialText && els.hudSpecialFill) {
       const sCd = Math.max(0, w.specialCooldown || 0);
       const sMaxCd = Math.max(0.01, w.specialMaxCooldown || 3.5);
-      const sActive = Boolean(w.specialActive || (w.specialTimer && w.specialTimer > 0.001));
+      const sActive = Boolean(w.specialActive || w.swordBuffActive || w.glaiveFireActive || (w.specialTimer && w.specialTimer > 0.001));
       const sReady = !sActive && sCd <= 0.001;
       const sCooling = !sActive && !sReady;
       const sRatio = sActive || sReady ? 1 : Math.max(0, Math.min(1, 1 - sCd / sMaxCd));

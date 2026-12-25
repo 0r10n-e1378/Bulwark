@@ -210,6 +210,7 @@ function engCreateWeaponState(classId) {
     // Tesla state
     teslaTimer: 0,
     pendingStrikes: [],
+    lastStormTargetId: -1,
     // Cryo state
     cryoFiring: false,
     cryoRange: cryoDef.range,
@@ -268,6 +269,9 @@ function engApplyClassToPlayer(state, classId) {
   player.radius = def.radius;
   player.maxHp = def.maxHp;
   player.hp = def.maxHp;
+  player.dashTimer = 0;
+  player.isPhaseDash = false;
+  player.phaseHitIds = null;
   player.weapon = engCreateWeaponState(validId);
   engClearClassEntities(state);
 }
@@ -280,6 +284,8 @@ function engResetDashState(player) {
   player.dashDirX = 0;
   player.dashDirY = 0;
   player.afterimageTimer = 0;
+  player.isPhaseDash = false;
+  player.phaseHitIds = null;
 }
 
 function engRebuildFlowField(state, force = false) {
@@ -714,8 +720,8 @@ function engCountSpawnerMinions(state, spawnerId) {
 function engSpawnHiveMinion(state, spawner, events) {
   const hiveDef = ENEMY_TYPES.spawner;
   if (!hiveDef) return null;
-  const minionType = hiveDef.minionType || 'swarm';
-  const mDef = ENEMY_TYPES[minionType] || ENEMY_TYPES.swarm;
+  const minionType = hiveDef.minionType || 'runner';
+  const mDef = ENEMY_TYPES[minionType] || ENEMY_TYPES.runner;
   const r = mDef.radius;
   const minR = hiveDef.spawnRadiusMin ?? 34;
   const maxR = hiveDef.spawnRadiusMax ?? 52;
@@ -1091,11 +1097,7 @@ function engDetonatePlayerAoE(state, x, y, radius, centerDmg, minDmg, knockback,
 }
 
 function engIsPlayerInvulnerable(player) {
-  return (
-    player.dashTimer > 0 ||
-    player.invulnTimer > 0 ||
-    (player.classId === 'sword' && player.weapon && player.weapon.specialActive)
-  );
+  return player.dashTimer > 0 || player.invulnTimer > 0;
 }
 
 function engHurtPlayer(state, damage, sourceX, sourceY, events) {
@@ -1149,6 +1151,7 @@ function engHurtPlayer(state, damage, sourceX, sourceY, events) {
     state.mode = GAME_STATES.GAME_OVER;
     player.weapon.firing = false;
     player.weapon.specialActive = false;
+    player.weapon.specialTimer = 0;
     player.weapon.cryoFiring = false;
     player.weapon.laserHitPoints = [];
     if (state.score > state.bestScore) {
@@ -1469,15 +1472,22 @@ function engTriggerLaserSpecial(state, _aimInfo, events) {
 }
 
 // =========================================================================
-// CLASS 2: SWORD — Crescent cleave + wall-phasing invincible Phase Dash
+// CLASS 2: SWORD — Crescent cleave + Space Phase Dash + Overdrive special
 // =========================================================================
+
+function engSwordPhaseDashWidth(def = CLASSES.sword) {
+  if (def && def.radiusRange && def.arcAngle) {
+    return 2 * def.radiusRange * Math.sin(def.arcAngle * 0.5);
+  }
+  return (def && def.phaseDashWidth) || 223;
+}
 
 function engUpdateSwordWeapon(state, _dt, input, events) {
   const player = state.player;
   const w = player.weapon;
   const def = CLASSES.sword;
 
-  if (w.specialActive) {
+  if (player.isPhaseDash && player.dashTimer > 0) {
     w.firing = false;
     return;
   }
@@ -1485,8 +1495,15 @@ function engUpdateSwordWeapon(state, _dt, input, events) {
   const wantsSwing = Boolean(input && (input.mouseDown || input.mousePressed));
 
   if (wantsSwing && w.swordTimer <= 0) {
-    w.swordTimer = def.cooldown;
-    w.swordActiveTimer = def.swingDuration;
+    const buffed = Boolean(w.specialActive);
+    const atkSpdMult = buffed ? (def.specialAttackSpeedMult ?? 1.55) : 1;
+    const dmgMult = buffed ? (def.specialDamageMult ?? 1.50) : 1;
+    const effCooldown = def.cooldown / atkSpdMult;
+    const effSwingDur = buffed ? def.swingDuration / 1.28 : def.swingDuration;
+    const effDamage = buffed ? Math.round(def.damage * dmgMult) : def.damage;
+
+    w.swordTimer = effCooldown;
+    w.swordActiveTimer = effSwingDur;
     w.recoil = 0.6;
 
     const swingDir = w.swordDir;
@@ -1499,10 +1516,11 @@ function engUpdateSwordWeapon(state, _dt, input, events) {
       arcAngle: def.arcAngle,
       radius: def.radiusRange,
       dir: swingDir,
+      buffed,
       age: 0,
-      duration: def.swingDuration + 0.05,
+      duration: effSwingDur + 0.05,
     });
-    events.push({ type: 'sword_swing', x: player.x, y: player.y, angle: player.angle, dir: swingDir });
+    events.push({ type: 'sword_swing', x: player.x, y: player.y, angle: player.angle, dir: swingDir, buffed });
 
     engPushDecal(state, {
       kind: 'slash',
@@ -1546,24 +1564,24 @@ function engUpdateSwordWeapon(state, _dt, input, events) {
         e.y = shove.y;
       }
 
-      engSpawnBurst(state, e.x, e.y, 9, {
+      engSpawnBurst(state, e.x, e.y, buffed ? 11 : 9, {
         color: PALETTE.swordCore,
-        altColor: PALETTE.swordSpark,
+        altColor: buffed ? '#ffe89c' : PALETTE.swordSpark,
         speedMin: 110,
         speedMax: 300,
         lifeMin: 0.14,
         lifeMax: 0.3,
         sizeMin: 2,
-        sizeMax: 4.2,
+        sizeMax: buffed ? 4.6 : 4.2,
         angle: Math.atan2(ky, kx),
         spread: 1.5,
         drag: 6,
         kind: 'spark',
       });
-      events.push({ type: 'sword_hit', x: e.x, y: e.y, damage: def.damage });
-      engDamageEnemy(state, idx, def.damage, 'sword', events, {
-        color: PALETTE.swordBlade,
-        scale: 1.12,
+      events.push({ type: 'sword_hit', x: e.x, y: e.y, damage: effDamage });
+      engDamageEnemy(state, idx, effDamage, 'sword', events, {
+        color: buffed ? PALETTE.swordCore : PALETTE.swordBlade,
+        scale: buffed ? 1.24 : 1.12,
         hurtFlash: 0.16,
       });
     }
@@ -1583,70 +1601,73 @@ function engTriggerSwordSpecial(state, _aimInfo, events) {
   const player = state.player;
   const w = player.weapon;
   const def = CLASSES.sword;
-  const duration = def.specialDashDuration ?? 0.19;
-  const grace = def.specialGraceTail ?? 0.1;
+  const dur = def.specialDuration ?? 4.0;
 
-  w.specialCooldown = def.specialCooldown ?? 3.3;
+  w.specialCooldown = def.specialCooldown ?? 8.0;
   w.specialMaxCooldown = w.specialCooldown;
-  w.specialTimer = duration;
+  w.specialTimer = dur;
   w.specialActive = true;
-  w.phaseDirX = Math.cos(player.angle);
-  w.phaseDirY = Math.sin(player.angle);
-  w.phaseHitIds = new Set();
 
-  player.invulnTimer = Math.max(player.invulnTimer, duration + grace);
-  w.swordDir = -w.swordDir;
-
-  engSpawnBurst(state, player.x, player.y, 12, {
-    color: PALETTE.swordCore,
-    altColor: PALETTE.swordBlade,
-    speedMin: 80,
-    speedMax: 240,
-    lifeMin: 0.16,
-    lifeMax: 0.32,
-    sizeMin: 2.0,
-    sizeMax: 4.0,
-    angle: player.angle + Math.PI,
-    spread: 1.5,
-    drag: 5.5,
-    kind: 'spark',
+  engPushShockwave(state, {
+    x: player.x,
+    y: player.y,
+    radius: 14,
+    maxRadius: 76,
+    life: 0.3,
+    maxLife: 0.3,
+    color: def.accent,
+    kind: 'sword_buff',
   });
-  engAddShake(state, 4.0);
-  events.push({ type: 'sword_phase_dash', x: player.x, y: player.y, angle: player.angle });
+  engAddShake(state, 2.8);
+  events.push({ type: 'sword_buff', x: player.x, y: player.y, duration: dur });
 }
 
-function engTickSwordSpecial(state, dt, events) {
+function engTickSwordSpecial(state, dt, _events) {
+  const w = state.player.weapon;
+  if (!w.specialActive) return;
+  w.specialTimer = Math.max(0, w.specialTimer - dt);
+  if (w.specialTimer <= 0) {
+    w.specialActive = false;
+    w.specialTimer = 0;
+  }
+}
+
+function engTickSwordPhaseDash(state, dt, events) {
   const player = state.player;
   const w = player.weapon;
-  if (!w.specialActive) return;
-
   const def = CLASSES.sword;
   const speed = def.specialDashSpeed ?? 1380;
-  const dmg = def.specialDashDamage ?? 135;
-  const halfW = (def.specialDashWidth ?? 40) * 0.5;
+  const buffed = Boolean(w.specialActive);
+  const baseDmg = def.specialDashDamage ?? 135;
+  const dmg = buffed ? Math.round(baseDmg * (def.specialDamageMult ?? 1.50)) : baseDmg;
+  const phaseW = engSwordPhaseDashWidth(def);
+  const halfW = phaseW * 0.5;
   const kbForce = def.specialDashKnockback ?? 260;
 
   const prevX = player.x;
   const prevY = player.y;
-  const stepDt = Math.min(dt, w.specialTimer);
-  w.specialTimer = Math.max(0, w.specialTimer - dt);
+  const stepDt = Math.min(dt, player.dashTimer);
+  player.dashTimer = Math.max(0, player.dashTimer - dt);
 
   const minBound = 2 * TILE_SIZE + player.radius;
   const maxBoundX = state.map.width - 2 * TILE_SIZE - player.radius;
   const maxBoundY = state.map.height - 2 * TILE_SIZE - player.radius;
-  player.x = engClamp(prevX + w.phaseDirX * speed * stepDt, minBound, maxBoundX);
-  player.y = engClamp(prevY + w.phaseDirY * speed * stepDt, minBound, maxBoundY);
-  player.vx = w.phaseDirX * def.speed;
-  player.vy = w.phaseDirY * def.speed;
+  player.x = engClamp(prevX + player.dashDirX * speed * stepDt, minBound, maxBoundX);
+  player.y = engClamp(prevY + player.dashDirY * speed * stepDt, minBound, maxBoundY);
+  const effMoveSpeed = buffed ? def.speed * (def.specialSpeedMult ?? 1.35) : def.speed;
+  player.vx = player.dashDirX * effMoveSpeed;
+  player.vy = player.dashDirY * effMoveSpeed;
 
   engPushPhaseTrail(state, {
     x0: prevX,
     y0: prevY,
     x1: player.x,
     y1: player.y,
+    width: phaseW,
+    buffed,
     life: 0.34,
     maxLife: 0.34,
-    color: PALETTE.swordBlade,
+    color: buffed ? '#ffe89c' : PALETTE.swordBlade,
   });
   engPushAfterimage(state, {
     x: prevX,
@@ -1657,15 +1678,15 @@ function engTickSwordSpecial(state, dt, events) {
     maxLife: 0.24,
   });
 
-  if (!w.phaseHitIds) w.phaseHitIds = new Set();
+  if (!player.phaseHitIds) player.phaseHitIds = new Set();
   const hits = [];
   for (let i = 0; i < state.enemies.length; i++) {
     const e = state.enemies[i];
-    if (w.phaseHitIds.has(e.id)) continue;
+    if (e.orphaned || e.hp <= 0 || player.phaseHitIds.has(e.id)) continue;
     const hitR = halfW + e.radius;
     const c = engClosestPointOnSeg(prevX, prevY, player.x, player.y, e.x, e.y);
     if (c.distSq <= hitR * hitR) {
-      w.phaseHitIds.add(e.id);
+      player.phaseHitIds.add(e.id);
       hits.push(e.id);
     }
   }
@@ -1675,22 +1696,22 @@ function engTickSwordSpecial(state, dt, events) {
     if (idx < 0) continue;
     const e = state.enemies[idx];
     if (!engIsStationary(e)) {
-      e.knockVx += w.phaseDirX * kbForce;
-      e.knockVy += w.phaseDirY * kbForce;
-      const shoved = resolveCircleWalls(state.map, e.x + w.phaseDirX * 14, e.y + w.phaseDirY * 14, e.radius);
+      e.knockVx += player.dashDirX * kbForce;
+      e.knockVy += player.dashDirY * kbForce;
+      const shoved = resolveCircleWalls(state.map, e.x + player.dashDirX * 14, e.y + player.dashDirY * 14, e.radius);
       e.x = shoved.x;
       e.y = shoved.y;
     }
     engSpawnBurst(state, e.x, e.y, 10, {
       color: PALETTE.swordCore,
-      altColor: PALETTE.swordSpark,
+      altColor: buffed ? '#ffe89c' : PALETTE.swordSpark,
       speedMin: 120,
       speedMax: 310,
       lifeMin: 0.16,
       lifeMax: 0.32,
       sizeMin: 2.2,
       sizeMax: 4.5,
-      angle: Math.atan2(w.phaseDirY, w.phaseDirX),
+      angle: Math.atan2(player.dashDirY, player.dashDirX),
       spread: 1.5,
       drag: 6,
       kind: 'spark',
@@ -1698,7 +1719,7 @@ function engTickSwordSpecial(state, dt, events) {
     events.push({ type: 'sword_hit', x: e.x, y: e.y, damage: dmg });
     engDamageEnemy(state, idx, dmg, 'sword_phase', events, {
       color: PALETTE.swordCore,
-      scale: 1.24,
+      scale: buffed ? 1.32 : 1.24,
       hurtFlash: 0.18,
     });
   }
@@ -1708,12 +1729,12 @@ function engTickSwordSpecial(state, dt, events) {
     engAddShake(state, 6.8);
   }
 
-  if (w.specialTimer <= 0) {
-    w.specialActive = false;
-    w.phaseHitIds = null;
+  if (player.dashTimer <= 0) {
+    player.isPhaseDash = false;
+    player.phaseHitIds = null;
 
     if (circleHitsWall(state.map, player.x, player.y, player.radius)) {
-      const safe = findSafeFloorNear(state.map, player.x, player.y, player.radius, w.phaseDirX, w.phaseDirY, 180);
+      const safe = findSafeFloorNear(state.map, player.x, player.y, player.radius, player.dashDirX, player.dashDirY, 180);
       if (safe) {
         player.x = safe.x;
         player.y = safe.y;
@@ -2331,87 +2352,218 @@ function engUpdateTeslaWeapon(state, _dt, input, events) {
   }
 }
 
-function engFireStormCallStrike(state, anchorX, anchorY, events) {
+function engFireStormCallStrike(state, fallbackX, fallbackY, events) {
+  const player = state.player;
+  const w = player.weapon;
   const def = CLASSES.tesla;
-  const pickR = def.specialPickRadius ?? 160;
+  const cam = state.cam;
+  const strikeR = def.specialStrikeRadius ?? 112;
+  const strikeDmg = def.specialDamage ?? 84;
   const skyOff = def.specialSkyOffsetY ?? -340;
   const killBonus = def.killBonusChains ?? 2;
   const maxTotal = def.maxTotalChainHits ?? 28;
-  let bestEnemy = null;
-  let bestDist = pickR;
+  const stunDur = def.specialStun ?? 0.35;
 
+  const vx0 = cam.x;
+  const vy0 = cam.y;
+  const vx1 = cam.x + cam.viewW;
+  const vy1 = cam.y + cam.viewH;
+
+  // Strictly on-screen live enemies only (blind off-screen invariant!)
+  const onScreen = [];
   for (let i = 0; i < state.enemies.length; i++) {
     const e = state.enemies[i];
     if (e.orphaned || e.hp <= 0) continue;
-    const d = Math.hypot(e.x - anchorX, e.y - anchorY);
-    if (d <= bestDist) {
-      bestDist = d;
-      bestEnemy = e;
+    if (e.x >= vx0 && e.x <= vx1 && e.y >= vy0 && e.y <= vy1) {
+      onScreen.push(e);
     }
   }
 
-  let sx = anchorX;
-  let sy = anchorY;
-  if (bestEnemy) {
-    sx = bestEnemy.x;
-    sy = bestEnemy.y;
+  let targetEnemy = null;
+  if (onScreen.length === 1) {
+    targetEnemy = onScreen[0];
+  } else if (onScreen.length > 1) {
+    const lastId = w.lastStormTargetId ?? -1;
+    const pool = onScreen.filter(e => e.id !== lastId);
+    const chooseFrom = pool.length > 0 ? pool : onScreen;
+    targetEnemy = chooseFrom[state.rng.int(0, chooseFrom.length - 1)];
+  }
+
+  let sx;
+  let sy;
+  if (targetEnemy) {
+    sx = targetEnemy.x;
+    sy = targetEnemy.y;
+    w.lastStormTargetId = targetEnemy.id;
   } else {
+    w.lastStormTargetId = -1;
+    const minX = Math.max(2 * TILE_SIZE, vx0);
+    const maxX = Math.min(state.map.width - 2 * TILE_SIZE, vx1);
+    const minY = Math.max(2 * TILE_SIZE, vy0);
+    const maxY = Math.min(state.map.height - 2 * TILE_SIZE, vy1);
+    const baseX = minX <= maxX ? engClamp(fallbackX ?? player.x, minX, maxX) : engClamp(player.x, 2 * TILE_SIZE, state.map.width - 2 * TILE_SIZE);
+    const baseY = minY <= maxY ? engClamp(fallbackY ?? player.y, minY, maxY) : engClamp(player.y, 2 * TILE_SIZE, state.map.height - 2 * TILE_SIZE);
     const a = state.rng.range(0, Math.PI * 2);
     const r = state.rng.range(0, def.specialJitterRadius ?? 90);
-    sx = engClamp(anchorX + Math.cos(a) * r, 2 * TILE_SIZE, state.map.width - 2 * TILE_SIZE);
-    sy = engClamp(anchorY + Math.sin(a) * r, 2 * TILE_SIZE, state.map.height - 2 * TILE_SIZE);
+    sx = minX <= maxX ? engClamp(baseX + Math.cos(a) * r, minX, maxX) : engClamp(baseX + Math.cos(a) * r, 2 * TILE_SIZE, state.map.width - 2 * TILE_SIZE);
+    sy = minY <= maxY ? engClamp(baseY + Math.sin(a) * r, minY, maxY) : engClamp(baseY + Math.sin(a) * r, 2 * TILE_SIZE, state.map.height - 2 * TILE_SIZE);
   }
 
   engPushShockwave(state, {
     x: sx,
     y: sy,
-    radius: 8,
-    maxRadius: 52,
-    life: 0.24,
-    maxLife: 0.24,
+    radius: 10,
+    maxRadius: strikeR,
+    life: 0.3,
+    maxLife: 0.3,
     color: def.accent,
-    kind: 'storm_hit',
+    kind: 'tesla_storm',
+    seed: engFireTrailSeed(sx, sy, targetEnemy ? targetEnemy.id : 0),
   });
-  engSpawnBurst(state, sx, sy, 10, {
+  engPushArc(state, {
+    points: engBuildJaggedPoints(state, sx + state.rng.range(-18, 18), sy + skyOff, sx, sy, 7, 18),
+    life: 0.3,
+    maxLife: 0.3,
+    color: def.accent,
+    coreColor: '#ffffff',
+    width: 5.4,
+  });
+  engSpawnBurst(state, sx, sy, 14, {
     color: '#f6ffd6',
     altColor: def.accent,
-    speedMin: 80,
-    speedMax: 220,
-    lifeMin: 0.14,
-    lifeMax: 0.28,
-    sizeMin: 2.0,
-    sizeMax: 4.0,
+    speedMin: 95,
+    speedMax: 260,
+    lifeMin: 0.16,
+    lifeMax: 0.32,
+    sizeMin: 2.2,
+    sizeMax: 4.4,
     kind: 'spark',
   });
-  engAddShake(state, 3.6);
-  events.push({ type: 'tesla_storm', x: sx, y: sy });
+  engAddShake(state, 4.8);
+  events.push({ type: 'tesla_storm', x: sx, y: sy, radius: strikeR, targetId: targetEnemy ? targetEnemy.id : null });
 
-  if (bestEnemy) {
-    engPushArc(state, {
-      points: engBuildJaggedPoints(state, sx + state.rng.range(-18, 18), sy + skyOff, sx, sy, 7, 18),
-      life: 0.28,
-      maxLife: 0.28,
-      color: def.accent,
-      coreColor: '#ffffff',
-      width: 4.8,
-    });
-    const idx = state.enemies.findIndex(e => e.id === bestEnemy.id);
-    if (idx >= 0) {
-      if (!engIsStationary(bestEnemy)) {
-        bestEnemy.stunTimer = Math.max(bestEnemy.stunTimer || 0, def.specialStun ?? 0.35);
+  // True AoE sky strike blast hitting ALL live enemies inside strikeR + e.radius
+  const aoeIds = [];
+  let closestId = null;
+  let closestDist = Infinity;
+  for (let i = 0; i < state.enemies.length; i++) {
+    const e = state.enemies[i];
+    if (e.orphaned || e.hp <= 0) continue;
+    const d = Math.hypot(e.x - sx, e.y - sy);
+    if (d <= strikeR + e.radius) {
+      aoeIds.push(e.id);
+      if (d < closestDist) {
+        closestDist = d;
+        closestId = e.id;
       }
-      let remainingJumps = def.specialChainCount ?? 3;
-      const primaryKilled = engDamageEnemy(state, idx, def.specialDamage ?? 48, 'tesla_storm', events, {
-        color: '#f6ffd6',
-        scale: 1.18,
+    }
+  }
+
+  const primaryId = targetEnemy ? targetEnemy.id : closestId;
+  let remainingJumps = def.specialChainCount ?? 3;
+  let aoeKills = 0;
+
+  for (let t = 0; t < aoeIds.length; t++) {
+    const eid = aoeIds[t];
+    const idx = state.enemies.findIndex(e => e.id === eid);
+    if (idx < 0) continue;
+    const e = state.enemies[idx];
+    if (e.orphaned || e.hp <= 0) continue;
+    if (!engIsStationary(e)) {
+      e.stunTimer = Math.max(e.stunTimer || 0, stunDur);
+    }
+    const isPrimary = eid === primaryId;
+    const killed = engDamageEnemy(state, idx, strikeDmg, 'tesla_storm', events, {
+      color: isPrimary ? '#f6ffd6' : def.accent,
+      scale: isPrimary ? 1.2 : 1.02,
+    });
+    if (killed) aoeKills += 1;
+  }
+
+  if (aoeKills > 0) {
+    remainingJumps += aoeKills * killBonus;
+    engPushPopup(state, {
+      x: sx,
+      y: sy - 26,
+      vy: -62,
+      text: `+${aoeKills * killBonus}`,
+      color: '#eaff9c',
+      life: 0.62,
+      maxLife: 0.62,
+      scale: 0.92,
+      kind: 'bonus',
+    });
+  }
+
+  // Follow-up chain lightning starting from primary struck position (never double-hit primary on hop 0)
+  if (primaryId !== null && remainingJumps > 0) {
+    const hitIds = new Set([primaryId]);
+    let cx = sx;
+    let cy = sy;
+    let dmg = def.specialChainDamage ?? 30;
+    let chainHits = 0;
+    let zapShockwaves = 0;
+    const maxChainR = def.specialChainRange ?? def.chainRange ?? 195;
+
+    while (remainingJumps > 0 && chainHits + 1 < maxTotal) {
+      let nextE = null;
+      let nd = Infinity;
+      for (let j = 0; j < state.enemies.length; j++) {
+        const cand = state.enemies[j];
+        if (cand.orphaned || cand.hp <= 0 || hitIds.has(cand.id)) continue;
+        const d = Math.hypot(cand.x - cx, cand.y - cy);
+        if (d <= maxChainR + cand.radius * 0.5 && d < nd) {
+          nd = d;
+          nextE = cand;
+        }
+      }
+      if (!nextE) break;
+
+      remainingJumps -= 1;
+      chainHits += 1;
+      hitIds.add(nextE.id);
+      engPushArc(state, {
+        points: engBuildJaggedPoints(state, cx, cy, nextE.x, nextE.y, 4, 11),
+        life: 0.22,
+        maxLife: 0.22,
+        color: def.accent,
+        coreColor: '#f6ffd6',
+        width: Math.max(1.6, 2.8 - Math.min(4, chainHits - 1) * 0.3),
       });
-      if (primaryKilled) {
-        remainingJumps += killBonus;
+      if (!engIsStationary(nextE)) {
+        nextE.stunTimer = Math.max(nextE.stunTimer || 0, stunDur * 0.7);
+      }
+      const nx = nextE.x;
+      const ny = nextE.y;
+      const ni = state.enemies.findIndex(e => e.id === nextE.id);
+      let ck = false;
+      if (ni >= 0) {
+        ck = engDamageEnemy(state, ni, Math.round(dmg), 'tesla_storm', events, { color: def.accent, scale: 0.96 });
+        if (ck) {
+          remainingJumps += killBonus;
+          engPushPopup(state, {
+            x: nx,
+            y: ny - 24,
+            vy: -62,
+            text: `+${killBonus}`,
+            color: '#eaff9c',
+            life: 0.62,
+            maxLife: 0.62,
+            scale: 0.90,
+            kind: 'bonus',
+          });
+        }
+      }
+      const emitShockwave = zapShockwaves < ENG_TESLA_MAX_ZAP_SHOCKWAVES;
+      if (emitShockwave) zapShockwaves += 1;
+      const zapKills = engTriggerTeslaChainZap(state, nx, ny, nextE.id, events, { emitShockwave });
+      if (zapKills > 0) {
+        remainingJumps += zapKills * killBonus;
         engPushPopup(state, {
-          x: sx,
-          y: sy - 24,
+          x: nx + (ck ? 18 : 0),
+          y: ny - 24,
           vy: -62,
-          text: `+${killBonus}`,
+          text: `+${zapKills * killBonus}`,
           color: '#eaff9c',
           life: 0.62,
           maxLife: 0.62,
@@ -2420,95 +2572,10 @@ function engFireStormCallStrike(state, anchorX, anchorY, events) {
         });
       }
 
-      const hitIds = new Set([bestEnemy.id]);
-      let cx = sx;
-      let cy = sy;
-      let dmg = 30;
-      let chainHits = 0;
-      let zapShockwaves = 0;
-      const maxChainR = def.specialChainRange ?? def.chainRange ?? 195;
-
-      while (remainingJumps > 0 && chainHits + 1 < maxTotal) {
-        let nextE = null;
-        let nd = Infinity;
-        for (let j = 0; j < state.enemies.length; j++) {
-          const cand = state.enemies[j];
-          if (cand.orphaned || cand.hp <= 0 || hitIds.has(cand.id)) continue;
-          const d = Math.hypot(cand.x - cx, cand.y - cy);
-          if (d <= maxChainR + cand.radius * 0.5 && d < nd) {
-            nd = d;
-            nextE = cand;
-          }
-        }
-        if (!nextE) break;
-
-        remainingJumps -= 1;
-        chainHits += 1;
-        hitIds.add(nextE.id);
-        engPushArc(state, {
-          points: engBuildJaggedPoints(state, cx, cy, nextE.x, nextE.y, 4, 11),
-          life: 0.22,
-          maxLife: 0.22,
-          color: def.accent,
-          coreColor: '#f6ffd6',
-          width: Math.max(1.6, 2.8 - Math.min(4, chainHits - 1) * 0.3),
-        });
-        if (!engIsStationary(nextE)) {
-          nextE.stunTimer = Math.max(nextE.stunTimer || 0, (def.specialStun ?? 0.35) * 0.7);
-        }
-        const nx = nextE.x;
-        const ny = nextE.y;
-        const ni = state.enemies.findIndex(e => e.id === nextE.id);
-        let ck = false;
-        if (ni >= 0) {
-          ck = engDamageEnemy(state, ni, Math.round(dmg), 'tesla_storm', events, { color: def.accent, scale: 0.96 });
-          if (ck) {
-            remainingJumps += killBonus;
-            engPushPopup(state, {
-              x: nx,
-              y: ny - 24,
-              vy: -62,
-              text: `+${killBonus}`,
-              color: '#eaff9c',
-              life: 0.62,
-              maxLife: 0.62,
-              scale: 0.90,
-              kind: 'bonus',
-            });
-          }
-        }
-        const emitShockwave = zapShockwaves < ENG_TESLA_MAX_ZAP_SHOCKWAVES;
-        if (emitShockwave) zapShockwaves += 1;
-        const zapKills = engTriggerTeslaChainZap(state, nx, ny, nextE.id, events, { emitShockwave });
-        if (zapKills > 0) {
-          remainingJumps += zapKills * killBonus;
-          engPushPopup(state, {
-            x: nx + (ck ? 18 : 0),
-            y: ny - 24,
-            vy: -62,
-            text: `+${zapKills * killBonus}`,
-            color: '#eaff9c',
-            life: 0.62,
-            maxLife: 0.62,
-            scale: 0.90,
-            kind: 'bonus',
-          });
-        }
-
-        cx = nx;
-        cy = ny;
-        dmg = Math.max(12, dmg * (def.specialChainDecay ?? 0.8));
-      }
+      cx = nx;
+      cy = ny;
+      dmg = Math.max(12, dmg * (def.specialChainDecay ?? 0.8));
     }
-  } else {
-    engPushArc(state, {
-      points: engBuildJaggedPoints(state, sx + state.rng.range(-18, 18), sy + skyOff, sx, sy, 7, 18),
-      life: 0.26,
-      maxLife: 0.26,
-      color: def.accent,
-      coreColor: '#ffffff',
-      width: 4.2,
-    });
   }
 }
 
@@ -2519,25 +2586,19 @@ function engTriggerTeslaSpecial(state, aimInfo, events) {
   w.specialCooldown = def.specialCooldown ?? 4.5;
   w.specialMaxCooldown = w.specialCooldown;
   w.specialActive = true;
+  w.lastStormTargetId = -1;
 
-  const rawX = aimInfo ? aimInfo.aimX : player.x + Math.cos(player.angle) * 200;
-  const rawY = aimInfo ? aimInfo.aimY : player.y + Math.sin(player.angle) * 200;
-  const dx = rawX - player.x;
-  const dy = rawY - player.y;
-  const d = Math.hypot(dx, dy);
-  const maxR = def.specialMaxRange ?? 440;
-  const clamped = Math.min(d, maxR);
-  const ang = d > 0.5 ? Math.atan2(dy, dx) : player.angle;
-  const anchorX = engClamp(player.x + Math.cos(ang) * clamped, 2 * TILE_SIZE, state.map.width - 2 * TILE_SIZE);
-  const anchorY = engClamp(player.y + Math.sin(ang) * clamped, 2 * TILE_SIZE, state.map.height - 2 * TILE_SIZE);
+  // Empty-screen fallback coordinates only; live on-screen enemies always auto-target anywhere in viewport.
+  const fallbackX = aimInfo ? aimInfo.aimX : player.x + Math.cos(player.angle) * 160;
+  const fallbackY = aimInfo ? aimInfo.aimY : player.y + Math.sin(player.angle) * 160;
 
   const count = def.specialStrikes ?? 5;
   const interval = def.specialStrikeInterval ?? 0.24;
   w.pendingStrikes = [];
   for (let i = 1; i < count; i++) {
-    w.pendingStrikes.push({ x: anchorX, y: anchorY, timer: i * interval });
+    w.pendingStrikes.push({ fallbackX, fallbackY, timer: i * interval });
   }
-  engFireStormCallStrike(state, anchorX, anchorY, events);
+  engFireStormCallStrike(state, fallbackX, fallbackY, events);
   if (w.pendingStrikes.length === 0) w.specialActive = false;
 }
 
@@ -2552,7 +2613,7 @@ function engTickTeslaSpecial(state, dt, events) {
     s.timer -= dt;
     if (s.timer <= 0) {
       w.pendingStrikes.splice(i, 1);
-      engFireStormCallStrike(state, s.x, s.y, events);
+      engFireStormCallStrike(state, s.fallbackX, s.fallbackY, events);
     }
   }
   w.specialActive = w.pendingStrikes.length > 0;
@@ -2631,15 +2692,13 @@ function engUpdateCryoWeapon(state, dt, input, events) {
 
 function engCountCryoPrimed(state) {
   const def = CLASSES.cryo;
-  const r = def.specialRadius ?? 440;
   const thresh = def.specialPrimedThreshold ?? 0.45;
   let count = 0;
   for (let i = 0; i < state.enemies.length; i++) {
     const e = state.enemies[i];
-    if (Math.hypot(e.x - state.player.x, e.y - state.player.y) <= r + e.radius) {
-      if ((e.freezeTimer || 0) > 0 || (e.chill || 0) >= thresh) {
-        count += 1;
-      }
+    if (e.orphaned || e.hp <= 0) continue;
+    if ((e.freezeTimer || 0) > 0 || (e.chill || 0) >= thresh) {
+      count += 1;
     }
   }
   return count;
@@ -2653,19 +2712,25 @@ function engTriggerCryoSpecial(state, _aimInfo, events) {
   w.specialMaxCooldown = w.specialCooldown;
   w.specialActive = false;
 
-  const radius = def.specialRadius ?? 440;
-  const nearR = def.specialNearRadius ?? 165;
+  const radius = def.specialRadius ?? 340;
+  const nearR = def.specialNearRadius ?? 340;
   const thresh = def.specialPrimedThreshold ?? 0.45;
   const execFrac = def.specialExecuteThreshold ?? 0.28;
 
-  // Snapshot primed enemies BEFORE applying near pulse so state stays deterministic
+  // Snapshot ALL frozen and primed enemies across the entire map BEFORE applying near pulse
   const frozenIds = [];
   const chilledIds = [];
+  const primedSet = new Set();
   for (let i = 0; i < state.enemies.length; i++) {
     const e = state.enemies[i];
-    if (Math.hypot(e.x - player.x, e.y - player.y) > radius + e.radius) continue;
-    if ((e.freezeTimer || 0) > 0) frozenIds.push(e.id);
-    else if ((e.chill || 0) >= thresh) chilledIds.push(e.id);
+    if (e.orphaned || e.hp <= 0) continue;
+    if ((e.freezeTimer || 0) > 0) {
+      frozenIds.push(e.id);
+      primedSet.add(e.id);
+    } else if ((e.chill || 0) >= thresh) {
+      chilledIds.push(e.id);
+      primedSet.add(e.id);
+    }
   }
 
   engPushShockwave(state, {
@@ -2680,10 +2745,11 @@ function engTriggerCryoSpecial(state, _aimInfo, events) {
   });
   events.push({ type: 'cryo_snap', x: player.x, y: player.y, radius });
 
-  // Near pulse (never a dead button!)
+  // Near pulse: direct damage + chill ONLY to un-primed enemies within specialNearRadius + e.radius
   const nearTargets = [];
   for (let i = 0; i < state.enemies.length; i++) {
     const e = state.enemies[i];
+    if (e.orphaned || e.hp <= 0 || primedSet.has(e.id)) continue;
     if (Math.hypot(e.x - player.x, e.y - player.y) <= nearR + e.radius) {
       nearTargets.push(e.id);
     }
@@ -2692,13 +2758,11 @@ function engTriggerCryoSpecial(state, _aimInfo, events) {
     const idx = state.enemies.findIndex(e => e.id === nearTargets[t]);
     if (idx < 0) continue;
     const e = state.enemies[idx];
-    if (!frozenIds.includes(e.id) && !chilledIds.includes(e.id)) {
-      engApplyChill(state, e, def.specialNearChill ?? 0.4, events);
-      engDamageEnemy(state, idx, def.specialNearDamage ?? 14, 'cryo_snap', events, { color: def.accent, scale: 0.9 });
-    }
+    engApplyChill(state, e, def.specialNearChill ?? 0.4, events);
+    engDamageEnemy(state, idx, def.specialNearDamage ?? 14, 'cryo_snap', events, { color: def.accent, scale: 0.9 });
   }
 
-  // Consume & detonate every frozen target
+  // Consume & detonate every frozen target across the entire map
   for (let i = 0; i < frozenIds.length; i++) {
     const idx = state.enemies.findIndex(e => e.id === frozenIds[i]);
     if (idx < 0) continue;
@@ -2727,7 +2791,7 @@ function engTriggerCryoSpecial(state, _aimInfo, events) {
     });
   }
 
-  // Consume & burst every chilled target
+  // Consume & burst every chilled target across the entire map
   for (let i = 0; i < chilledIds.length; i++) {
     const idx = state.enemies.findIndex(e => e.id === chilledIds[i]);
     if (idx < 0) continue;
@@ -3042,18 +3106,13 @@ function engUpdateTurrets(state, dt, events) {
 }
 
 // =========================================================================
-// CLASS 8: GLAIVE — 6 orbiting throw/recall buzzsaws + Sawstorm fire-trail special
+// CLASS 8: GLAIVE — 6 orbiting throw/recall buzzsaws + Ignite fire-trail special
 // =========================================================================
 
 function engUpdateGlaiveWeapon(state, _dt, input, events) {
   const player = state.player;
   const w = player.weapon;
   const def = CLASSES.glaive;
-
-  if (w.specialActive) {
-    w.firing = false;
-    return;
-  }
 
   let dockedIdx = -1;
   for (let i = 0; i < state.blades.length; i++) {
@@ -3079,6 +3138,11 @@ function engUpdateGlaiveWeapon(state, _dt, input, events) {
       b.hoverTimer = def.hoverDuration ?? 0.85;
       b.life = 0;
       b.maxOutDist = def.maxOutDist ?? 380;
+      b.lastFireX = null;
+      b.lastFireY = null;
+      b.lastSpawnedX = null;
+      b.lastSpawnedY = null;
+      b.chainBreakPending = true;
       b.hitCooldowns = new Map();
       w.glaiveThrowTimer = 0.22;
       w.firing = true;
@@ -3090,6 +3154,7 @@ function engUpdateGlaiveWeapon(state, _dt, input, events) {
         const b = state.blades[i];
         if (b.state === 'out' || b.state === 'hover') {
           b.state = 'return';
+          b.chainBreakPending = true;
           recalled = true;
         }
       }
@@ -3129,6 +3194,7 @@ function engSpawnOrRefreshFireTrail(state, px, py, prevX, prevY, radius, fireDur
     if (dx * dx + dy * dy <= 256) {
       p.life = fireDur;
       p.maxLife = fireDur;
+      p.dps = fireDps;
       p.angle = angle;
       p.seed = engFireTrailSeed(px, py, seedIdx);
       return { status: 'refreshed', x: p.x, y: p.y, bladeId: p.bladeId ?? bladeId };
@@ -3149,6 +3215,82 @@ function engSpawnOrRefreshFireTrail(state, px, py, prevX, prevY, radius, fireDur
     chainBreak: Boolean(chainBreak),
   });
   return { status: 'pushed', x: px, y: py, bladeId };
+}
+
+function engTrailBladeFire(state, b, angleHint, fireSpacing, fireDur, fireR, fireDps) {
+  if (b.lastFireX === null || b.lastFireX === undefined) {
+    b.fireSeedSeq = (b.fireSeedSeq || 0) + 1;
+    const res = engSpawnOrRefreshFireTrail(
+      state,
+      b.x,
+      b.y,
+      b.x,
+      b.y,
+      fireR,
+      fireDur,
+      fireDps,
+      angleHint,
+      b.id * 31 + b.fireSeedSeq,
+      b.id,
+      true,
+    );
+    if (res.status === 'skipped') {
+      b.chainBreakPending = true;
+    } else {
+      b.lastSpawnedX = res.x;
+      b.lastSpawnedY = res.y;
+      b.chainBreakPending = res.status === 'refreshed' && res.bladeId !== b.id;
+    }
+    b.lastFireX = b.x;
+    b.lastFireY = b.y;
+    return;
+  }
+
+  const fdx = b.x - b.lastFireX;
+  const fdy = b.y - b.lastFireY;
+  const fdist = Math.hypot(fdx, fdy);
+  if (fdist < fireSpacing) return;
+
+  const moveAng = Math.atan2(fdy, fdx);
+  const steps = fdist > 32 ? Math.max(2, Math.ceil(fdist / fireSpacing)) : 1;
+  for (let s = 1; s <= steps; s++) {
+    const t = s / steps;
+    const px = b.lastFireX + fdx * t;
+    const py = b.lastFireY + fdy * t;
+    const hasAnchor = b.lastSpawnedX !== null && b.lastSpawnedX !== undefined;
+    const anchorDist = hasAnchor ? Math.hypot(px - b.lastSpawnedX, py - b.lastSpawnedY) : Infinity;
+    const jumpedWall =
+      !hasAnchor ||
+      b.chainBreakPending ||
+      anchorDist > 48 ||
+      !hasLineOfSight(state.map, b.lastSpawnedX, b.lastSpawnedY, px, py);
+    const prevX = jumpedWall ? px : b.lastSpawnedX;
+    const prevY = jumpedWall ? py : b.lastSpawnedY;
+    b.fireSeedSeq = (b.fireSeedSeq || 0) + 1;
+    const res = engSpawnOrRefreshFireTrail(
+      state,
+      px,
+      py,
+      prevX,
+      prevY,
+      fireR,
+      fireDur,
+      fireDps,
+      moveAng,
+      b.id * 31 + b.fireSeedSeq,
+      b.id,
+      jumpedWall,
+    );
+    if (res.status === 'skipped') {
+      b.chainBreakPending = true;
+    } else {
+      b.lastSpawnedX = res.x;
+      b.lastSpawnedY = res.y;
+      b.chainBreakPending = res.status === 'refreshed' && res.bladeId !== b.id;
+    }
+  }
+  b.lastFireX = b.x;
+  b.lastFireY = b.y;
 }
 
 function engDecayEnemyFireState(state, dt) {
@@ -3213,7 +3355,7 @@ function engUpdateFireTrails(state, dt, events) {
 
     if (hitPatch && !(e.fireTickTimer > 0)) {
       e.fireTickTimer = tickInterval;
-      const dmg = Math.max(1, Math.round((hitPatch.dps ?? gDef.fireTrailDps ?? 48) * tickInterval));
+      const dmg = Math.max(1, Math.round((hitPatch.dps ?? gDef.fireTrailDps ?? 76) * tickInterval));
       e.fireDmgAccum = (e.fireDmgAccum || 0) + dmg;
       engSpawnBurst(state, e.x, e.y, 2, {
         color: '#ff9b3d',
@@ -3249,44 +3391,37 @@ function engTriggerGlaiveSpecial(state, _aimInfo, events) {
   const player = state.player;
   const w = player.weapon;
   const def = CLASSES.glaive;
-  const dur = def.specialDuration ?? 2.8;
-  const count = def.specialBlades ?? def.maxBlades ?? 6;
+  const dur = def.specialDuration ?? 3.6;
 
-  w.specialCooldown = def.specialCooldown ?? 4.4;
+  w.specialCooldown = def.specialCooldown ?? 4.6;
   w.specialMaxCooldown = w.specialCooldown;
   w.specialTimer = dur;
   w.specialActive = true;
 
-  state.blades = [];
-  for (let i = 0; i < count; i++) {
-    const a = w.glaiveOrbitAngle + (i / count) * Math.PI * 2;
-    state.blades.push({
-      id: state.nextEntityId++,
-      x: player.x + Math.cos(a) * (def.specialOrbitRadius ?? 150),
-      y: player.y + Math.sin(a) * (def.specialOrbitRadius ?? 150),
-      vx: 0,
-      vy: 0,
-      angle: a,
-      state: 'storm',
-      orbitIndex: i,
-      hoverTimer: 0,
-      lastFireX: null,
-      lastFireY: null,
-      lastSpawnedX: null,
-      lastSpawnedY: null,
-      chainBreakPending: true,
-      wallSparkTimer: 0,
-      fireSeedSeq: i * 17,
-      life: 0,
-      maxOutDist: def.maxOutDist ?? 380,
-      startX: player.x,
-      startY: player.y,
-      hitCooldowns: new Map(),
-    });
+  // Fire-only special: keep every blade's count, state, radius, speed, and combat stats untouched.
+  for (let i = 0; i < state.blades.length; i++) {
+    const b = state.blades[i];
+    b.lastFireX = null;
+    b.lastFireY = null;
+    b.lastSpawnedX = null;
+    b.lastSpawnedY = null;
+    b.chainBreakPending = true;
+    b.wallSparkTimer = 0;
+    if (b.fireSeedSeq === undefined) b.fireSeedSeq = i * 17;
   }
 
-  engAddShake(state, 3.8);
-  events.push({ type: 'glaive_storm', x: player.x, y: player.y });
+  engPushShockwave(state, {
+    x: player.x,
+    y: player.y,
+    radius: 12,
+    maxRadius: 78,
+    life: 0.3,
+    maxLife: 0.3,
+    color: '#f28a36',
+    kind: 'glaive_ignite',
+  });
+  engAddShake(state, 2.2);
+  events.push({ type: 'glaive_ignite', x: player.x, y: player.y, duration: dur });
 }
 
 function engTickGlaiveSpecial(state, dt, _events) {
@@ -3295,7 +3430,7 @@ function engTickGlaiveSpecial(state, dt, _events) {
   w.specialTimer = Math.max(0, w.specialTimer - dt);
   if (w.specialTimer <= 0) {
     w.specialActive = false;
-    engSpawnInitialBlades(state);
+    w.specialTimer = 0;
   }
 }
 
@@ -3305,21 +3440,19 @@ function engUpdateBlades(state, dt, events) {
   const w = player.weapon;
   const def = CLASSES.glaive;
   const bladeR = def.bladeRadius ?? 14;
-  const isStorm = w.specialActive;
+  const isIgnited = Boolean(w.specialActive);
   const fireSpacing = def.fireTrailSpacing ?? 22;
   const fireDur = def.fireTrailDuration ?? 1.85;
   const fireR = def.fireTrailRadius ?? 19;
-  const fireDps = def.fireTrailDps ?? 48;
-  const stormOrbitSpd = def.specialOrbitSpeed ?? 6.2;
+  const fireDps = def.fireTrailDps ?? 76;
+  const orbitSpd = def.orbitSpeed ?? 3.4;
 
-  w.glaiveOrbitAngle += (isStorm ? stormOrbitSpd : (def.orbitSpeed ?? 3.4)) * dt;
-
-  // Count total orbit/storm slots
-  const slotCount = isStorm ? (def.specialBlades ?? def.maxBlades ?? 6) : (def.maxBlades ?? 6);
+  w.glaiveOrbitAngle += orbitSpd * dt;
+  const slotCount = def.maxBlades ?? 6;
 
   for (let i = state.blades.length - 1; i >= 0; i--) {
     const b = state.blades[i];
-    b.angle += dt * (isStorm ? 22 : b.state === 'orbit' ? 12 : 24);
+    b.angle += dt * (b.state === 'orbit' ? 12 : 24);
 
     // Tick per-enemy hit cooldowns
     if (b.hitCooldowns) {
@@ -3334,18 +3467,12 @@ function engUpdateBlades(state, dt, events) {
     let hitInterval = def.orbitHitInterval ?? 0.24;
     let hitPad = 0;
 
-    if (b.state === 'orbit' || b.state === 'storm') {
+    if (b.state === 'orbit') {
       const a = w.glaiveOrbitAngle + (b.orbitIndex / slotCount) * Math.PI * 2;
-      const r = isStorm ? (def.specialOrbitRadius ?? 150) : (def.orbitRadius ?? 52);
+      const r = def.orbitRadius ?? 52;
       b.x = player.x + Math.cos(a) * r;
       b.y = player.y + Math.sin(a) * r;
-      if (isStorm) {
-        dmg = def.specialDamage ?? 32;
-        kb = def.specialKnockback ?? 340;
-        hitInterval = def.specialHitInterval ?? 0.16;
-        hitPad = 4;
-
-        // Deterministic warm amber-gold wall-grind sparks when phasing blades overlap a wall tile
+      if (isIgnited) {
         if (circleHitsWall(state.map, b.x, b.y, 6)) {
           b.wallSparkTimer = (b.wallSparkTimer || 0) - dt;
           if (b.wallSparkTimer <= 0) {
@@ -3371,51 +3498,8 @@ function engUpdateBlades(state, dt, events) {
         } else {
           b.wallSparkTimer = 0;
         }
-
-        // Distance-based burning fire trail spawning along each storm blade path
-        if (b.lastFireX === null || b.lastFireX === undefined) {
-          const tangent = a + (stormOrbitSpd >= 0 ? Math.PI * 0.5 : -Math.PI * 0.5);
-          b.fireSeedSeq = (b.fireSeedSeq || 0) + 1;
-          const res = engSpawnOrRefreshFireTrail(state, b.x, b.y, b.x, b.y, fireR, fireDur, fireDps, tangent, b.id * 31 + b.fireSeedSeq, b.id, true);
-          if (res.status === 'skipped') {
-            b.chainBreakPending = true;
-          } else {
-            b.lastSpawnedX = res.x;
-            b.lastSpawnedY = res.y;
-            b.chainBreakPending = res.status === 'refreshed' && res.bladeId !== b.id;
-          }
-          b.lastFireX = b.x;
-          b.lastFireY = b.y;
-        } else {
-          const fdx = b.x - b.lastFireX;
-          const fdy = b.y - b.lastFireY;
-          const fdist = Math.hypot(fdx, fdy);
-          if (fdist >= fireSpacing) {
-            const moveAng = Math.atan2(fdy, fdx);
-            const steps = fdist > 32 ? Math.max(2, Math.ceil(fdist / fireSpacing)) : 1;
-            for (let s = 1; s <= steps; s++) {
-              const t = s / steps;
-              const px = b.lastFireX + fdx * t;
-              const py = b.lastFireY + fdy * t;
-              const hasAnchor = b.lastSpawnedX !== null && b.lastSpawnedX !== undefined;
-              const anchorDist = hasAnchor ? Math.hypot(px - b.lastSpawnedX, py - b.lastSpawnedY) : Infinity;
-              const jumpedWall = !hasAnchor || b.chainBreakPending || anchorDist > 48 || !hasLineOfSight(state.map, b.lastSpawnedX, b.lastSpawnedY, px, py);
-              const prevX = jumpedWall ? px : b.lastSpawnedX;
-              const prevY = jumpedWall ? py : b.lastSpawnedY;
-              b.fireSeedSeq = (b.fireSeedSeq || 0) + 1;
-              const res = engSpawnOrRefreshFireTrail(state, px, py, prevX, prevY, fireR, fireDur, fireDps, moveAng, b.id * 31 + b.fireSeedSeq, b.id, jumpedWall);
-              if (res.status === 'skipped') {
-                b.chainBreakPending = true;
-              } else {
-                b.lastSpawnedX = res.x;
-                b.lastSpawnedY = res.y;
-                b.chainBreakPending = res.status === 'refreshed' && res.bladeId !== b.id;
-              }
-            }
-            b.lastFireX = b.x;
-            b.lastFireY = b.y;
-          }
-        }
+        const tangent = a + (orbitSpd >= 0 ? Math.PI * 0.5 : -Math.PI * 0.5);
+        engTrailBladeFire(state, b, tangent, fireSpacing, fireDur, fireR, fireDps);
       }
     } else if (b.state === 'out') {
       b.life += dt;
@@ -3444,6 +3528,9 @@ function engUpdateBlades(state, dt, events) {
           b.state = 'hover';
         }
       }
+      if (isIgnited) {
+        engTrailBladeFire(state, b, Math.atan2(b.vy, b.vx), fireSpacing, fireDur, fireR, fireDps);
+      }
       dmg = 22;
       hitInterval = 0.2;
     } else if (b.state === 'hover') {
@@ -3464,8 +3551,12 @@ function engUpdateBlades(state, dt, events) {
           kind: 'spark',
         });
       }
+      if (isIgnited) {
+        engTrailBladeFire(state, b, b.angle, fireSpacing, fireDur, fireR, fireDps);
+      }
       if (b.hoverTimer <= 0 || b.life >= (def.maxOutLife ?? 2.5)) {
         b.state = 'return';
+        b.chainBreakPending = true;
       }
       dmg = def.hoverDamage ?? 26;
       hitInterval = def.hoverHitInterval ?? 0.18;
@@ -3479,12 +3570,45 @@ function engUpdateBlades(state, dt, events) {
       if (d <= (def.dockRadius ?? 28) || b.life >= (def.maxOutLife ?? 2.5)) {
         b.state = 'orbit';
         b.life = 0;
+        b.lastFireX = null;
+        b.lastFireY = null;
+        b.lastSpawnedX = null;
+        b.lastSpawnedY = null;
+        b.chainBreakPending = true;
         b.hitCooldowns.clear();
         continue;
       }
       // Recalls straight THROUGH interior walls!
       b.x += (dx / d) * Math.min(d, rSpd * dt);
       b.y += (dy / d) * Math.min(d, rSpd * dt);
+      if (isIgnited) {
+        if (circleHitsWall(state.map, b.x, b.y, 6)) {
+          b.wallSparkTimer = (b.wallSparkTimer || 0) - dt;
+          if (b.wallSparkTimer <= 0) {
+            b.wallSparkTimer = 0.045;
+            b.fireSeedSeq = (b.fireSeedSeq || 0) + 1;
+            for (let sIdx = 0; sIdx < 2; sIdx++) {
+              const sparkAng = b.angle + sIdx * 2.1 + 0.4;
+              const sparkSpd = 95 + ((b.fireSeedSeq + sIdx * 13) % 4) * 28;
+              engPushParticle(state, {
+                x: b.x + Math.cos(sparkAng) * 6,
+                y: b.y + Math.sin(sparkAng) * 6,
+                vx: Math.cos(sparkAng) * sparkSpd,
+                vy: Math.sin(sparkAng) * sparkSpd,
+                size: sIdx === 0 ? 2.6 : 1.9,
+                life: 0.16,
+                maxLife: 0.16,
+                color: sIdx === 0 ? '#fff1b8' : '#f29f3d',
+                drag: 5.8,
+                kind: 'spark',
+              });
+            }
+          }
+        } else {
+          b.wallSparkTimer = 0;
+        }
+        engTrailBladeFire(state, b, Math.atan2(dy, dx), fireSpacing, fireDur, fireR, fireDps);
+      }
       dmg = def.returnDamage ?? 28;
       hitInterval = def.returnHitInterval ?? 0.18;
       hitPad = 4;
@@ -3526,30 +3650,6 @@ function engUpdateBlades(state, dt, events) {
         });
         events.push({ type: 'glaive_hit', x: e.x, y: e.y, damage: dmg });
         engDamageEnemy(state, j, dmg, 'glaive', events, { color: def.accent, scale: 0.96 });
-      }
-    }
-  }
-
-  // Sawstorm destroys/parries enemy Spitter slag bolts inside specialParryRadius!
-  if (isStorm) {
-    const parryR = def.specialParryRadius ?? 165;
-    for (let p = state.projectiles.length - 1; p >= 0; p--) {
-      const proj = state.projectiles[p];
-      if (proj.owner !== 'enemy') continue;
-      if (Math.hypot(proj.x - player.x, proj.y - player.y) <= parryR + proj.radius) {
-        engSpawnBurst(state, proj.x, proj.y, 6, {
-          color: PALETTE.ivory,
-          altColor: def.accent,
-          speedMin: 70,
-          speedMax: 190,
-          lifeMin: 0.12,
-          lifeMax: 0.22,
-          sizeMin: 1.8,
-          sizeMax: 3.4,
-          kind: 'spark',
-        });
-        events.push({ type: 'glaive_parry', x: proj.x, y: proj.y });
-        state.projectiles.splice(p, 1);
       }
     }
   }
@@ -3790,27 +3890,29 @@ function engUpdateEnemies(state, dt, events) {
     const e = state.enemies[i];
     if (e.orphaned || e.hp <= 0) continue;
 
-    if (e.type === 'spawner') {
-      const hiveDef = ENEMY_TYPES.spawner;
-      const maxM = e.maxMinions ?? hiveDef.maxMinions ?? 4;
-      const interval = e.spawnInterval ?? hiveDef.spawnInterval ?? 3.4;
-      const liveM = engCountSpawnerMinions(state, e.id);
-      e.liveMinions = liveM;
+    if (engIsStationary(e)) {
+      if (e.type === 'spawner') {
+        const hiveDef = ENEMY_TYPES.spawner;
+        const maxM = e.maxMinions ?? hiveDef.maxMinions ?? 4;
+        const interval = e.spawnInterval ?? hiveDef.spawnInterval ?? 3.4;
+        const liveM = engCountSpawnerMinions(state, e.id);
+        e.liveMinions = liveM;
 
-      if (e.freezeTimer > 0 || e.stunTimer > 0) {
-        e.spawnCharge = 0;
-      } else if (liveM < maxM) {
-        e.spawnTimer -= dt;
-        e.spawnCharge = engClamp(1 - e.spawnTimer / Math.max(0.1, interval), 0, 1);
-        if (e.spawnTimer <= 0) {
-          engSpawnHiveMinion(state, e, events);
-          e.liveMinions = engCountSpawnerMinions(state, e.id);
+        if (e.freezeTimer > 0 || e.stunTimer > 0) {
+          e.spawnCharge = 0;
+        } else if (liveM < maxM) {
+          e.spawnTimer -= dt;
+          e.spawnCharge = engClamp(1 - e.spawnTimer / Math.max(0.1, interval), 0, 1);
+          if (e.spawnTimer <= 0) {
+            engSpawnHiveMinion(state, e, events);
+            e.liveMinions = engCountSpawnerMinions(state, e.id);
+            e.spawnTimer = interval;
+            e.spawnCharge = 0;
+          }
+        } else {
           e.spawnTimer = interval;
           e.spawnCharge = 0;
         }
-      } else {
-        e.spawnTimer = interval;
-        e.spawnCharge = 0;
       }
 
       const dPlayer = Math.hypot(player.x - e.x, player.y - e.y);
@@ -4309,7 +4411,7 @@ function engUpdateProjectiles(state, dt, events) {
         continue;
       }
     } else if (!engIsPlayerInvulnerable(player) || player.invulnTimer > 0) {
-      if (player.dashTimer <= 0 && !(player.classId === 'sword' && player.weapon.specialActive)) {
+      if (player.dashTimer <= 0) {
         const hitR = player.radius + p.radius;
         const c = engClosestPointOnSeg(p.x, p.y, maxX, maxY, player.x, player.y);
         if (c.distSq <= hitR * hitR) {
@@ -4586,6 +4688,8 @@ export function createGame({ seed, classId = 'laser', viewW = 1280, viewH = 720 
     dashDirX: 0,
     dashDirY: 0,
     afterimageTimer: 0,
+    isPhaseDash: false,
+    phaseHitIds: null,
     weapon: engCreateWeaponState(validClass),
   };
 
@@ -4747,10 +4851,12 @@ export function startGame(state) {
   engResetDashState(state.player);
   state.player.weapon.firing = false;
   state.player.weapon.specialActive = false;
+  state.player.weapon.specialTimer = 0;
   state.player.weapon.specialCooldown = 0;
   state.player.weapon.barrageVolleysLeft = 0;
   state.player.weapon.pendingClusters = [];
   state.player.weapon.pendingStrikes = [];
+  state.player.weapon.lastStormTargetId = -1;
   state.player.weapon.cryoFiring = false;
   state.player.weapon.laserHitPoints = [];
   state.player.weapon.laserRefundFlash = 0;
@@ -4871,7 +4977,7 @@ export function stepGame(state, dt, input = {}) {
   w.glaiveThrowTimer = Math.max(0, w.glaiveThrowTimer - rawDt);
   w.recoil = Math.max(0, w.recoil - rawDt * 5.8);
 
-  // Trigger Class Special (`Space` / `RMB`)
+  // Trigger Class Special (`Q` / `RMB`)
   const wantsSpecial = Boolean(input.specialPressed || input.special);
   if (wantsSpecial && w.specialCooldown <= 0 && !w.specialActive) {
     const specialFn = ENG_CLASS_SPECIAL[player.classId];
@@ -4882,42 +4988,83 @@ export function stepGame(state, dt, input = {}) {
   const specialTickFn = ENG_CLASS_SPECIAL_TICK[player.classId];
   if (specialTickFn) specialTickFn(state, rawDt, events);
 
-  const inPhaseDash = player.classId === 'sword' && w.specialActive;
-
-  // Trigger universal Shift Dash
+  // Trigger universal Space Dash (Sword performs wide wall-phasing slash dash on same cooldown)
   const wantsDash = Boolean(input.dashPressed || input.dash);
-  if (wantsDash && player.dashCooldown <= 0 && player.dashTimer <= 0 && !inPhaseDash) {
+  if (wantsDash && player.dashCooldown <= 0 && player.dashTimer <= 0) {
     const dx = inLen > 0.01 ? ix : Math.cos(player.angle);
     const dy = inLen > 0.01 ? iy : Math.sin(player.angle);
     player.dashDirX = dx;
     player.dashDirY = dy;
-    player.dashTimer = DASH_CONFIG.duration;
-    player.dashDuration = DASH_CONFIG.duration;
     player.dashCooldown = DASH_CONFIG.cooldown;
     player.dashMaxCooldown = DASH_CONFIG.cooldown;
-    player.invulnTimer = Math.max(player.invulnTimer, DASH_CONFIG.duration + DASH_CONFIG.graceTail);
     player.afterimageTimer = 0;
 
-    engSpawnBurst(state, player.x, player.y, 9, {
-      color: PALETTE.ivory,
-      altColor: classDef.accent || PALETTE.amber,
-      speedMin: 55,
-      speedMax: 165,
-      lifeMin: 0.14,
-      lifeMax: 0.28,
-      sizeMin: 2.2,
-      sizeMax: 4.4,
-      angle: Math.atan2(-dy, -dx),
-      spread: 1.4,
-      drag: 6.5,
-      kind: 'dust',
-    });
-    engAddShake(state, 2.6);
-    events.push({ type: 'player_dash', x: player.x, y: player.y, dirX: dx, dirY: dy });
+    if (player.classId === 'sword') {
+      const sDef = CLASSES.sword;
+      const duration = sDef.specialDashDuration ?? 0.19;
+      const grace = sDef.specialGraceTail ?? 0.1;
+      const phaseW = engSwordPhaseDashWidth(sDef);
+      player.isPhaseDash = true;
+      player.phaseHitIds = new Set();
+      player.dashTimer = duration;
+      player.dashDuration = duration;
+      player.invulnTimer = Math.max(player.invulnTimer, duration + grace);
+      w.swordDir = -w.swordDir;
+
+      engSpawnBurst(state, player.x, player.y, 12, {
+        color: PALETTE.swordCore,
+        altColor: PALETTE.swordBlade,
+        speedMin: 80,
+        speedMax: 240,
+        lifeMin: 0.16,
+        lifeMax: 0.32,
+        sizeMin: 2.0,
+        sizeMax: 4.0,
+        angle: Math.atan2(-dy, -dx),
+        spread: 1.5,
+        drag: 5.5,
+        kind: 'spark',
+      });
+      engAddShake(state, 4.0);
+      events.push({
+        type: 'sword_phase_dash',
+        x: player.x,
+        y: player.y,
+        angle: Math.atan2(dy, dx),
+        dirX: dx,
+        dirY: dy,
+        width: phaseW,
+      });
+    } else {
+      player.isPhaseDash = false;
+      player.phaseHitIds = null;
+      player.dashTimer = DASH_CONFIG.duration;
+      player.dashDuration = DASH_CONFIG.duration;
+      player.invulnTimer = Math.max(player.invulnTimer, DASH_CONFIG.duration + DASH_CONFIG.graceTail);
+
+      engSpawnBurst(state, player.x, player.y, 9, {
+        color: PALETTE.ivory,
+        altColor: classDef.accent || PALETTE.amber,
+        speedMin: 55,
+        speedMax: 165,
+        lifeMin: 0.14,
+        lifeMax: 0.28,
+        sizeMin: 2.2,
+        sizeMax: 4.4,
+        angle: Math.atan2(-dy, -dx),
+        spread: 1.4,
+        drag: 6.5,
+        kind: 'dust',
+      });
+      engAddShake(state, 2.6);
+      events.push({ type: 'player_dash', x: player.x, y: player.y, dirX: dx, dirY: dy });
+    }
   }
 
-  if (!inPhaseDash) {
-    if (player.dashTimer > 0) {
+  if (player.dashTimer > 0) {
+    if (player.isPhaseDash && player.classId === 'sword') {
+      engTickSwordPhaseDash(state, rawDt, events);
+    } else {
       player.afterimageTimer -= rawDt;
       if (player.afterimageTimer <= 0) {
         engPushAfterimage(state, {
@@ -4952,23 +5099,26 @@ export function stepGame(state, dt, input = {}) {
           kind: 'dust',
         });
       }
-    } else {
-      const targetVx = ix * classDef.speed;
-      const targetVy = iy * classDef.speed;
-      const accelRate = inLen > 0.01 ? 18 : 22;
-      const blend = 1 - Math.exp(-accelRate * rawDt);
-      player.vx = engLerp(player.vx, targetVx, blend);
-      player.vy = engLerp(player.vy, targetVy, blend);
-      if (inLen <= 0.01 && Math.abs(player.vx) + Math.abs(player.vy) < 4) {
-        player.vx = 0;
-        player.vy = 0;
-      }
-      const nextPos = resolveCircleWalls(state.map, player.x + player.vx * rawDt, player.y + player.vy * rawDt, player.radius);
-      player.x = engClamp(nextPos.x, player.radius, state.map.width - player.radius);
-      player.y = engClamp(nextPos.y, player.radius, state.map.height - player.radius);
-      const curSpd = Math.hypot(player.vx, player.vy);
-      if (curSpd > 8) player.stepPhase += (curSpd / classDef.speed) * rawDt * 11;
     }
+  } else {
+    const effMoveSpeed = (player.classId === 'sword' && w.specialActive)
+      ? classDef.speed * (classDef.specialSpeedMult ?? 1.35)
+      : classDef.speed;
+    const targetVx = ix * effMoveSpeed;
+    const targetVy = iy * effMoveSpeed;
+    const accelRate = inLen > 0.01 ? 18 : 22;
+    const blend = 1 - Math.exp(-accelRate * rawDt);
+    player.vx = engLerp(player.vx, targetVx, blend);
+    player.vy = engLerp(player.vy, targetVy, blend);
+    if (inLen <= 0.01 && Math.abs(player.vx) + Math.abs(player.vy) < 4) {
+      player.vx = 0;
+      player.vy = 0;
+    }
+    const nextPos = resolveCircleWalls(state.map, player.x + player.vx * rawDt, player.y + player.vy * rawDt, player.radius);
+    player.x = engClamp(nextPos.x, player.radius, state.map.width - player.radius);
+    player.y = engClamp(nextPos.y, player.radius, state.map.height - player.radius);
+    const curSpd = Math.hypot(player.vx, player.vy);
+    if (curSpd > 8) player.stepPhase += (curSpd / classDef.speed) * rawDt * 11;
   }
 
   if (player.hurtFlash > 0) player.hurtFlash = Math.max(0, player.hurtFlash - rawDt);
@@ -5043,6 +5193,16 @@ export function getSnapshot(state) {
     }
   }
   const primedCount = state.player.classId === 'cryo' ? engCountCryoPrimed(state) : 0;
+  const swordDef = CLASSES.sword;
+  const phaseDashWidth = Number(
+    (
+      swordDef.radiusRange && swordDef.arcAngle
+        ? 2 * swordDef.radiusRange * Math.sin(swordDef.arcAngle * 0.5)
+        : (swordDef.phaseDashWidth ?? 223)
+    ).toFixed(1),
+  );
+  const swordBuffActive = state.player.classId === 'sword' && Boolean(w.specialActive);
+  const glaiveFireActive = state.player.classId === 'glaive' && Boolean(w.specialActive);
 
   return {
     mode: state.mode,
@@ -5071,13 +5231,20 @@ export function getSnapshot(state) {
       dashCooldown: Number(state.player.dashCooldown.toFixed(3)),
       dashMaxCooldown: state.player.dashMaxCooldown,
       dashing: state.player.dashTimer > 0,
+      phaseDashing: Boolean(state.player.isPhaseDash && state.player.dashTimer > 0),
     },
     weapon: {
       firing: w.firing,
       specialName: w.specialName,
       specialCooldown: Number(w.specialCooldown.toFixed(3)),
       specialMaxCooldown: w.specialMaxCooldown,
+      specialTimer: Number((w.specialTimer || 0).toFixed(3)),
       specialActive: w.specialActive,
+      swordBuffActive,
+      swordBuffTimer: swordBuffActive ? Number((w.specialTimer || 0).toFixed(3)) : 0,
+      swordBuffDuration: swordDef.specialDuration ?? 4.0,
+      phaseDashWidth,
+      glaiveFireActive,
       charge: Math.round(w.charge * 10) / 10,
       maxCharge: w.maxCharge,
       overheated: w.overheated,

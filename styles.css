@@ -1187,6 +1187,27 @@ body[data-class="engineer"] .meter-fill-weapon {
   color: var(--danger-bright);
 }
 
+body[data-class="sword"] .dock-special.is-active .meter-fill-special {
+  background: linear-gradient(90deg, #e09832 0%, #f7cb6a 55%, #fff5d1 100%);
+  box-shadow: 0 0 12px rgba(245, 194, 76, 0.72);
+  animation: swordBuffPulse 0.56s ease-in-out infinite alternate;
+}
+
+body[data-class="sword"] .dock-special.is-active #hud-special-text {
+  color: #ffe8a3;
+}
+
+body[data-class="sword"] .dock-badge.is-overdrive {
+  border-color: rgba(245, 198, 86, 0.82);
+  box-shadow: 0 0 12px rgba(240, 185, 68, 0.38);
+  animation: swordBadgePulse 0.62s ease-in-out infinite alternate;
+}
+
+body[data-class="sword"] .dock-badge.is-overdrive .badge-dot {
+  background: #fff2be;
+  box-shadow: 0 0 10px #f5b942;
+}
+
 body[data-class="glaive"] .dock-special.is-active .meter-fill-special {
   background: linear-gradient(90deg, #e8842c 0%, #ffd98a 100%);
   box-shadow: 0 0 12px rgba(242, 138, 48, 0.65);
@@ -1214,13 +1235,20 @@ body[data-class="cryo"] .dock-special.is-shatter-ready #hud-special-text {
   color: var(--accent-active);
 }
 
-/* Glaive Sawstorm active HUD pips & warm amber header */
+/* Glaive ignited special HUD pips & warm amber accent (keeps BLADES X / 6 label!) */
+body[data-class="glaive"] .dock-weapon.is-ignited .mag-pip.is-filled,
 body[data-class="glaive"] .dock-weapon.is-storm .mag-pip.is-filled {
   background: linear-gradient(180deg, #fff1b8 0%, #f28a36 100%);
   box-shadow: 0 0 6px rgba(242, 138, 48, 0.65);
   animation: stormPipPulse 0.48s ease-in-out infinite alternate;
 }
 
+body[data-class="glaive"] .dock-weapon.is-ignited .meter-track {
+  border-color: rgba(242, 152, 64, 0.58);
+}
+
+.dock-weapon.is-ignited #hud-weapon-label,
+.dock-weapon.is-ignited #hud-weapon-text,
 .dock-weapon.is-storm #hud-weapon-label,
 .dock-weapon.is-storm #hud-weapon-text {
   color: #ffd285;
@@ -1287,6 +1315,16 @@ body[data-class="blaster"] .dock-weapon.is-blaster-refund .mag-pip.is-filled {
 @keyframes refundPulse {
   0% { filter: brightness(1.26); }
   100% { filter: brightness(1); }
+}
+
+@keyframes swordBuffPulse {
+  from { filter: brightness(0.96); }
+  to { filter: brightness(1.28); }
+}
+
+@keyframes swordBadgePulse {
+  from { box-shadow: 0 0 8px rgba(240, 185, 68, 0.24); }
+  to { box-shadow: 0 0 14px rgba(245, 198, 86, 0.56); }
 }
 
 /* Modal Overlays (Pause & Game Over) */

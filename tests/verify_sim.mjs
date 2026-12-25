@@ -274,7 +274,7 @@ function makeMockCanvasEnv() {
   };
 }
 
-console.log('=== BULWARK Wave 4 Verification Suite (8 Orthogonal Classes) ===');
+console.log('=== BULWARK Wave 8 Verification Suite (8 Orthogonal Classes) ===');
 
 // 1. Roster, Palette & Core Map Gen
 runTest('1A. 8-class v2 roster, unique non-purple accents, map gen & BFS reachability', () => {
@@ -444,8 +444,13 @@ runTest('3A. Laser primary (len+width wall-pierce) & Repulse special (wall-pierc
   return `repulse pushed ${dist0.toFixed(0)}->${dist1.toFixed(0)}px, width=24, dps=${earlyStartDps}->${peakDps.toFixed(0)}, killRefund=+16/+8 OK`;
 });
 
-// 4. Sword (Arc Cleave + Wall-Phasing Phase Dash Special + Safe Wall Exit)
-runTest('4A. Sword cleave & Phase Dash (passes through walls, sweeps high dmg, invuln, safe exit incl. mid-wall & perimeter)', () => {
+// 4. Sword (Arc Cleave + Space Wide Wall-Phasing Dash + Q Overdrive Buff)
+runTest('4A. Sword Space wide wall-phasing dash (~223px, 1.35s CD, safe exit) & Q Overdrive buff (speed/atkspd/dmg/expiry)', () => {
+  const expectedWidth = 2 * CLASSES.sword.radiusRange * Math.sin(CLASSES.sword.arcAngle * 0.5);
+  assert.ok(Math.abs(expectedWidth - 223.3) < 1.0, `Unexpected slash chord width: ${expectedWidth}`);
+  assert.equal(CLASSES.sword.phaseDashWidth, 223);
+  assert.equal(DASH_CONFIG.cooldown, 1.35);
+
   const map = buildArenaMap();
   setWallRect(map, 32, 28, 32, 36); // solid 1-tile vertical wall at col 32
   const wallLeft = 32 * TILE_SIZE;
@@ -454,37 +459,90 @@ runTest('4A. Sword cleave & Phase Dash (passes through walls, sweeps high dmg, i
 
   const s = prepareControlledState('sword', map);
   s.player.x = wallLeft - 50; s.player.y = cy; centerCameraOnPlayer(s);
-  const enemyBehind = makeEnemy('brute', wallRight + 45, cy, { speed: 0 });
-  s.enemies.push(enemyBehind);
+  const enemyBehind = makeEnemy('brute', wallRight + 45, cy, { speed: 0, hp: 400, maxHp: 400 });
+  const enemyLatIn = makeEnemy('brute', wallRight + 45, cy + 95, { speed: 0, hp: 400, maxHp: 400 }); // inside ~111.65px half-width!
+  const enemyLatOut = makeEnemy('brute', wallRight + 45, cy - 170, { speed: 0, hp: 400, maxHp: 400 }); // well outside half-width + r(20)
+  s.enemies.push(enemyBehind, enemyLatIn, enemyLatOut);
 
   const startHp = s.player.hp;
-  const evs = stepGame(s, DT, makeAimInput(s, wallRight + 260, cy, false, { special: true, specialPressed: true }));
-  assert.ok(evs.some((e) => e.type === 'sword_phase_dash'), 'sword_phase_dash missing');
+  const evs = stepGame(s, DT, makeAimInput(s, wallRight + 260, cy, false, { dash: true, dashPressed: true }));
+  assert.ok(evs.some((e) => e.type === 'sword_phase_dash'), 'sword_phase_dash missing from Space dash');
+  assert.ok(s.player.dashCooldown > 1.25 && s.player.dashCooldown <= DASH_CONFIG.cooldown, `Expected Space dash CD=${DASH_CONFIG.cooldown}, got ${s.player.dashCooldown}`);
   for (let i = 0; i < 20; i++) stepGame(s, DT, makeAimInput(s, wallRight + 260, cy, false));
-  assert.ok(s.player.x > wallRight + 40, `Sword Phase Dash did not pass THROUGH interior wall (x=${s.player.x.toFixed(1)}, wallRight=${wallRight})`);
+  assert.ok(s.player.x > wallRight + 40, `Sword Space Phase Dash did not pass THROUGH interior wall (x=${s.player.x.toFixed(1)}, wallRight=${wallRight})`);
   assert.equal(circleHitsWall(map, s.player.x, s.player.y, s.player.radius), false, 'Player ended stuck inside wall!');
   assert.ok(enemyBehind.hp <= enemyBehind.maxHp - 120, `Expected high Phase Dash dmg (~135), got ${enemyBehind.maxHp - enemyBehind.hp}`);
+  assert.ok(enemyLatIn.hp <= enemyLatIn.maxHp - 120, `Expected lateral enemy at +95px to be HIT across ~223px slash corridor, got dmg=${enemyLatIn.maxHp - enemyLatIn.hp}`);
+  assert.equal(enemyLatOut.hp, enemyLatOut.maxHp, `Expected far lateral enemy at -170px to be MISSED, got dmg=${enemyLatOut.maxHp - enemyLatOut.hp}`);
   assert.equal(s.player.hp, startHp, 'Phase Dash should be invulnerable');
   assert.ok(s.phaseTrails.length >= 1, 'Expected phaseTrails VFX');
+  assert.ok(s.phaseTrails[0].width >= 220, `Expected phaseTrail width ~223, got ${s.phaseTrails[0].width}`);
 
   // Thick wall mid-wall ending & outer perimeter safety check!
   const mapThick = buildArenaMap();
   setWallRect(mapThick, 32, 25, 40, 40); // 9-tile thick wall block
   const sT = prepareControlledState('sword', mapThick);
   sT.player.x = 32 * TILE_SIZE - 40; sT.player.y = 32.5 * TILE_SIZE; centerCameraOnPlayer(sT);
-  stepGame(sT, DT, makeAimInput(sT, 40 * TILE_SIZE, 32.5 * TILE_SIZE, false, { special: true, specialPressed: true }));
+  stepGame(sT, DT, makeAimInput(sT, 40 * TILE_SIZE, 32.5 * TILE_SIZE, false, { dash: true, dashPressed: true }));
   for (let i = 0; i < 25; i++) stepGame(sT, DT, makeAimInput(sT, 40 * TILE_SIZE, 32.5 * TILE_SIZE, false));
   assert.equal(circleHitsWall(mapThick, sT.player.x, sT.player.y, sT.player.radius), false, 'Player trapped inside thick wall after Phase Dash!');
 
   // Perimeter clamp safety
   const sP = prepareControlledState('sword', buildArenaMap());
   sP.player.x = 3 * TILE_SIZE; sP.player.y = 32.5 * TILE_SIZE; centerCameraOnPlayer(sP);
-  stepGame(sP, DT, makeAimInput(sP, 0, 32.5 * TILE_SIZE, false, { special: true, specialPressed: true }));
+  stepGame(sP, DT, makeAimInput(sP, 0, 32.5 * TILE_SIZE, false, { dash: true, dashPressed: true }));
   for (let i = 0; i < 20; i++) stepGame(sP, DT, makeAimInput(sP, 0, 32.5 * TILE_SIZE, false));
   assert.equal(circleHitsWall(sP.map, sP.player.x, sP.player.y, sP.player.radius), false, 'Phase Dash clipped perimeter wall!');
   assert.ok(findSafeFloorNear(mapThick, 35 * TILE_SIZE, 32 * TILE_SIZE, 16, 1, 0));
 
-  return `phased wall x=${s.player.x.toFixed(0)}, dmg=${enemyBehind.maxHp - enemyBehind.hp}, thickWall & perimeter exit safe`;
+  // Q Overdrive Buff: speed > base, cooldown shorter, slash dmg > 84, phase dash dmg boosted, clean expiry!
+  const sBase = prepareControlledState('sword');
+  sBase.player.x = 1400; sBase.player.y = 1500; centerCameraOnPlayer(sBase);
+  const bx0 = sBase.player.x;
+  for (let i = 0; i < 12; i++) stepGame(sBase, DT, makeAimInput(sBase, 1900, 1500, false, { right: true }));
+  const baseMove = sBase.player.x - bx0;
+  const baseTarget = makeEnemy('brute', sBase.player.x + 65, 1500, { speed: 0, hp: 500, maxHp: 500 });
+  sBase.enemies.push(baseTarget);
+  stepGame(sBase, DT, makeAimInput(sBase, baseTarget.x, baseTarget.y, true));
+  const baseCd = sBase.player.weapon.swordTimer;
+  const baseSlashDmg = baseTarget.maxHp - baseTarget.hp;
+
+  const sBuff = prepareControlledState('sword');
+  sBuff.player.x = 1400; sBuff.player.y = 1500; centerCameraOnPlayer(sBuff);
+  const evBuff = stepGame(sBuff, DT, makeAimInput(sBuff, 1900, 1500, false, { special: true, specialPressed: true }));
+  assert.ok(evBuff.some((e) => e.type === 'sword_buff'), 'sword_buff event missing');
+  assert.ok(sBuff.shockwaves.some((w) => w.kind === 'sword_buff'), 'sword_buff shockwave missing');
+  assert.equal(sBuff.player.weapon.specialActive, true, 'Overdrive specialActive should be true');
+  assert.equal(getSnapshot(sBuff).weapon.swordBuffActive, true, 'Snapshot swordBuffActive should be true');
+
+  const fx0 = sBuff.player.x;
+  for (let i = 0; i < 12; i++) stepGame(sBuff, DT, makeAimInput(sBuff, 1900, 1500, false, { right: true }));
+  const buffMove = sBuff.player.x - fx0;
+  assert.ok(buffMove > baseMove * 1.25, `Expected buffed move (${buffMove.toFixed(1)}) > 1.25x base (${baseMove.toFixed(1)})`);
+
+  const buffTarget = makeEnemy('brute', sBuff.player.x + 65, 1500, { speed: 0, hp: 500, maxHp: 500 });
+  sBuff.enemies.push(buffTarget);
+  stepGame(sBuff, DT, makeAimInput(sBuff, buffTarget.x, buffTarget.y, true));
+  const buffCd = sBuff.player.weapon.swordTimer;
+  const buffSlashDmg = buffTarget.maxHp - buffTarget.hp;
+  assert.ok(buffCd < baseCd * 0.72, `Expected buffed slash cooldown (${buffCd.toFixed(3)}) < 0.72x base (${baseCd.toFixed(3)})`);
+  assert.ok(baseSlashDmg === CLASSES.sword.damage && buffSlashDmg > CLASSES.sword.damage, `Expected buffed slash dmg (${buffSlashDmg}) > base (${baseSlashDmg})`);
+
+  // Buffed Space phase dash deals boosted dmg (> 135)
+  const pdTarget = makeEnemy('brute', sBuff.player.x + 110, 1500, { speed: 0, hp: 500, maxHp: 500 });
+  sBuff.enemies.push(pdTarget);
+  sBuff.hitstop = 0;
+  sBuff.player.dashCooldown = 0;
+  stepGame(sBuff, DT, makeAimInput(sBuff, sBuff.player.x + 300, 1500, false, { dash: true, dashPressed: true }));
+  for (let i = 0; i < 18; i++) stepGame(sBuff, DT, makeAimInput(sBuff, sBuff.player.x + 300, 1500, false));
+  assert.ok(pdTarget.maxHp - pdTarget.hp > CLASSES.sword.specialDashDamage, `Expected buffed phase dash dmg > ${CLASSES.sword.specialDashDamage}, got ${pdTarget.maxHp - pdTarget.hp}`);
+
+  // Let Overdrive expire cleanly
+  for (let i = 0; i < 240; i++) stepGame(sBuff, DT, makeAimInput(sBuff, sBuff.player.x + 100, 1500, false));
+  assert.equal(sBuff.player.weapon.specialActive, false, 'Overdrive failed to expire after duration');
+  assert.equal(getSnapshot(sBuff).weapon.swordBuffActive, false, 'Snapshot swordBuffActive stayed true after expiry');
+
+  return `width=${expectedWidth.toFixed(1)}px (hit+95/miss-170), CD=${DASH_CONFIG.cooldown}s, Overdrive move=${buffMove.toFixed(0)}/${baseMove.toFixed(0)}, slash=${buffSlashDmg}/${baseSlashDmg}, cd=${buffCd.toFixed(2)}/${baseCd.toFixed(2)}`;
 });
 
 // 5. Blaster Rework + Wave 6 Buffs (Radius 8, MaxDist 1840, Unlimited Bounces, Ammo+SpecialCD Refund)
@@ -630,43 +688,82 @@ runTest('7A. Tesla chains through corners (580/225), AoE zaps bystanders, +2 cha
   stepGame(sCas, DT, makeAimInput(sCas, 1320, 1500, true));
   assert.ok(sCas.kills >= 8, `Expected kill-extended chain (+2/kill) to kill >=8 fragile enemies, killed ${sCas.kills}`);
 
-  // Storm Call drops 5 sky strikes
-  s.player.weapon.specialCooldown = 0;
+  // Storm Call: larger AoE (112), higher dmg (84), autotargets on-screen enemy ignoring cursor,
+  // NEVER targets off-screen enemy, and chains afterward!
+  assert.equal(CLASSES.tesla.specialStrikeRadius, 112);
+  assert.ok(CLASSES.tesla.specialDamage >= 75, `Expected Tesla Storm Call dmg >= 75, got ${CLASSES.tesla.specialDamage}`);
+
+  const sStorm = prepareControlledState('tesla');
+  sStorm.player.x = 1500; sStorm.player.y = 1500; centerCameraOnPlayer(sStorm);
+  const stormPrimary = makeEnemy('brute', 1200, 1500, { speed: 0, hp: 900, maxHp: 900 });
+  const stormBystander = makeEnemy('brute', 1200, 1585, { speed: 0, hp: 900, maxHp: 900 }); // 85px away -> inside 112px AoE!
+  const stormChain = makeEnemy('brute', 1045, 1500, { speed: 0, hp: 900, maxHp: 900 });     // 155px away -> outside 112+20 AoE, inside 195 chainRange!
+  const stormOffscreen = makeEnemy('brute', 2700, 2700, { speed: 0, hp: 900, maxHp: 900 }); // strictly off-screen!
+  sStorm.enemies.push(stormPrimary, stormBystander, stormChain, stormOffscreen);
+
+  // Aim cursor far AWAY from enemies (bottom-right corner of viewport, opposite the left-side cluster)
+  const awayX = sStorm.cam.x + sStorm.cam.viewW - 40;
+  const awayY = sStorm.cam.y + sStorm.cam.viewH - 40;
   let strikes = 0;
-  const castEvs = stepGame(s, DT, makeAimInput(s, behind1.x, behind1.y, false, { special: true, specialPressed: true }));
+  let sawZapShock = false;
+  let sawStormShock = false;
+  const castEvs = stepGame(sStorm, DT, makeAimInput(sStorm, awayX, awayY, false, { special: true, specialPressed: true }));
   strikes += castEvs.filter((e) => e.type === 'tesla_storm').length;
   for (let i = 0; i < 120; i++) {
-    const evs = stepGame(s, DT, makeAimInput(s, behind1.x, behind1.y, false));
+    const evs = stepGame(sStorm, DT, makeAimInput(sStorm, awayX, awayY, false));
     strikes += evs.filter((e) => e.type === 'tesla_storm').length;
+    if (sStorm.shockwaves.some((w) => w.kind === 'tesla_zap')) sawZapShock = true;
+    if (sStorm.shockwaves.some((w) => w.kind === 'tesla_storm' && w.maxRadius >= 110)) sawStormShock = true;
   }
   assert.equal(strikes, 5);
-  return `corner-chain+zap OK, cascadeKills=${sCas.kills}/12, stormStrikes=${strikes}`;
+  assert.equal(stormOffscreen.hp, stormOffscreen.maxHp, 'Storm Call illegally targeted or hit off-screen enemy!');
+  assert.ok(stormPrimary.maxHp - stormPrimary.hp >= CLASSES.tesla.specialDamage, `Expected Storm Call hit >= ${CLASSES.tesla.specialDamage}, got ${stormPrimary.maxHp - stormPrimary.hp}`);
+  assert.ok(stormBystander.maxHp - stormBystander.hp >= CLASSES.tesla.specialDamage, `Expected larger Storm AoE to hit bystander at 85px, got ${stormBystander.maxHp - stormBystander.hp}`);
+  assert.ok(stormChain.hp < stormChain.maxHp, `Expected Storm Call follow-up chain to hit neighbor at 155px!`);
+  assert.ok(sawStormShock, 'Expected tesla_storm shockwave with maxRadius >= 110');
+  assert.ok(sawZapShock, 'Expected follow-up tesla_zap shockwave during Storm Call chains');
+  return `corner-chain+zap OK, cascadeKills=${sCas.kills}/12, stormStrikes=${strikes} (auto=OK, offscreen=0, AoE=${stormBystander.maxHp - stormBystander.hp}, chain=${stormChain.maxHp - stormChain.hp})`;
 });
 
-// 8. New Class: Cryo + Wave 6 (340 cone range, 440 Shatter radius)
-runTest('8A. Cryo free 340px frost cone chills/freezes, Shatter (440px) executes frozen <=28% HP & bursts shards', () => {
+// 8. New Class: Cryo + Wave 8 (340 cone & near pulse, global Shatter detonation)
+runTest('8A. Cryo 340px cone & near pulse (0 outside 340), global Shatter executes/detonates primed foes outside 340 & bursts shards', () => {
   assert.equal(CLASSES.cryo.range, 340);
-  assert.equal(CLASSES.cryo.specialRadius, 440);
+  assert.equal(CLASSES.cryo.specialRadius, CLASSES.cryo.range);
+  assert.equal(CLASSES.cryo.specialNearRadius, CLASSES.cryo.range);
 
+  // Cone freeze check at 305px (inside 340px range)
   const s = prepareControlledState('cryo');
   s.player.x = 1500; s.player.y = 1500; centerCameraOnPlayer(s);
-  const farCone = makeEnemy('brute', 1500 + 305, 1500, { speed: 0, hp: 500, maxHp: 500 }); // beyond old 235px, inside new 340px!
-  const lowFrozen = makeEnemy('brute', 1500 + 400, 1500, { speed: 0, hp: 30, maxHp: 190, freezeTimer: 3.0, chill: 1.0 });
-  s.enemies.push(farCone, lowFrozen);
-
+  const farCone = makeEnemy('brute', 1500 + 305, 1500, { speed: 0, hp: 500, maxHp: 500 });
+  s.enemies.push(farCone);
   for (let i = 0; i < 110; i++) {
     stepGame(s, DT, makeAimInput(s, 1900, 1500, true));
   }
   assert.ok(farCone.hp < farCone.maxHp && farCone.freezeTimer > 0, `Extended 340px cone missed/failed to freeze foe at 305px (chill=${farCone.chill.toFixed(2)})`);
-  assert.ok(getSnapshot(s).weapon.primedCount >= 2);
 
-  const farBefore = farCone.hp;
-  const evs = stepGame(s, DT, makeAimInput(s, 1900, 1500, false, { special: true, specialPressed: true }));
+  // Controlled Shatter test:
+  // (a) un-primed inside 340px (~300px) -> takes near damage & chill
+  // (b) un-primed outside 340px (~420px) -> takes 0 damage & 0 chill
+  // (c) frozen/primed outside 340px (~520px low-HP exec, ~580px high-HP detonate) -> BOTH detonate globally & spawn shards!
+  const sSh = prepareControlledState('cryo');
+  sSh.player.x = 1500; sSh.player.y = 1500; centerCameraOnPlayer(sSh);
+  const inUnprimed = makeEnemy('brute', 1500 + 300, 1500, { speed: 0, hp: 500, maxHp: 500, chill: 0, freezeTimer: 0 });
+  const outUnprimed = makeEnemy('brute', 1500 + 420, 1500, { speed: 0, hp: 500, maxHp: 500, chill: 0, freezeTimer: 0 });
+  const outFrozenExec = makeEnemy('brute', 1500 - 520, 1500, { speed: 0, hp: 30, maxHp: 190, freezeTimer: 3.0, chill: 1.0 });
+  const outFrozenDmg = makeEnemy('brute', 1500 - 580, 1500, { speed: 0, hp: 500, maxHp: 500, freezeTimer: 3.0, chill: 1.0 });
+  sSh.enemies.push(inUnprimed, outUnprimed, outFrozenExec, outFrozenDmg);
+
+  assert.equal(getSnapshot(sSh).weapon.primedCount, 2, `Expected global primedCount=2 (both beyond 340px), got ${getSnapshot(sSh).weapon.primedCount}`);
+
+  const evs = stepGame(sSh, DT, makeAimInput(sSh, 1900, 1500, false, { special: true, specialPressed: true }));
   assert.ok(evs.some((e) => e.type === 'cryo_shatter'));
-  assert.ok(!s.enemies.includes(lowFrozen), 'Shatter (440px) failed to execute low-HP frozen enemy at 400px!');
-  assert.ok(farCone.hp < farBefore);
-  assert.ok(s.projectiles.some((p) => p.shard));
-  return `305px cone freeze OK, 400px Shatter execute OK, shards spawned`;
+  assert.ok(inUnprimed.hp < inUnprimed.maxHp && inUnprimed.chill > 0, `Un-primed foe at 300px should take near dmg & chill (hp=${inUnprimed.hp}, chill=${inUnprimed.chill})`);
+  assert.equal(outUnprimed.hp, outUnprimed.maxHp, `Un-primed foe at 420px (>340) took damage!`);
+  assert.equal(outUnprimed.chill, 0, `Un-primed foe at 420px (>340) received chill (${outUnprimed.chill})!`);
+  assert.ok(!sSh.enemies.includes(outFrozenExec), 'Global Shatter failed to execute low-HP frozen enemy at 520px!');
+  assert.ok(outFrozenDmg.hp < outFrozenDmg.maxHp, 'Global Shatter failed to detonate high-HP frozen enemy at 580px!');
+  assert.ok(sSh.projectiles.some((p) => p.shard), 'Expected shatter shards from global detonation');
+  return `305px cone freeze OK, 300px near=${inUnprimed.maxHp - inUnprimed.hp}dmg/${inUnprimed.chill.toFixed(2)}chill, 420px untouched, 520px exec + 580px detonate`;
 });
 
 // 9. New Class: Engineer (6 Proximity Mines + 3 LOS Sentries + 4th Scrap Blast)
@@ -699,10 +796,12 @@ runTest('9A. Engineer tosses proximity mines (max 6, triggers AoE) & deploys LOS
   return `turrets capped=3 (4th scrapped), LOS verified, mines capped=${s.mines.length}`;
 });
 
-// 10. New Class: Glaive + Wave 6 (6 blades + Sawstorm fire trails)
-runTest('10A. Glaive orbits 6 blades, throws/grinds/recalls through wall & Sawstorm spawns burning fire trails + parries slag', () => {
+// 10. New Class: Glaive + Wave 8 (6 blades + Fire-Only Ignite special)
+runTest('10A. Glaive Q Ignite keeps 6-blade 52px orbit/speed & throw/recall untouched while trailing amped 76 DPS fire & expiring cleanly', () => {
   assert.equal(CLASSES.glaive.maxBlades, 6);
-  assert.equal(CLASSES.glaive.specialBlades, 6);
+  assert.equal(CLASSES.glaive.orbitRadius, 52);
+  assert.ok(CLASSES.glaive.fireTrailDps >= 70, `Expected amped fireTrailDps >= 70, got ${CLASSES.glaive.fireTrailDps}`);
+  assert.equal(CLASSES.glaive.fireTrailDps, 76);
 
   const map = buildArenaMap();
   setWallRect(map, 32, 29, 32, 35);
@@ -710,36 +809,67 @@ runTest('10A. Glaive orbits 6 blades, throws/grinds/recalls through wall & Sawst
   s.player.x = 30.5 * TILE_SIZE; s.player.y = 32 * TILE_SIZE; centerCameraOnPlayer(s);
   assert.equal(s.blades.length, 6, `Expected 6 orbiting blades on Glaive init, got ${s.blades.length}`);
 
-  stepGame(s, DT, makeAimInput(s, 35 * TILE_SIZE, 32 * TILE_SIZE, true));
-  for (let i = 0; i < 20; i++) stepGame(s, DT, makeAimInput(s, 35 * TILE_SIZE, 32 * TILE_SIZE, false));
-  const outBlade = s.blades.find((b) => b.state === 'out' || b.state === 'hover' || b.state === 'return');
-  assert.ok(outBlade);
-  assert.ok(outBlade.x <= 32 * TILE_SIZE + 5);
+  // Settle blades onto repositioned player coordinates, then measure normal orbit angular step before Ignite
+  stepGame(s, DT, makeAimInput(s, 35 * TILE_SIZE, 32 * TILE_SIZE, false));
+  const b0 = s.blades[0];
+  const angBefore0 = Math.atan2(b0.y - s.player.y, b0.x - s.player.x);
+  for (let i = 0; i < 6; i++) stepGame(s, DT, makeAimInput(s, 35 * TILE_SIZE, 32 * TILE_SIZE, false));
+  const angBefore1 = Math.atan2(b0.y - s.player.y, b0.x - s.player.x);
+  let baseDelta = angBefore1 - angBefore0;
+  while (baseDelta > Math.PI) baseDelta -= Math.PI * 2;
+  while (baseDelta < -Math.PI) baseDelta += Math.PI * 2;
 
-  // Sawstorm activates 6 blades, parries slag, spawns fire trails that burn enemies & expire!
-  s.player.weapon.specialCooldown = 0;
-  stepGame(s, DT, makeAimInput(s, 35 * TILE_SIZE, 32 * TILE_SIZE, false, { special: true, specialPressed: true }));
-  assert.equal(s.blades.length, 6, `Expected 6 Sawstorm blades, got ${s.blades.length}`);
-  const slag = {
-    id: 777, owner: 'enemy', kind: 'slag', x: s.player.x + 140, y: s.player.y, prevX: s.player.x + 140, prevY: s.player.y,
-    vx: -100, vy: 0, radius: 6, damage: 15, life: 2, maxLife: 2, color: '#c98f26', trail: [],
-  };
-  s.projectiles.push(slag);
-  for (let i = 0; i < 36; i++) stepGame(s, DT, makeAimInput(s, 35 * TILE_SIZE, 32 * TILE_SIZE, false));
-  assert.equal(s.projectiles.includes(slag), false, 'Sawstorm failed to parry slag bolt!');
-  assert.ok(s.fireTrails && s.fireTrails.length > 0, 'Sawstorm did not spawn fireTrails!');
-  const patch = s.fireTrails[0];
-  const burner = makeEnemy('brute', patch.x, patch.y, { speed: 0, hp: 500, maxHp: 500 });
+  // Trigger Ignite special (Q) -> MUST leave state='orbit', radius~52px, speed untouched!
+  const evIgnite = stepGame(s, DT, makeAimInput(s, 35 * TILE_SIZE, 32 * TILE_SIZE, false, { special: true, specialPressed: true }));
+  assert.ok(evIgnite.some((e) => e.type === 'glaive_ignite'), 'glaive_ignite event missing');
+  assert.equal(s.player.weapon.specialActive, true);
+  assert.equal(getSnapshot(s).weapon.glaiveFireActive, true);
+  assert.equal(getSnapshot(s).weapon.bladesDocked, 6);
+  assert.equal(s.blades.length, 6);
+
+  const angAfter0 = Math.atan2(b0.y - s.player.y, b0.x - s.player.x);
+  for (let i = 0; i < 6; i++) stepGame(s, DT, makeAimInput(s, 35 * TILE_SIZE, 32 * TILE_SIZE, false));
+  const angAfter1 = Math.atan2(b0.y - s.player.y, b0.x - s.player.x);
+  let ignitedDelta = angAfter1 - angAfter0;
+  while (ignitedDelta > Math.PI) ignitedDelta -= Math.PI * 2;
+  while (ignitedDelta < -Math.PI) ignitedDelta += Math.PI * 2;
+
+  for (const b of s.blades) {
+    assert.equal(b.state, 'orbit', `Ignite changed blade state to ${b.state} (expected 'orbit')`);
+    const dist = Math.hypot(b.x - s.player.x, b.y - s.player.y);
+    assert.ok(Math.abs(dist - CLASSES.glaive.orbitRadius) < 3.0, `Ignite altered orbit radius: ${dist.toFixed(1)} vs ${CLASSES.glaive.orbitRadius}`);
+  }
+  assert.ok(Math.abs(ignitedDelta - baseDelta) < 0.05, `Ignite altered orbit angular step: ${ignitedDelta.toFixed(4)} vs ${baseDelta.toFixed(4)}`);
+
+  // Orbiting blades spawn fire trails while ignited!
+  for (let i = 0; i < 18; i++) stepGame(s, DT, makeAimInput(s, 35 * TILE_SIZE, 32 * TILE_SIZE, false));
+  assert.ok(s.fireTrails.length > 0, 'Ignited orbiting blades did not spawn fireTrails!');
+
+  // Normal throw/recall STILL works while specialActive === true AND leaves distant fire trails!
+  stepGame(s, DT, makeAimInput(s, 25 * TILE_SIZE, 32 * TILE_SIZE, true)); // throw west into open floor!
+  for (let i = 0; i < 24; i++) stepGame(s, DT, makeAimInput(s, 25 * TILE_SIZE, 32 * TILE_SIZE, false));
+  const outBlade = s.blades.find((b) => b.state === 'out' || b.state === 'hover' || b.state === 'return');
+  assert.ok(outBlade, 'Glaive throw failed while Ignite special is active!');
+  const distantTrail = s.fireTrails.find((t) => Math.hypot(t.x - s.player.x, t.y - s.player.y) > 95);
+  assert.ok(distantTrail, 'Thrown/recalled ignited blade did not paint distant fire trail!');
+
+  // Amped 76 DPS fire trail burns stationary brute hard (~76 dmg/sec, definitely >= 60 over 1.0s)!
+  const burner = makeEnemy('brute', distantTrail.x, distantTrail.y, { speed: 0, hp: 500, maxHp: 500 });
   s.enemies.push(burner);
-  // Let Sawstorm finish & let fire trail burn stationary brute!
-  for (let i = 0; i < 24; i++) stepGame(s, DT, makeAimInput(s, 35 * TILE_SIZE, 32 * TILE_SIZE, false));
-  assert.ok(burner.hp < burner.maxHp, `Fire trail did not burn enemy standing on it (${burner.hp}/${burner.maxHp})`);
+  // Refresh trail life so it stays active full 1.0s while testing DPS
+  distantTrail.life = 1.6;
+  const burnStartHp = burner.hp;
+  for (let i = 0; i < 60; i++) stepGame(s, DT, makeAimInput(s, 25 * TILE_SIZE, 32 * TILE_SIZE, false));
+  const burnDmg = burnStartHp - burner.hp;
+  assert.ok(burnDmg >= 60, `Expected amped fire trail (>=60 dmg/s from ${CLASSES.glaive.fireTrailDps} DPS), got ${burnDmg}`);
+
+  // Wait past Ignite duration + fireTrailDuration -> clean expiry!
   const trailCountAtPeak = s.fireTrails.length;
-  // Wait past storm + fireTrailDuration (~5s total) -> all trails expire cleanly!
-  s.player.weapon.specialActive = false;
   for (let i = 0; i < 340; i++) stepGame(s, DT, makeAimInput(s, 35 * TILE_SIZE, 32 * TILE_SIZE, false));
+  assert.equal(s.player.weapon.specialActive, false, 'Glaive Ignite failed to expire!');
+  assert.equal(getSnapshot(s).weapon.glaiveFireActive, false);
   assert.equal(s.fireTrails.length, 0, `Fire trails failed to expire (${s.fireTrails.length} left)`);
-  return `6 blades, Sawstorm parried slag, peakFireTrails=${trailCountAtPeak}, burned ${burner.maxHp - burner.hp} dmg & expired`;
+  return `6 blades orbit@52px (Δω=${ignitedDelta.toFixed(3)}/${baseDelta.toFixed(3)}), throw+trail OK, peak=${trailCountAtPeak}, 1s burn=${burnDmg}dmg (76dps), expired`;
 });
 
 // 11. Blind Off-Screen Invariance (ALL 9 Arrays) + All 8 Classes Zero-NaN + Bundle Check
@@ -758,13 +888,21 @@ runTest('11A. Blind off-screen renderer audit (all arrays), 8-class sim/JSON zer
     sHidden.map = sEmpty.map; sHidden.player.x = 1500; sHidden.player.y = 1500; centerCameraOnPlayer(sHidden);
     sHidden.enemies = [makeEnemy('mortar', 2700, 200), makeEnemy('runner', 200, 2700)];
     sHidden.lobs = [{ id: 1, owner: 'enemy', kind: 'mortar', x: 2600, y: 300, startX: 2700, startY: 200, targetX: 2500, targetY: 400, z: 90, elapsed: 0.5, duration: 1, arcHeight: 120, radius: 68, damage: 22, color: '#ff8a3a' }];
-    sHidden.shockwaves = [{ x: 2500, y: 400, radius: 30, maxRadius: 68, life: 0.14, maxLife: 0.25, color: '#ffb347', kind: 'mortar' }];
-    sHidden.arcs = [{ points: [{ x: 2500, y: 200 }, { x: 2650, y: 350 }], life: 0.1, maxLife: 0.2, color: '#a6cc45', coreColor: '#fff', width: 3 }];
-    sHidden.phaseTrails = [{ x0: 2500, y: 200, x1: 2700, y: 200, life: 0.2, maxLife: 0.3, color: '#f0c96e' }];
+    sHidden.shockwaves = [
+      { x: 2500, y: 400, radius: 30, maxRadius: 68, life: 0.14, maxLife: 0.25, color: '#ffb347', kind: 'mortar' },
+      { x: 2600, y: 2600, radius: 40, maxRadius: 112, life: 0.16, maxLife: 0.32, color: '#a6cc45', kind: 'tesla_storm', seed: 7 },
+      { x: 2650, y: 2500, radius: 120, maxRadius: 340, life: 0.2, maxLife: 0.4, color: '#7eb8e8', kind: 'cryo_snap' },
+      { x: 2500, y: 2600, radius: 24, maxRadius: 76, life: 0.15, maxLife: 0.3, color: '#f0c96e', kind: 'sword_buff' },
+      { x: 2550, y: 2650, radius: 20, maxRadius: 78, life: 0.15, maxLife: 0.3, color: '#f28a36', kind: 'glaive_ignite' },
+    ];
+    sHidden.arcs = [{ points: [{ x: 2500, y: 200 }, { x: 2650, y: 350 }], life: 0.1, maxLife: 0.2, color: '#a6cc45', coreColor: '#fff', width: 5.4 }];
+    sHidden.phaseTrails = [{ x0: 2500, y: 200, x1: 2700, y: 200, life: 0.2, maxLife: 0.3, color: '#f0c96e', width: 223, buffed: true }];
     sHidden.turrets = [{ id: 1, x: 2500, y: 2500, angle: 0, life: 10, maxLife: 22, muzzleFlash: 0.1 }];
     sHidden.mines = [{ id: 1, x: 2600, y: 2600, startX: 2600, startY: 2600, targetX: 2600, targetY: 2600, z: 0, elapsed: 0.5, flightDur: 0.2, armed: true, triggerRadius: 48, blastRadius: 82, empowered: false, pulsePhase: 0 }];
     sHidden.blades = [{ id: 1, x: 2700, y: 2700, angle: 1, state: 'hover', hoverTimer: 0.5 }];
-    sHidden.fireTrails = [{ x: 2650, y: 2650, radius: 19, life: 1.5, maxLife: 1.85, dps: 48 }];
+    sHidden.fireTrails = [{ x: 2650, y: 2650, radius: 19, life: 1.5, maxLife: 1.85, dps: 76 }];
+    sHidden.particles = [{ x: 2650, y: 2650, vx: 10, vy: -10, radius: 4, life: 0.2, maxLife: 0.3, color: '#7eb8e8' }];
+    sHidden.slashes = [{ x: 2650, y: 2650, angle: 0, arcAngle: 2.9, radius: 112, life: 0.1, maxLife: 0.16, dir: 1, buffed: true }];
     env.clear(); renderer.render(sHidden, 1.0);
     assert.equal(env.ops.map((o) => `${o.prop}:${o.fs}:${o.ss}`).join('|'), baseOps, 'Off-screen entity leaked into render!');
   } finally {
@@ -797,9 +935,9 @@ runTest('11A. Blind off-screen renderer audit (all arrays), 8-class sim/JSON zer
 });
 
 // 12A. Spawner (Brood Hive) Behavior Suite
-runTest('12A. Spawner is immobile/un-knockable, caps 4 swarm minions, excludes minions from score/kills/wave, kills minions immediately on hive death', () => {
+runTest('12A. Spawner is immobile/un-knockable, caps 4 runner (Charger) minions, excludes minions from score/kills/wave, kills minions immediately on hive death', () => {
   const def = ENEMY_TYPES.spawner;
-  assert.ok(def && def.stationary === true && def.speed === 0 && def.maxMinions === 4 && def.minionType === 'swarm');
+  assert.ok(def && def.stationary === true && def.speed === 0 && def.maxMinions === 4 && def.minionType === 'runner');
 
   // Verify Wave 2 includes 1 spawner and total stays 16
   const sw = createGame({ seed: 2026, classId: 'laser', viewW: 1280, viewH: 720 });
@@ -826,7 +964,7 @@ runTest('12A. Spawner is immobile/un-knockable, caps 4 swarm minions, excludes m
   assert.equal(hive.x, hx, `Spawner displaced X: ${hx} -> ${hive.x}`);
   assert.equal(hive.y, hy, `Spawner displaced Y: ${hy} -> ${hive.y}`);
 
-  // Remove runner, test 60s (3600 ticks) of spawning -> capped strictly at 4 swarm minions, all wall-free
+  // Remove runner, test 60s (3600 ticks) of spawning -> capped strictly at 4 Charger ('runner') minions, all wall-free
   s.enemies = [hive];
   let maxLive = 0;
   for (let i = 0; i < 3600; i++) {
@@ -835,7 +973,7 @@ runTest('12A. Spawner is immobile/un-knockable, caps 4 swarm minions, excludes m
     maxLive = Math.max(maxLive, minions.length);
     assert.ok(minions.length <= 4, `Tick ${i}: minion cap breached (${minions.length} > 4)`);
     for (const m of minions) {
-      assert.equal(m.type, 'swarm', `Expected weakest troop 'swarm', got ${m.type}`);
+      assert.equal(m.type, 'runner', `Expected Charger minion 'runner', got ${m.type}`);
       assert.equal(circleHitsWall(s.map, m.x, m.y, m.radius), false);
     }
     if (i % 120 === 0) s.player.invulnTimer = 2; // keep player stationary
@@ -894,17 +1032,17 @@ runTest('12A. Spawner is immobile/un-knockable, caps 4 swarm minions, excludes m
   assert.equal(s.score, killScore0 + def.score, `Expected +${def.score} score for hive only, got +${s.score - killScore0}`);
   assert.equal(s.kills, killCount0 + 1, `Expected +1 kill for hive only, got +${s.kills - killCount0}`);
 
-  // Also test Sword Phase Dash immobility/kill cleanup
+  // Also test Sword Space Phase Dash immobility/kill cleanup
   const s2 = prepareControlledState('sword');
   s2.player.x = 1480; s2.player.y = 1500; centerCameraOnPlayer(s2);
   const hive2 = makeEnemy('spawner', 1560, 1500, { hp: 80, maxHp: 215 });
-  const m2 = makeEnemy('swarm', 2100, 2100, { isMinion: true, spawnerId: hive2.id });
+  const m2 = makeEnemy('runner', 2100, 2100, { isMinion: true, spawnerId: hive2.id });
   s2.enemies.push(hive2, m2);
-  stepGame(s2, DT, makeAimInput(s2, 1700, 1500, false, { special: true, specialPressed: true }));
+  stepGame(s2, DT, makeAimInput(s2, 1700, 1500, false, { dash: true, dashPressed: true }));
   for (let i = 0; i < 6; i++) stepGame(s2, DT, makeAimInput(s2, 1700, 1500, false));
-  assert.equal(s2.enemies.length, 0, `Sword Phase Dash killed hive2 but left ${s2.enemies.length} minion(s)!`);
+  assert.equal(s2.enemies.length, 0, `Sword Space Phase Dash killed hive2 but left ${s2.enemies.length} minion(s)!`);
 
-  return `immobile/unknockable, W2 spawner=1, cap=4 over 60s, replaced 3->4, 0 minion score/kills, instant cleanup (Laser+Sword)`;
+  return `immobile/unknockable, W2 spawner=1, cap=4 runner Chargers over 60s, replaced 3->4, 0 minion score/kills, instant cleanup (Laser+Sword)`;
 });
 
 // 12B. Spawner-ONLY Indicators vs Blind Non-Spawners & Minions

@@ -77,26 +77,35 @@
           <span class="card-key" aria-hidden="true">2</span>
           <div class="card-icon-wrap" aria-hidden="true">
             <svg class="class-svg" viewBox="0 0 88 52" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M29 44C50 48 70 36 74 16C75.5 9.5 72 5 69 4C69 17 61 32 45 38C39 40.2 33 41 29 44Z" fill="#ff9f43" opacity="0.28"/>
-              <path d="M31 43C51 45 69 34 71.5 15C72.2 10 70 6.5 68 5C67.5 19 59 31 44 37C39 39 34.5 40.5 31 43Z" fill="#f0d38c"/>
-              <path d="M34 42C51 42.8 66.5 32.5 68.5 15C69 11 68 8.5 66.5 6.8C65.5 19.5 57.5 30 44 35.5C40 37.2 37 39.2 34 42Z" fill="#fff7e0"/>
-              <path d="M22 39L57 10L62 9L60 15L26 42L22 39Z" fill="#d8d3c5" stroke="#1f2324" stroke-width="1"/>
-              <line x1="25" y1="39.5" x2="59" y2="11.5" stroke="#fff7e0" stroke-width="1.2" opacity="0.9"/>
-              <path d="M18 33L31 45L28 48L15 36L18 33Z" fill="#e89c3a" stroke="#1f2324" stroke-width="1"/>
-              <path d="M10 46L18 39L21 42L13 49L10 46Z" fill="#4f483d" stroke="#ebe6d8" stroke-width="1"/>
-              <circle cx="72" cy="18" r="1.6" fill="#fff7e0"/>
-              <circle cx="76" cy="27" r="1.2" fill="#ff9f43"/>
+              <!-- Basalt wall on right pierced by wide Space slash dash -->
+              <rect x="61" y="6" width="11" height="40" fill="#232728" stroke="#666b66" stroke-width="1.4"/>
+              <line x1="61" y1="20" x2="72" y2="20" stroke="#3b4041" stroke-width="1"/>
+              <line x1="61" y1="33" x2="72" y2="33" stroke="#3b4041" stroke-width="1"/>
+              <!-- Wide translucent amber-gold wall-phasing slash corridor -->
+              <path d="M18 11H68C75 18 75 34 68 41H18C26 33 26 19 18 11Z" fill="#f0c96e" opacity="0.22"/>
+              <path d="M62 11C70 18 70 34 62 41L69 41C77 34 77 18 69 11Z" fill="#f5b961" opacity="0.46"/>
+              <path d="M66 10C75 18 75 34 66 42" stroke="#fff7e0" stroke-width="2.4" stroke-linecap="round"/>
+              <!-- Subtle Overdrive buff golden aura arcs behind sword -->
+              <path d="M12 20A11 11 0 0 1 20 12" stroke="#f5b961" stroke-width="1.5" stroke-linecap="round" opacity="0.88"/>
+              <path d="M12 32A11 11 0 0 0 20 40" stroke="#ffe59c" stroke-width="1.2" stroke-linecap="round" opacity="0.74"/>
+              <!-- Wall fracture sparks at entry/exit -->
+              <path d="M61 12L58 8M61 40L58 44M72 13L76 9M72 39L76 43" stroke="#fff3c9" stroke-width="1.3" stroke-linecap="round" opacity="0.9"/>
+              <!-- Broad forged steel-gold blade sweeping forward -->
+              <path d="M21 31L55 18L63 20L58 27L23 36L21 31Z" fill="#e6e1d3" stroke="#1f2324" stroke-width="1.1"/>
+              <line x1="25" y1="32.5" x2="57" y2="21.5" stroke="#fff7e0" stroke-width="1.3" opacity="0.92"/>
+              <path d="M18 26L25 39L21 41L14 28L18 26Z" fill="#e89c3a" stroke="#1f2324" stroke-width="1"/>
+              <path d="M9 36L17 32L19 36L11 40L9 36Z" fill="#4f483d" stroke="#ebe6d8" stroke-width="1"/>
             </svg>
           </div>
           <div class="card-head">
             <span class="card-name">Sword</span>
-            <span class="card-tag">High-Damage Cleave</span>
+            <span class="card-tag">Wall-Phase Cleave &amp; Buff</span>
           </div>
-          <p class="card-desc">Wide crescent cleave with heavy knockback. Special dashes straight through walls.</p>
+          <p class="card-desc">Wide cleave. Space dashes through walls slicing wide; Q triggers Overdrive buff.</p>
           <div class="card-stats">
             <span><strong>112</strong> ARC</span>
-            <span><strong>84</strong> DMG</span>
-            <span class="stat-accent">PHASE</span>
+            <span><strong>PHASE</strong></span>
+            <span class="stat-accent">OVERDRIVE</span>
           </div>
         </button>
 
@@ -185,11 +194,11 @@
             <span class="card-name">Tesla</span>
             <span class="card-tag">Corner-Jumping Arcs</span>
           </div>
-          <p class="card-desc">Long-range lightning chains with AoE zaps; kills grant +2 extra chains.</p>
+          <p class="card-desc">Chains lightning around corners (+2/kill). Special auto-calls wide AoE sky strikes on screen.</p>
           <div class="card-stats">
             <span><strong>580</strong> RNG</span>
-            <span><strong>225</strong> JUMP</span>
-            <span class="stat-accent">+2/KILL</span>
+            <span><strong>+2</strong>/KILL</span>
+            <span class="stat-accent">STORM</span>
           </div>
         </button>
 
@@ -218,12 +227,12 @@
           </div>
           <div class="card-head">
             <span class="card-name">Cryo</span>
-            <span class="card-tag">Freeze &amp; Shatter Combo</span>
+            <span class="card-tag">Freeze &amp; Global Shatter</span>
           </div>
-          <p class="card-desc">No-ammo frost cone freezes foes solid; Special shatters chilled targets into shards.</p>
+          <p class="card-desc">No-ammo frost cone freezes foes. Special pulses 340px &amp; shatters all primed or frozen targets.</p>
           <div class="card-stats">
             <span><strong>340</strong> CONE</span>
-            <span><strong>FREEZE</strong></span>
+            <span><strong>GLOBAL</strong></span>
             <span class="stat-accent">SHATTER</span>
           </div>
         </button>
@@ -269,15 +278,15 @@
               <rect x="55" y="7" width="10" height="38" fill="#232728" stroke="#666b66" stroke-width="1.4"/>
               <line x1="55" y1="20" x2="65" y2="20" stroke="#3b4041" stroke-width="1"/>
               <line x1="55" y1="33" x2="65" y2="33" stroke="#3b4041" stroke-width="1"/>
-              <!-- Smooth curved molten orange-amber Sawstorm flame ribbon -->
-              <circle cx="27" cy="26" r="15" stroke="#c43814" stroke-width="5.2" opacity="0.52"/>
-              <circle cx="27" cy="26" r="15" stroke="#f58e26" stroke-width="2.8" opacity="0.88"/>
-              <path d="M14.5 18A15 15 0 0 1 38 15.5M39 34.5A15 15 0 0 1 14 33" stroke="#fff0b3" stroke-width="1.35" stroke-linecap="round" opacity="0.92"/>
+              <!-- Compact molten orange-amber ignited orbit fire ring (normal radius!) -->
+              <circle cx="27" cy="26" r="15" stroke="#c43814" stroke-width="4.6" opacity="0.54"/>
+              <circle cx="27" cy="26" r="15" stroke="#f58e26" stroke-width="2.5" opacity="0.9"/>
+              <path d="M14.5 18A15 15 0 0 1 38 15.5M39 34.5A15 15 0 0 1 14 33" stroke="#fff0b3" stroke-width="1.25" stroke-linecap="round" opacity="0.92"/>
               <!-- Center forged hub -->
               <circle cx="27" cy="26" r="4" fill="#2c3132" stroke="#ebe6d8" stroke-width="1.3"/>
               <circle cx="27" cy="26" r="1.5" fill="#f58e26"/>
               <!-- 6 recognizable mini sawtooth buzzsaws around (27,26) r=15 -->
-              <g fill="#f2ede2" stroke="#1f2324" stroke-width="0.9" stroke-linejoin="round">
+              <g fill="#f5cf93" stroke="#3b1b0a" stroke-width="0.9" stroke-linejoin="round">
                 <!-- 0 deg (42, 26) -->
                 <polygon points="42,20.8 43.3,23.6 46.5,23.4 44.3,26 46.5,28.6 43.3,28.4 42,31.2 40.7,28.4 37.5,28.6 39.7,26 37.5,23.4 40.7,23.6"/>
                 <!-- 60 deg (34.5, 39) -->
@@ -297,10 +306,11 @@
               <circle cx="12" cy="26" r="1.4" fill="#2c3132"/>
               <circle cx="19.5" cy="13" r="1.4" fill="#2c3132"/>
               <circle cx="34.5" cy="13" r="1.4" fill="#2c3132"/>
-              <!-- Dashed return tether straight through basalt wall -->
-              <line x1="45" y1="26" x2="72" y2="26" stroke="#fff0b3" stroke-width="1.6" stroke-dasharray="3.5 2.5" opacity="0.90"/>
-              <!-- 1 clean toothed saw blade piercing/returning through wall on right -->
-              <circle cx="74.5" cy="26" r="8.2" fill="#f58e26" fill-opacity="0.24"/>
+              <!-- Heated fiery return tether straight through basalt wall -->
+              <line x1="45" y1="26" x2="72" y2="26" stroke="#f58e26" stroke-width="3.2" stroke-linecap="round" opacity="0.34"/>
+              <line x1="45" y1="26" x2="72" y2="26" stroke="#fff0b3" stroke-width="1.5" stroke-dasharray="3.5 2.5" opacity="0.92"/>
+              <!-- 1 ignited toothed saw blade piercing/returning through wall on right -->
+              <circle cx="74.5" cy="26" r="8.2" fill="#f58e26" fill-opacity="0.28"/>
               <polygon points="74.5,16.5 76.9,21.2 82.2,20.8 78.9,25.2 82.2,30.2 76.9,29.8 74.5,35.5 72.1,29.8 66.8,30.2 70.1,25.2 66.8,20.8 72.1,21.2" fill="#fff7e0" stroke="#3b1b0a" stroke-width="1.15" stroke-linejoin="round"/>
               <circle cx="74.5" cy="26" r="2.7" fill="#231a14" stroke="#ffd285" stroke-width="1.3"/>
             </svg>
@@ -309,11 +319,11 @@
             <span class="card-name">Glaive</span>
             <span class="card-tag">Orbit &amp; Recall Buzzsaw</span>
           </div>
-          <p class="card-desc">6 orbiting blades grind walls &amp; recall through them. Sawstorm leaves fire trails.</p>
+          <p class="card-desc">6 blades orbit, grind walls &amp; recall through them. Special ignites all blades with fire trails.</p>
           <div class="card-stats">
             <span><strong>6</strong> BLADES</span>
             <span><strong>380</strong> RNG</span>
-            <span class="stat-accent">FIRE TRAIL</span>
+            <span class="stat-accent">IGNITE</span>
           </div>
         </button>
       </div>
