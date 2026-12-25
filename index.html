@@ -1,0 +1,503 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BULWARK — Procedural Grid Wave Survival</title>
+  <meta name="description" content="Top-down procedural grid wave survival with 8 distinct foundry classes, class specials, and tactical wall-maze combat.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-mode="title" data-class="laser">
+  <canvas id="game-canvas" aria-label="BULWARK procedural arena"></canvas>
+
+  <!-- Custom tactical cursor shown during active gameplay -->
+  <div id="crosshair" aria-hidden="true">
+    <span class="ch-tick ch-n"></span>
+    <span class="ch-tick ch-e"></span>
+    <span class="ch-tick ch-s"></span>
+    <span class="ch-tick ch-w"></span>
+    <span class="ch-core"></span>
+  </div>
+
+  <!-- TITLE / CLASS SELECT OVERLAY (4×2 = 8 Unique Classes) -->
+  <section id="overlay-title" class="overlay overlay-title" aria-label="BULWARK Title and Class Selection">
+    <div class="title-scrim" aria-hidden="true"></div>
+    <div class="title-shell">
+      <header class="brand-header">
+        <div class="brand-rule" aria-hidden="true">
+          <span></span><i class="rule-pip"></i><span></span>
+        </div>
+        <h1 class="brand-title">BULWARK</h1>
+        <p class="brand-subtitle">Procedural Grid Wave Survival</p>
+      </header>
+
+      <div id="class-grid" class="class-grid" role="radiogroup" aria-label="Select Combat Class">
+        <!-- 1. LASER -->
+        <button type="button" id="class-laser" class="class-card is-selected" data-class="laser" role="radio" aria-checked="true">
+          <span class="card-key" aria-hidden="true">1</span>
+          <div class="card-icon-wrap" aria-hidden="true">
+            <svg class="class-svg" viewBox="0 0 88 52" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="44" y="6" width="14" height="40" fill="#232728" stroke="#666b66" stroke-width="1.5"/>
+              <line x1="44" y1="20" x2="58" y2="20" stroke="#3b4041" stroke-width="1"/>
+              <line x1="44" y1="34" x2="58" y2="34" stroke="#3b4041" stroke-width="1"/>
+              <rect x="24" y="21" width="58" height="10" rx="5" fill="#24a6c2" opacity="0.34"/>
+              <rect x="24" y="23.2" width="57" height="5.6" rx="2.8" fill="#6be8f5" opacity="0.9"/>
+              <rect x="24" y="24.9" width="55" height="2.2" rx="1.1" fill="#ffffff"/>
+              <ellipse cx="44" cy="26" rx="2.2" ry="6.5" fill="none" stroke="#6be8f5" stroke-width="1.3" opacity="0.9"/>
+              <ellipse cx="58" cy="26" rx="2.2" ry="6.5" fill="none" stroke="#6be8f5" stroke-width="1.3" opacity="0.9"/>
+              <path d="M8 18H20L25 22V30L20 34H8V18Z" fill="#3a3f41" stroke="#ebe6d8" stroke-width="1.4"/>
+              <rect x="12" y="21" width="5" height="10" fill="#47d5e8"/>
+              <path d="M81 19L82.5 24.5L87 26L82.5 27.5L81 33L79.5 27.5L75 26L79.5 24.5L81 19Z" fill="#ffffff"/>
+            </svg>
+          </div>
+          <div class="card-head">
+            <span class="card-name">Laser</span>
+            <span class="card-tag">Wall-Piercing Beam</span>
+          </div>
+          <p class="card-desc">Beam grows in width, length &amp; DPS through walls; kills refund charge. Special repulses.</p>
+          <div class="card-stats">
+            <span><strong>120–310</strong> DPS</span>
+            <span><strong>900</strong> RNG</span>
+            <span class="stat-accent">REPULSE</span>
+          </div>
+        </button>
+
+        <!-- 2. SWORD -->
+        <button type="button" id="class-sword" class="class-card" data-class="sword" role="radio" aria-checked="false">
+          <span class="card-key" aria-hidden="true">2</span>
+          <div class="card-icon-wrap" aria-hidden="true">
+            <svg class="class-svg" viewBox="0 0 88 52" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M29 44C50 48 70 36 74 16C75.5 9.5 72 5 69 4C69 17 61 32 45 38C39 40.2 33 41 29 44Z" fill="#ff9f43" opacity="0.28"/>
+              <path d="M31 43C51 45 69 34 71.5 15C72.2 10 70 6.5 68 5C67.5 19 59 31 44 37C39 39 34.5 40.5 31 43Z" fill="#f0d38c"/>
+              <path d="M34 42C51 42.8 66.5 32.5 68.5 15C69 11 68 8.5 66.5 6.8C65.5 19.5 57.5 30 44 35.5C40 37.2 37 39.2 34 42Z" fill="#fff7e0"/>
+              <path d="M22 39L57 10L62 9L60 15L26 42L22 39Z" fill="#d8d3c5" stroke="#1f2324" stroke-width="1"/>
+              <line x1="25" y1="39.5" x2="59" y2="11.5" stroke="#fff7e0" stroke-width="1.2" opacity="0.9"/>
+              <path d="M18 33L31 45L28 48L15 36L18 33Z" fill="#e89c3a" stroke="#1f2324" stroke-width="1"/>
+              <path d="M10 46L18 39L21 42L13 49L10 46Z" fill="#4f483d" stroke="#ebe6d8" stroke-width="1"/>
+              <circle cx="72" cy="18" r="1.6" fill="#fff7e0"/>
+              <circle cx="76" cy="27" r="1.2" fill="#ff9f43"/>
+            </svg>
+          </div>
+          <div class="card-head">
+            <span class="card-name">Sword</span>
+            <span class="card-tag">High-Damage Cleave</span>
+          </div>
+          <p class="card-desc">Wide crescent cleave with heavy knockback. Special dashes straight through walls.</p>
+          <div class="card-stats">
+            <span><strong>112</strong> ARC</span>
+            <span><strong>84</strong> DMG</span>
+            <span class="stat-accent">PHASE</span>
+          </div>
+        </button>
+
+        <!-- 3. BLASTER -->
+        <button type="button" id="class-blaster" class="class-card" data-class="blaster" role="radio" aria-checked="false">
+          <span class="card-key" aria-hidden="true">3</span>
+          <div class="card-icon-wrap" aria-hidden="true">
+            <svg class="class-svg" viewBox="0 0 88 52" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="65" y="6" width="14" height="40" fill="#232728" stroke="#666b66" stroke-width="1.5"/>
+              <line x1="65" y1="20" x2="79" y2="20" stroke="#3b4041" stroke-width="1"/>
+              <line x1="65" y1="34" x2="79" y2="34" stroke="#3b4041" stroke-width="1"/>
+              <!-- Ricochet path bouncing off wall -->
+              <polyline points="35,28 64,17 44,7" stroke="#f29f3d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.88"/>
+              <polyline points="42,25.5 64,17 49,9.5" stroke="#fff4cf" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="64" cy="17" r="2.8" fill="#fff4cf"/>
+              <path d="M9 21H30L35 23V29L30 31H21L17 39H11L13 31H9V21Z" fill="#3a3f41" stroke="#ebe6d8" stroke-width="1.4"/>
+              <rect x="18" y="23.5" width="9" height="5" fill="#1f2324"/>
+              <line x1="20" y1="23.5" x2="20" y2="28.5" stroke="#f29f3d" stroke-width="1.6"/>
+              <line x1="23" y1="23.5" x2="23" y2="28.5" stroke="#f29f3d" stroke-width="1.6"/>
+              <line x1="26" y1="23.5" x2="26" y2="28.5" stroke="#f29f3d" stroke-width="1.6"/>
+            </svg>
+          </div>
+          <div class="card-head">
+            <span class="card-name">Blaster</span>
+            <span class="card-tag">Piercing Ricochet Bolts</span>
+          </div>
+          <p class="card-desc">Piercing bolts bounce endlessly off walls; hits refund ammo &amp; special CD.</p>
+          <div class="card-stats">
+            <span><strong>12</strong> MAG</span>
+            <span><strong>∞</strong> BOUNCE</span>
+            <span class="stat-accent">BARRAGE</span>
+          </div>
+        </button>
+
+        <!-- 4. MORTAR -->
+        <button type="button" id="class-mortar" class="class-card" data-class="mortar" role="radio" aria-checked="false">
+          <span class="card-key" aria-hidden="true">4</span>
+          <div class="card-icon-wrap" aria-hidden="true">
+            <svg class="class-svg" viewBox="0 0 88 52" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="37" y="20" width="12" height="26" fill="#232728" stroke="#666b66" stroke-width="1.4"/>
+              <path d="M18 33Q42 -2 67 34" stroke="#ebe6d8" stroke-width="1.4" stroke-dasharray="3 3" opacity="0.78"/>
+              <ellipse cx="68" cy="37" rx="13" ry="6.5" fill="#e05a47" opacity="0.28" stroke="#e05a47" stroke-width="1.5"/>
+              <ellipse cx="68" cy="37" rx="6" ry="3" fill="#fff4cf" opacity="0.88"/>
+              <circle cx="43" cy="11" r="4" fill="#e05a47" stroke="#fff4cf" stroke-width="1.3"/>
+              <path d="M10 38L20 26L26 31L16 43H10V38Z" fill="#3a3f41" stroke="#ebe6d8" stroke-width="1.4"/>
+              <rect x="8" y="40" width="16" height="4" fill="#e05a47"/>
+            </svg>
+          </div>
+          <div class="card-head">
+            <span class="card-name">Mortar</span>
+            <span class="card-tag">Over-Wall Artillery</span>
+          </div>
+          <p class="card-desc">Lobs explosive shells straight over walls to cursor. Special drops a 5-shell cluster.</p>
+          <div class="card-stats">
+            <span><strong>500</strong> RNG</span>
+            <span><strong>88</strong> BLAST</span>
+            <span class="stat-accent">OVER-WALL</span>
+          </div>
+        </button>
+
+        <!-- 5. TESLA -->
+        <button type="button" id="class-tesla" class="class-card" data-class="tesla" role="radio" aria-checked="false">
+          <span class="card-key" aria-hidden="true">5</span>
+          <div class="card-icon-wrap" aria-hidden="true">
+            <svg class="class-svg" viewBox="0 0 88 52" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="33" y="21" width="14" height="25" fill="#232728" stroke="#666b66" stroke-width="1.4"/>
+              <polyline points="19,20 27,13 36,15 44,9 54,16 62,13 70,27 77,35" stroke="#a6cc45" stroke-width="3.6" stroke-linejoin="round" opacity="0.34"/>
+              <polyline points="19,20 27,13 36,15 44,9 54,16 62,13 70,27 77,35" stroke="#eefcb8" stroke-width="1.6" stroke-linejoin="round"/>
+              <circle cx="54" cy="16" r="3.4" fill="#a6cc45" stroke="#1f2324" stroke-width="1"/>
+              <circle cx="70" cy="27" r="3.4" fill="#a6cc45" stroke="#1f2324" stroke-width="1"/>
+              <circle cx="77" cy="35" r="2.8" fill="#eefcb8"/>
+              <path d="M9 17H19L23 23L19 29H9V17Z" fill="#3a3f41" stroke="#ebe6d8" stroke-width="1.4"/>
+              <circle cx="19" cy="20" r="2.5" fill="#a6cc45"/>
+            </svg>
+          </div>
+          <div class="card-head">
+            <span class="card-name">Tesla</span>
+            <span class="card-tag">Corner-Jumping Arcs</span>
+          </div>
+          <p class="card-desc">Long-range lightning chains with AoE zaps; kills grant +2 extra chains.</p>
+          <div class="card-stats">
+            <span><strong>580</strong> RNG</span>
+            <span><strong>225</strong> JUMP</span>
+            <span class="stat-accent">+2/KILL</span>
+          </div>
+        </button>
+
+        <!-- 6. CRYO -->
+        <button type="button" id="class-cryo" class="class-card" data-class="cryo" role="radio" aria-checked="false">
+          <span class="card-key" aria-hidden="true">6</span>
+          <div class="card-icon-wrap" aria-hidden="true">
+            <svg class="class-svg" viewBox="0 0 88 52" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <polygon points="27,26 57,10 57,42" fill="#7eb8e8" opacity="0.22"/>
+              <polygon points="27,26 53,16 53,36" fill="#cce6ff" opacity="0.28"/>
+              <polygon points="62,15 71,20 71,32 62,37 53,32 53,20" fill="#7eb8e8" fill-opacity="0.35" stroke="#dff0ff" stroke-width="1.5"/>
+              <line x1="62" y1="15" x2="62" y2="37" stroke="#dff0ff" stroke-width="1.1"/>
+              <line x1="53" y1="20" x2="71" y2="32" stroke="#dff0ff" stroke-width="1.1"/>
+              <line x1="71" y1="20" x2="53" y2="32" stroke="#dff0ff" stroke-width="1.1"/>
+              <path d="M74 14L80 10M76 26L83 26M74 38L80 42" stroke="#dff0ff" stroke-width="1.8" stroke-linecap="round"/>
+              <path d="M9 19H22L28 22V30L22 33H9V19Z" fill="#3a3f41" stroke="#ebe6d8" stroke-width="1.4"/>
+              <rect x="13" y="22" width="6" height="8" fill="#7eb8e8"/>
+            </svg>
+          </div>
+          <div class="card-head">
+            <span class="card-name">Cryo</span>
+            <span class="card-tag">Freeze &amp; Shatter Combo</span>
+          </div>
+          <p class="card-desc">No-ammo frost cone freezes foes solid; Special shatters chilled targets into shards.</p>
+          <div class="card-stats">
+            <span><strong>340</strong> CONE</span>
+            <span><strong>FREEZE</strong></span>
+            <span class="stat-accent">SHATTER</span>
+          </div>
+        </button>
+
+        <!-- 7. ENGINEER -->
+        <button type="button" id="class-engineer" class="class-card" data-class="engineer" role="radio" aria-checked="false">
+          <span class="card-key" aria-hidden="true">7</span>
+          <div class="card-icon-wrap" aria-hidden="true">
+            <svg class="class-svg" viewBox="0 0 88 52" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Tripod sentry -->
+              <line x1="30" y1="25" x2="17" y2="12" stroke="#a8a293" stroke-width="2" stroke-linecap="round"/>
+              <line x1="30" y1="25" x2="17" y2="39" stroke="#a8a293" stroke-width="2" stroke-linecap="round"/>
+              <line x1="30" y1="25" x2="43" y2="39" stroke="#a8a293" stroke-width="2" stroke-linecap="round"/>
+              <rect x="33" y="19" width="15" height="4" fill="#3a3f41" stroke="#ebe6d8" stroke-width="1"/>
+              <rect x="33" y="27" width="15" height="4" fill="#3a3f41" stroke="#ebe6d8" stroke-width="1"/>
+              <line x1="49" y1="21" x2="66" y2="21" stroke="#45c496" stroke-width="1.4" stroke-dasharray="3 2"/>
+              <polygon points="25,16 35,16 40,21 40,29 35,34 25,34 20,29 20,21" fill="#2c3132" stroke="#45c496" stroke-width="1.6"/>
+              <circle cx="30" cy="25" r="4.2" fill="#45c496" opacity="0.9"/>
+              <!-- Armed proximity mine -->
+              <circle cx="68" cy="34" r="10" fill="#45c496" opacity="0.16" stroke="#45c496" stroke-width="1" stroke-dasharray="2.5 2"/>
+              <polygon points="68,26 75,30 75,38 68,42 61,38 61,30" fill="#2c3132" stroke="#ebe6d8" stroke-width="1.2"/>
+              <circle cx="68" cy="34" r="3" fill="#45c496"/>
+            </svg>
+          </div>
+          <div class="card-head">
+            <span class="card-name">Engineer</span>
+            <span class="card-tag">Mines &amp; Auto-Turrets</span>
+          </div>
+          <p class="card-desc">Tosses proximity mines to trap corners. Special deploys up to 3 LOS sentries.</p>
+          <div class="card-stats">
+            <span><strong>6</strong> MINES</span>
+            <span><strong>3</strong> SENTRY</span>
+            <span class="stat-accent">LOS AUTO</span>
+          </div>
+        </button>
+
+        <!-- 8. GLAIVE -->
+        <button type="button" id="class-glaive" class="class-card" data-class="glaive" role="radio" aria-checked="false">
+          <span class="card-key" aria-hidden="true">8</span>
+          <div class="card-icon-wrap" aria-hidden="true">
+            <svg class="class-svg" viewBox="0 0 88 52" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Basalt wall blade recalls through -->
+              <rect x="44" y="8" width="11" height="36" fill="#232728" stroke="#666b66" stroke-width="1.3"/>
+              <!-- Return arc straight through wall -->
+              <path d="M27 26H66" stroke="#d8d4c8" stroke-width="2" stroke-dasharray="4 3" opacity="0.72"/>
+              <!-- Left orbiting disc -->
+              <circle cx="24" cy="26" r="10.5" fill="none" stroke="#d8d4c8" stroke-width="2"/>
+              <path d="M24 12L28 19L24 17L20 19ZM24 40L20 33L24 35L28 33ZM10 26L17 22L15 26L17 30ZM38 26L31 30L33 26L31 22Z" fill="#ebe6d8"/>
+              <circle cx="24" cy="26" r="4" fill="#2c3132" stroke="#ebe6d8" stroke-width="1.2"/>
+              <!-- Right thrown buzzsaw grinding/returning -->
+              <circle cx="68" cy="26" r="11" fill="#d8d4c8" fill-opacity="0.16" stroke="#ebe6d8" stroke-width="2"/>
+              <path d="M68 12L72 19L68 17L64 19ZM68 40L64 33L68 35L72 33ZM54 26L61 22L59 26L61 30ZM82 26L75 30L77 26L75 22Z" fill="#ffffff"/>
+              <circle cx="68" cy="26" r="4" fill="#1f2324" stroke="#f0c96e" stroke-width="1.3"/>
+            </svg>
+          </div>
+          <div class="card-head">
+            <span class="card-name">Glaive</span>
+            <span class="card-tag">Orbit &amp; Recall Buzzsaw</span>
+          </div>
+          <p class="card-desc">6 orbiting blades grind walls &amp; recall through them. Sawstorm leaves fire trails.</p>
+          <div class="card-stats">
+            <span><strong>6</strong> BLADES</span>
+            <span><strong>380</strong> TETH</span>
+            <span class="stat-accent">FIRE TRAIL</span>
+          </div>
+        </button>
+      </div>
+
+      <div class="title-actions">
+        <button type="button" id="btn-play" class="btn-primary">
+          <span class="btn-label">PLAY</span>
+          <span class="btn-key" aria-hidden="true">ENTER</span>
+        </button>
+
+        <div class="seed-pill" aria-label="Map seed preview">
+          <span class="seed-label">MAP</span>
+          <code id="seed-value" class="seed-code">#000000</code>
+          <button type="button" id="btn-reroll" class="btn-reroll" title="Generate new random map preview (R)">
+            <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M13.5 8A5.5 5.5 0 1 1 11.9 4.1L14 6.2M14 2.5V6.2H10.3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span>New Map</span>
+          </button>
+        </div>
+      </div>
+
+      <footer class="controls-strip" aria-label="Controls">
+        <span><kbd>WASD</kbd> Move</span>
+        <span><kbd>Mouse</kbd> Aim</span>
+        <span><kbd>LMB</kbd> Attack</span>
+        <span><kbd>Q</kbd>/<kbd>RMB</kbd> Special</span>
+        <span><kbd>Space</kbd> Dash</span>
+        <span><kbd>R</kbd> Reload</span>
+        <span><kbd>P</kbd> Pause</span>
+        <span><kbd>M</kbd> Mute</span>
+      </footer>
+    </div>
+  </section>
+
+  <!-- TACTICAL HUD (playing / paused only) -->
+  <div id="hud" class="hud" hidden>
+    <div class="hud-top-left">
+      <div class="hud-wave-panel">
+        <div class="hud-wave-row">
+          <span class="hud-kicker">WAVE</span>
+          <span id="hud-wave-num" class="hud-wave-num">1</span>
+          <span class="hud-divider" aria-hidden="true"></span>
+          <span id="hud-remaining" class="hud-remaining">10 LEFT</span>
+          <span id="hud-hive-tag" class="hud-hive-tag" hidden>1 HIVE</span>
+        </div>
+        <div class="hud-progress-track" aria-hidden="true">
+          <div id="hud-wave-bar-fill" class="hud-progress-fill"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hud-top-right">
+      <div class="hud-score-panel">
+        <div class="hud-stat">
+          <span class="hud-kicker">SCORE</span>
+          <span id="hud-score" class="hud-stat-val">0</span>
+        </div>
+        <div class="hud-stat hud-stat-best">
+          <span class="hud-kicker">BEST</span>
+          <span id="hud-best" class="hud-stat-val">0</span>
+        </div>
+      </div>
+      <div class="hud-icon-group">
+        <button type="button" id="btn-mute" class="icon-btn" title="Mute audio (M)" aria-label="Toggle Mute" aria-pressed="false">
+          <svg class="icon-unmuted" width="16" height="16" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+            <path d="M3 6.5H6L10 3.2V14.8L6 11.5H3V6.5Z" fill="currentColor"/>
+            <path d="M12.5 6.2C13.6 7.4 13.6 10.6 12.5 11.8M14.7 4.2C16.8 6.8 16.8 11.2 14.7 13.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+          <svg class="icon-muted" width="16" height="16" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+            <path d="M3 6.5H6L10 3.2V14.8L6 11.5H3V6.5Z" fill="currentColor" opacity="0.7"/>
+            <path d="M12.5 6.8L16 11.2M16 6.8L12.5 11.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+        </button>
+        <button type="button" id="btn-pause" class="icon-btn" title="Pause game (P)" aria-label="Pause Game">
+          <svg width="16" height="16" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+            <rect x="4" y="3.5" width="3.5" height="11" fill="currentColor"/>
+            <rect x="10.5" y="3.5" width="3.5" height="11" fill="currentColor"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="wave-banner" class="wave-banner" aria-live="polite" aria-atomic="true">
+      <div id="wave-banner-title" class="wave-banner-title">WAVE 1</div>
+      <div id="wave-banner-sub" class="wave-banner-sub">HOSTILES INBOUND</div>
+    </div>
+
+    <div class="hud-bottom-center">
+      <div class="hud-dock">
+        <div id="hud-class-badge" class="dock-badge" aria-label="Active class">
+          <span class="badge-dot" aria-hidden="true"></span>
+          <span id="hud-class-name" class="badge-name">LASER</span>
+        </div>
+
+        <div class="dock-meter dock-hp">
+          <div class="meter-head">
+            <span class="hud-kicker">HP</span>
+            <span id="hud-hp-text" class="meter-val">100 / 100</span>
+          </div>
+          <div class="meter-track">
+            <div id="hud-hp-ghost" class="meter-fill meter-fill-ghost"></div>
+            <div id="hud-hp-fill" class="meter-fill meter-fill-hp"></div>
+          </div>
+        </div>
+
+        <div class="dock-sep" aria-hidden="true"></div>
+
+        <div id="hud-weapon-meter" class="dock-meter dock-weapon">
+          <div class="meter-head">
+            <span id="hud-weapon-label" class="hud-kicker">CHARGE</span>
+            <span id="hud-weapon-text" class="meter-val">100%</span>
+          </div>
+          <div class="meter-track">
+            <div id="hud-weapon-fill" class="meter-fill meter-fill-weapon"></div>
+            <div id="hud-mag-pips" class="mag-pips" aria-hidden="true" hidden></div>
+          </div>
+        </div>
+
+        <div class="dock-sep" aria-hidden="true"></div>
+
+        <div id="hud-special-meter" class="dock-meter dock-special is-ready">
+          <div class="meter-head">
+            <span class="hud-kicker"><span class="kicker-long">SPECIAL</span><span class="kicker-short">SPEC</span> <kbd class="hud-mini-key">Q</kbd></span>
+            <span id="hud-special-text" class="meter-val">READY</span>
+          </div>
+          <div class="meter-track">
+            <div id="hud-special-fill" class="meter-fill meter-fill-special"></div>
+          </div>
+        </div>
+
+        <div class="dock-sep" aria-hidden="true"></div>
+
+        <div id="hud-dash-meter" class="dock-meter dock-dash is-ready">
+          <div class="meter-head">
+            <span class="hud-kicker">DASH <kbd class="hud-mini-key">SPC</kbd></span>
+            <span id="hud-dash-text" class="meter-val">READY</span>
+          </div>
+          <div class="meter-track">
+            <div id="hud-dash-fill" class="meter-fill meter-fill-dash"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAUSE OVERLAY -->
+  <section id="overlay-pause" class="overlay overlay-modal" hidden aria-label="Game Paused">
+    <div class="modal-panel">
+      <div class="modal-kicker">BULWARK</div>
+      <h2 class="modal-title">PAUSED</h2>
+      <div class="modal-seed">MAP <code id="pause-seed">#000000</code></div>
+      <div class="modal-actions">
+        <button type="button" id="btn-resume" class="btn-primary btn-block">RESUME</button>
+        <button type="button" id="btn-restart" class="btn-secondary btn-block">RESTART RUN</button>
+        <button type="button" id="btn-menu" class="btn-ghost btn-block">CHANGE CLASS</button>
+        <button type="button" id="btn-pause-mute" class="btn-ghost btn-block">AUDIO: ON</button>
+      </div>
+      <div class="modal-hint"><kbd>P</kbd> Resume · <kbd>R</kbd> Restart · <kbd>M</kbd> Mute</div>
+    </div>
+  </section>
+
+  <!-- GAME OVER OVERLAY -->
+  <section id="overlay-gameover" class="overlay overlay-modal" hidden aria-label="Game Over">
+    <div class="modal-panel modal-panel-wide">
+      <div class="modal-kicker modal-kicker-danger">PERIMETER BREACHED</div>
+      <h2 class="modal-title">FALLEN</h2>
+      <div id="gameover-wave-label" class="modal-sub-wave">WAVE 1</div>
+
+      <div class="stat-grid">
+        <div class="stat-cell">
+          <span class="stat-label">WAVE</span>
+          <span id="stat-wave" class="stat-num">1</span>
+        </div>
+        <div class="stat-cell">
+          <span class="stat-label">KILLS</span>
+          <span id="stat-kills" class="stat-num">0</span>
+        </div>
+        <div class="stat-cell">
+          <span class="stat-label">SCORE</span>
+          <span id="stat-score" class="stat-num">0</span>
+        </div>
+        <div class="stat-cell">
+          <span class="stat-label">BEST <em id="stat-new-best" class="new-best-tag" hidden>NEW</em></span>
+          <span id="stat-best" class="stat-num stat-num-amber">0</span>
+        </div>
+        <div class="stat-cell">
+          <span class="stat-label">TIME</span>
+          <span id="stat-time" class="stat-num">0:00</span>
+        </div>
+        <div class="stat-cell">
+          <span class="stat-label">SEED</span>
+          <code id="gameover-seed" class="stat-code">#000000</code>
+        </div>
+      </div>
+
+      <div class="retry-class-row" role="radiogroup" aria-label="Next Run Class">
+        <button type="button" id="retry-laser" class="class-pill is-selected" data-class="laser" role="radio" aria-checked="true">
+          <span class="pill-dot pill-laser" aria-hidden="true"></span><span>Laser</span><kbd>1</kbd>
+        </button>
+        <button type="button" id="retry-sword" class="class-pill" data-class="sword" role="radio" aria-checked="false">
+          <span class="pill-dot pill-sword" aria-hidden="true"></span><span>Sword</span><kbd>2</kbd>
+        </button>
+        <button type="button" id="retry-blaster" class="class-pill" data-class="blaster" role="radio" aria-checked="false">
+          <span class="pill-dot pill-blaster" aria-hidden="true"></span><span>Blaster</span><kbd>3</kbd>
+        </button>
+        <button type="button" id="retry-mortar" class="class-pill" data-class="mortar" role="radio" aria-checked="false">
+          <span class="pill-dot pill-mortar" aria-hidden="true"></span><span>Mortar</span><kbd>4</kbd>
+        </button>
+        <button type="button" id="retry-tesla" class="class-pill" data-class="tesla" role="radio" aria-checked="false">
+          <span class="pill-dot pill-tesla" aria-hidden="true"></span><span>Tesla</span><kbd>5</kbd>
+        </button>
+        <button type="button" id="retry-cryo" class="class-pill" data-class="cryo" role="radio" aria-checked="false">
+          <span class="pill-dot pill-cryo" aria-hidden="true"></span><span>Cryo</span><kbd>6</kbd>
+        </button>
+        <button type="button" id="retry-engineer" class="class-pill" data-class="engineer" role="radio" aria-checked="false">
+          <span class="pill-dot pill-engineer" aria-hidden="true"></span><span>Engineer</span><kbd>7</kbd>
+        </button>
+        <button type="button" id="retry-glaive" class="class-pill" data-class="glaive" role="radio" aria-checked="false">
+          <span class="pill-dot pill-glaive" aria-hidden="true"></span><span>Glaive</span><kbd>8</kbd>
+        </button>
+      </div>
+
+      <div class="gameover-actions">
+        <button type="button" id="btn-retry" class="btn-primary">
+          <span class="btn-label">DEPLOY AGAIN</span>
+          <span class="btn-key" aria-hidden="true">ENTER</span>
+        </button>
+        <button type="button" id="btn-gameover-menu" class="btn-ghost">TITLE</button>
+      </div>
+    </div>
+  </section>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
