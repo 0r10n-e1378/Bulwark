@@ -366,8 +366,8 @@ body[data-mode="playing"] #crosshair.is-visible {
 
 .card-key {
   position: absolute;
-  top: 9px;
-  right: 9px;
+  top: 17px;
+  right: 19px;
   width: 20px;
   height: 20px;
   display: inline-flex;
@@ -379,7 +379,7 @@ body[data-mode="playing"] #crosshair.is-visible {
   color: var(--text-sand);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-sm);
-  background: rgba(18, 20, 21, 0.65);
+  background: rgba(18, 20, 21, 0.72);
   transition: color 0.16s ease, border-color 0.16s ease, background-color 0.16s ease;
 }
 
@@ -387,6 +387,7 @@ body[data-mode="playing"] #crosshair.is-visible {
   color: #161819;
   background: var(--card-accent);
   border-color: var(--card-accent);
+  box-shadow: 0 0 0 1px rgba(16, 18, 19, 0.28);
 }
 
 .card-icon-wrap {
@@ -849,7 +850,7 @@ kbd {
 /* Transient Wave Banner */
 .wave-banner {
   position: absolute;
-  top: 76px;
+  top: 52px;
   left: 50%;
   transform: translate3d(-50%, -8px, 0);
   text-align: center;
@@ -865,13 +866,13 @@ kbd {
 
 .wave-banner-title {
   font-family: var(--font-display);
-  font-size: clamp(2rem, 4.2vw, 3rem);
+  font-size: clamp(1.85rem, 3.6vw, 2.55rem);
   font-weight: 800;
   letter-spacing: 0.22em;
   text-indent: 0.22em;
-  line-height: 0.96;
+  line-height: 0.94;
   color: var(--text-ivory);
-  text-shadow: 0 4px 18px rgba(0, 0, 0, 0.78), 0 1px 0 rgba(12, 14, 15, 0.95);
+  text-shadow: 0 4px 18px rgba(0, 0, 0, 0.88), 0 1px 0 rgba(12, 14, 15, 0.95);
 }
 
 .wave-banner.is-clear .wave-banner-title {
@@ -879,14 +880,14 @@ kbd {
 }
 
 .wave-banner-sub {
-  margin-top: 4px;
+  margin-top: 3px;
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   font-weight: 600;
   letter-spacing: 0.2em;
   text-indent: 0.2em;
   color: var(--amber);
-  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.96), 0 1px 2px rgba(0, 0, 0, 0.96);
 }
 
 /* Bottom-Center Diegetic Bar Dock */
@@ -1194,8 +1195,76 @@ body[data-class="engineer"] .meter-fill-weapon {
   color: var(--danger-bright);
 }
 
+body[data-class="glaive"] .dock-special.is-active .meter-fill-special {
+  background: linear-gradient(90deg, #e8842c 0%, #ffd98a 100%);
+  box-shadow: 0 0 12px rgba(242, 138, 48, 0.65);
+}
+
+body[data-class="glaive"] .dock-special.is-active #hud-special-text {
+  color: #ffd98a;
+}
+
+body[data-class="cryo"] .dock-special.is-shatter-ready .meter-track {
+  border-color: rgba(154, 224, 255, 0.85);
+  box-shadow: 0 0 10px rgba(126, 200, 248, 0.56);
+}
+
+body[data-class="cryo"] .dock-special.is-shatter-ready .meter-fill-special {
+  background: linear-gradient(90deg, #5daee6 0%, #c8f0ff 100%);
+  animation: shatterReadyPulse 0.62s ease-in-out infinite alternate;
+}
+
+body[data-class="cryo"] .dock-special.is-shatter-ready #hud-special-text {
+  color: #dcf6ff;
+}
+
 .dock-weapon.is-ready #hud-weapon-text {
   color: var(--accent-active);
+}
+
+/* Glaive Sawstorm active HUD pips & warm amber header */
+body[data-class="glaive"] .dock-weapon.is-storm .mag-pip.is-filled {
+  background: linear-gradient(180deg, #fff1b8 0%, #f28a36 100%);
+  box-shadow: 0 0 6px rgba(242, 138, 48, 0.65);
+  animation: stormPipPulse 0.48s ease-in-out infinite alternate;
+}
+
+.dock-weapon.is-storm #hud-weapon-label,
+.dock-weapon.is-storm #hud-weapon-text {
+  color: #ffd285;
+}
+
+/* Blaster ammo/CD refund golden-amber pulse */
+.dock-weapon.is-blaster-refund .meter-track {
+  border-color: rgba(255, 214, 118, 0.92);
+  box-shadow: 0 0 12px rgba(242, 178, 62, 0.62);
+}
+
+body[data-class="blaster"] .dock-weapon.is-blaster-refund .mag-pip.is-filled {
+  background: linear-gradient(180deg, #fff8d4 0%, #f5b942 100%);
+  box-shadow: 0 0 7px rgba(255, 204, 88, 0.78);
+}
+
+.dock-weapon.is-blaster-refund #hud-weapon-text {
+  color: #ffe8a3;
+}
+
+/* Laser kill charge refund luminous cyan pulse (no stark black empty-track notch contrast!) */
+.dock-weapon.is-refund .meter-track {
+  background: rgba(24, 52, 58, 0.78);
+  border-color: rgba(132, 238, 252, 0.88);
+  box-shadow: 0 0 11px rgba(107, 232, 245, 0.52);
+}
+
+.dock-weapon.is-refund .meter-fill-weapon {
+  background: linear-gradient(90deg, #24a6c2 0%, #6be8f5 68%, #ebffff 100%);
+  border-right: 2px solid #ffffff;
+  box-shadow: 2px 0 8px rgba(107, 232, 245, 0.85);
+  animation: refundPulse 0.28s ease-out 1;
+}
+
+.dock-weapon.is-refund #hud-weapon-text {
+  color: #dcfcff;
 }
 
 @keyframes hpPulse {
@@ -1211,6 +1280,21 @@ body[data-class="engineer"] .meter-fill-weapon {
 @keyframes overheatFlash {
   from { opacity: 0.55; }
   to { opacity: 1; }
+}
+
+@keyframes stormPipPulse {
+  from { filter: brightness(0.96); }
+  to { filter: brightness(1.32); }
+}
+
+@keyframes shatterReadyPulse {
+  from { filter: brightness(0.94); }
+  to { filter: brightness(1.24); }
+}
+
+@keyframes refundPulse {
+  0% { filter: brightness(1.26); }
+  100% { filter: brightness(1); }
 }
 
 /* Modal Overlays (Pause & Game Over) */
@@ -1461,6 +1545,11 @@ body[data-class="engineer"] .meter-fill-weapon {
     margin-bottom: 6px;
   }
 
+  .card-key {
+    top: 15px;
+    right: 15px;
+  }
+
   .class-svg {
     height: 36px;
   }
@@ -1547,8 +1636,8 @@ body[data-class="engineer"] .meter-fill-weapon {
   }
 
   .card-key {
-    top: 7px;
-    right: 7px;
+    top: 13px;
+    right: 14px;
     width: 18px;
     height: 18px;
     font-size: 0.6rem;
@@ -1590,6 +1679,24 @@ body[data-class="engineer"] .meter-fill-weapon {
     gap: 6px 12px;
     padding: 4px 8px;
     font-size: 0.64rem;
+  }
+}
+
+@media (max-width: 560px) {
+  .overlay-title {
+    padding: 24px 12px 20px;
+  }
+
+  .btn-primary .btn-key {
+    display: none;
+  }
+
+  .controls-strip {
+    display: grid;
+    grid-template-columns: repeat(2, auto);
+    justify-content: center;
+    gap: 7px 22px;
+    padding: 6px 10px 2px;
   }
 }
 
@@ -1838,17 +1945,24 @@ body[data-class="engineer"] .meter-fill-weapon {
           <span class="card-key" aria-hidden="true">1</span>
           <div class="card-icon-wrap" aria-hidden="true">
             <svg class="class-svg" viewBox="0 0 88 52" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <rect x="44" y="6" width="14" height="40" fill="#232728" stroke="#666b66" stroke-width="1.5"/>
-              <line x1="44" y1="20" x2="58" y2="20" stroke="#3b4041" stroke-width="1"/>
-              <line x1="44" y1="34" x2="58" y2="34" stroke="#3b4041" stroke-width="1"/>
-              <rect x="24" y="21" width="58" height="10" rx="5" fill="#24a6c2" opacity="0.34"/>
-              <rect x="24" y="23.2" width="57" height="5.6" rx="2.8" fill="#6be8f5" opacity="0.9"/>
-              <rect x="24" y="24.9" width="55" height="2.2" rx="1.1" fill="#ffffff"/>
-              <ellipse cx="44" cy="26" rx="2.2" ry="6.5" fill="none" stroke="#6be8f5" stroke-width="1.3" opacity="0.9"/>
-              <ellipse cx="58" cy="26" rx="2.2" ry="6.5" fill="none" stroke="#6be8f5" stroke-width="1.3" opacity="0.9"/>
-              <path d="M8 18H20L25 22V30L20 34H8V18Z" fill="#3a3f41" stroke="#ebe6d8" stroke-width="1.4"/>
-              <rect x="12" y="21" width="5" height="10" fill="#47d5e8"/>
-              <path d="M81 19L82.5 24.5L87 26L82.5 27.5L81 33L79.5 27.5L75 26L79.5 24.5L81 19Z" fill="#ffffff"/>
+              <rect x="40" y="6" width="13" height="40" fill="#232728" stroke="#666b66" stroke-width="1.5"/>
+              <line x1="40" y1="20" x2="53" y2="20" stroke="#3b4041" stroke-width="1"/>
+              <line x1="40" y1="34" x2="53" y2="34" stroke="#3b4041" stroke-width="1"/>
+              <!-- Left narrow entry beam -->
+              <rect x="24" y="23.2" width="17" height="5.6" rx="2.8" fill="#24a6c2" opacity="0.38"/>
+              <rect x="24" y="24.4" width="17" height="3.2" rx="1.6" fill="#6be8f5" opacity="0.92"/>
+              <rect x="24" y="25.2" width="17" height="1.6" rx="0.8" fill="#ffffff"/>
+              <!-- Right wider & brighter beam after wall pierce! -->
+              <rect x="52" y="19.5" width="30" height="13" rx="6.5" fill="#24a6c2" opacity="0.40"/>
+              <rect x="52" y="22.1" width="29" height="7.8" rx="3.9" fill="#6be8f5" opacity="0.94"/>
+              <rect x="52" y="24.1" width="27" height="3.8" rx="1.9" fill="#ffffff"/>
+              <ellipse cx="40" cy="26" rx="2.2" ry="6.2" fill="none" stroke="#6be8f5" stroke-width="1.4" opacity="0.92"/>
+              <ellipse cx="53" cy="26" rx="2.6" ry="8.4" fill="none" stroke="#b8fbff" stroke-width="1.5" opacity="0.96"/>
+              <path d="M7 18H19L24 22V30L19 34H7V18Z" fill="#3a3f41" stroke="#ebe6d8" stroke-width="1.4"/>
+              <rect x="11" y="21" width="5" height="10" fill="#47d5e8"/>
+              <!-- Crisp enlarged + refund spark above capacitor -->
+              <path d="M13.5 7.5V15.5M9.5 11.5H17.5" stroke="#c8fcff" stroke-width="1.9" stroke-linecap="round"/>
+              <path d="M81 18L82.6 24.4L87.5 26L82.6 27.6L81 34L79.4 27.6L74.5 26L79.4 24.4L81 18Z" fill="#ffffff"/>
             </svg>
           </div>
           <div class="card-head">
@@ -1896,25 +2010,29 @@ body[data-class="engineer"] .meter-fill-weapon {
           <span class="card-key" aria-hidden="true">3</span>
           <div class="card-icon-wrap" aria-hidden="true">
             <svg class="class-svg" viewBox="0 0 88 52" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <rect x="65" y="6" width="14" height="40" fill="#232728" stroke="#666b66" stroke-width="1.5"/>
-              <line x1="65" y1="20" x2="79" y2="20" stroke="#3b4041" stroke-width="1"/>
-              <line x1="65" y1="34" x2="79" y2="34" stroke="#3b4041" stroke-width="1"/>
-              <!-- Ricochet path bouncing off wall -->
-              <polyline points="35,28 64,17 44,7" stroke="#f29f3d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.88"/>
-              <polyline points="42,25.5 64,17 49,9.5" stroke="#fff4cf" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
-              <circle cx="64" cy="17" r="2.8" fill="#fff4cf"/>
-              <path d="M9 21H30L35 23V29L30 31H21L17 39H11L13 31H9V21Z" fill="#3a3f41" stroke="#ebe6d8" stroke-width="1.4"/>
-              <rect x="18" y="23.5" width="9" height="5" fill="#1f2324"/>
-              <line x1="20" y1="23.5" x2="20" y2="28.5" stroke="#f29f3d" stroke-width="1.6"/>
-              <line x1="23" y1="23.5" x2="23" y2="28.5" stroke="#f29f3d" stroke-width="1.6"/>
-              <line x1="26" y1="23.5" x2="26" y2="28.5" stroke="#f29f3d" stroke-width="1.6"/>
+              <!-- Outer top & right basalt corner walls -->
+              <rect x="31" y="6" width="48" height="6" fill="#232728" stroke="#666b66" stroke-width="1.3"/>
+              <rect x="67" y="12" width="12" height="34" fill="#232728" stroke="#666b66" stroke-width="1.3"/>
+              <line x1="67" y1="24" x2="79" y2="24" stroke="#3b4041" stroke-width="1"/>
+              <line x1="67" y1="36" x2="79" y2="36" stroke="#3b4041" stroke-width="1"/>
+              <!-- ONE clean continuous multi-bounce zig-zag off inner faces -->
+              <polyline points="34,26 66,38 50,13 38,44" stroke="#f29f3d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.92"/>
+              <polyline points="36,26.8 66,38 50,13 40,39.5" stroke="#fff4cf" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+              <!-- Crisp 4-point bounce star flashes right on inner collision faces -->
+              <path d="M66 32.5L67.3 36.7L71.5 38L67.3 39.3L66 43.5L64.7 39.3L60.5 38L64.7 36.7L66 32.5Z" fill="#fff9e2"/>
+              <path d="M50 8.5L51.1 11.9L54.5 13L51.1 14.1L50 17.5L48.9 14.1L45.5 13L48.9 11.9L50 8.5Z" fill="#ffe59c"/>
+              <path d="M8 21H29L34 23V29L29 31H20L16 39H10L12 31H8V21Z" fill="#3a3f41" stroke="#ebe6d8" stroke-width="1.4"/>
+              <rect x="17" y="23.5" width="9" height="5" fill="#1f2324"/>
+              <line x1="19" y1="23.5" x2="19" y2="28.5" stroke="#f29f3d" stroke-width="1.6"/>
+              <line x1="22" y1="23.5" x2="22" y2="28.5" stroke="#f29f3d" stroke-width="1.6"/>
+              <line x1="25" y1="23.5" x2="25" y2="28.5" stroke="#f29f3d" stroke-width="1.6"/>
             </svg>
           </div>
           <div class="card-head">
             <span class="card-name">Blaster</span>
             <span class="card-tag">Piercing Ricochet Bolts</span>
           </div>
-          <p class="card-desc">Piercing bolts bounce endlessly off walls; hits refund ammo &amp; special CD.</p>
+          <p class="card-desc">Piercing bolts bounce endlessly; hits refund ammo &amp; CD.</p>
           <div class="card-stats">
             <span><strong>12</strong> MAG</span>
             <span><strong>∞</strong> BOUNCE</span>
@@ -1954,10 +2072,15 @@ body[data-class="engineer"] .meter-fill-weapon {
           <div class="card-icon-wrap" aria-hidden="true">
             <svg class="class-svg" viewBox="0 0 88 52" fill="none" xmlns="http://www.w3.org/2000/svg">
               <rect x="33" y="21" width="14" height="25" fill="#232728" stroke="#666b66" stroke-width="1.4"/>
+              <!-- Crisp simplified AoE rings around chained nodes -->
+              <circle cx="54" cy="16" r="7" fill="#a6cc45" fill-opacity="0.14" stroke="#a6cc45" stroke-width="1.25" stroke-dasharray="4 3" opacity="0.80"/>
+              <circle cx="70" cy="27" r="7" fill="#a6cc45" fill-opacity="0.14" stroke="#a6cc45" stroke-width="1.25" stroke-dasharray="4 3" opacity="0.80"/>
               <polyline points="19,20 27,13 36,15 44,9 54,16 62,13 70,27 77,35" stroke="#a6cc45" stroke-width="3.6" stroke-linejoin="round" opacity="0.34"/>
               <polyline points="19,20 27,13 36,15 44,9 54,16 62,13 70,27 77,35" stroke="#eefcb8" stroke-width="1.6" stroke-linejoin="round"/>
               <circle cx="54" cy="16" r="3.4" fill="#a6cc45" stroke="#1f2324" stroke-width="1"/>
               <circle cx="70" cy="27" r="3.4" fill="#a6cc45" stroke="#1f2324" stroke-width="1"/>
+              <!-- Terminal kill node + crisp spark cross (+2/KILL cue) -->
+              <path d="M77 28V42M70 35H84" stroke="#f4ffd0" stroke-width="1.4" stroke-linecap="round" opacity="0.92"/>
               <circle cx="77" cy="35" r="2.8" fill="#eefcb8"/>
               <path d="M9 17H19L23 23L19 29H9V17Z" fill="#3a3f41" stroke="#ebe6d8" stroke-width="1.4"/>
               <circle cx="19" cy="20" r="2.5" fill="#a6cc45"/>
@@ -1980,15 +2103,22 @@ body[data-class="engineer"] .meter-fill-weapon {
           <span class="card-key" aria-hidden="true">6</span>
           <div class="card-icon-wrap" aria-hidden="true">
             <svg class="class-svg" viewBox="0 0 88 52" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <polygon points="27,26 57,10 57,42" fill="#7eb8e8" opacity="0.22"/>
-              <polygon points="27,26 53,16 53,36" fill="#cce6ff" opacity="0.28"/>
-              <polygon points="62,15 71,20 71,32 62,37 53,32 53,20" fill="#7eb8e8" fill-opacity="0.35" stroke="#dff0ff" stroke-width="1.5"/>
-              <line x1="62" y1="15" x2="62" y2="37" stroke="#dff0ff" stroke-width="1.1"/>
-              <line x1="53" y1="20" x2="71" y2="32" stroke="#dff0ff" stroke-width="1.1"/>
-              <line x1="71" y1="20" x2="53" y2="32" stroke="#dff0ff" stroke-width="1.1"/>
-              <path d="M74 14L80 10M76 26L83 26M74 38L80 42" stroke="#dff0ff" stroke-width="1.8" stroke-linecap="round"/>
-              <path d="M9 19H22L28 22V30L22 33H9V19Z" fill="#3a3f41" stroke="#ebe6d8" stroke-width="1.4"/>
-              <rect x="13" y="22" width="6" height="8" fill="#7eb8e8"/>
+              <!-- Soft layered frost mist plume (organic, non-sonar) -->
+              <polygon points="25,26 60,7 60,45" fill="#7eb8e8" opacity="0.18"/>
+              <polygon points="25,26 57,13 57,39" fill="#a8d8f8" opacity="0.22"/>
+              <polygon points="25,26 50,20 50,32" fill="#e4f6ff" opacity="0.34"/>
+              <ellipse cx="47" cy="20" rx="10" ry="4.5" fill="#c8ebff" opacity="0.22"/>
+              <ellipse cx="50" cy="31" rx="9" ry="4" fill="#b4e2ff" opacity="0.20"/>
+              <ellipse cx="55" cy="25" rx="7" ry="10" fill="#d8f2ff" opacity="0.16"/>
+              <line x1="33" y1="23" x2="43" y2="21" stroke="#eefaff" stroke-width="1.2" stroke-linecap="round" opacity="0.65"/>
+              <line x1="37" y1="29" x2="48" y2="31" stroke="#d4eeff" stroke-width="1.2" stroke-linecap="round" opacity="0.58"/>
+              <polygon points="64,15 73,20 73,32 64,37 55,32 55,20" fill="#7eb8e8" fill-opacity="0.40" stroke="#dff0ff" stroke-width="1.5"/>
+              <line x1="64" y1="15" x2="64" y2="37" stroke="#dff0ff" stroke-width="1.15"/>
+              <line x1="55" y1="20" x2="73" y2="32" stroke="#dff0ff" stroke-width="1.15"/>
+              <line x1="73" y1="20" x2="55" y2="32" stroke="#dff0ff" stroke-width="1.15"/>
+              <path d="M76 14L82 10M78 26L84 26M76 38L82 42" stroke="#dff0ff" stroke-width="1.7" stroke-linecap="round"/>
+              <path d="M8 19H21L27 22V30L21 33H8V19Z" fill="#3a3f41" stroke="#ebe6d8" stroke-width="1.4"/>
+              <rect x="12" y="22" width="6" height="8" fill="#7eb8e8"/>
             </svg>
           </div>
           <div class="card-head">
@@ -2040,18 +2170,44 @@ body[data-class="engineer"] .meter-fill-weapon {
           <span class="card-key" aria-hidden="true">8</span>
           <div class="card-icon-wrap" aria-hidden="true">
             <svg class="class-svg" viewBox="0 0 88 52" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <!-- Basalt wall blade recalls through -->
-              <rect x="44" y="8" width="11" height="36" fill="#232728" stroke="#666b66" stroke-width="1.3"/>
-              <!-- Return arc straight through wall -->
-              <path d="M27 26H66" stroke="#d8d4c8" stroke-width="2" stroke-dasharray="4 3" opacity="0.72"/>
-              <!-- Left orbiting disc -->
-              <circle cx="24" cy="26" r="10.5" fill="none" stroke="#d8d4c8" stroke-width="2"/>
-              <path d="M24 12L28 19L24 17L20 19ZM24 40L20 33L24 35L28 33ZM10 26L17 22L15 26L17 30ZM38 26L31 30L33 26L31 22Z" fill="#ebe6d8"/>
-              <circle cx="24" cy="26" r="4" fill="#2c3132" stroke="#ebe6d8" stroke-width="1.2"/>
-              <!-- Right thrown buzzsaw grinding/returning -->
-              <circle cx="68" cy="26" r="11" fill="#d8d4c8" fill-opacity="0.16" stroke="#ebe6d8" stroke-width="2"/>
-              <path d="M68 12L72 19L68 17L64 19ZM68 40L64 33L68 35L72 33ZM54 26L61 22L59 26L61 30ZM82 26L75 30L77 26L75 22Z" fill="#ffffff"/>
-              <circle cx="68" cy="26" r="4" fill="#1f2324" stroke="#f0c96e" stroke-width="1.3"/>
+              <!-- Basalt wall blade recalls through on right -->
+              <rect x="55" y="7" width="10" height="38" fill="#232728" stroke="#666b66" stroke-width="1.4"/>
+              <line x1="55" y1="20" x2="65" y2="20" stroke="#3b4041" stroke-width="1"/>
+              <line x1="55" y1="33" x2="65" y2="33" stroke="#3b4041" stroke-width="1"/>
+              <!-- Smooth curved molten orange-amber Sawstorm flame ribbon -->
+              <circle cx="27" cy="26" r="15" stroke="#c43814" stroke-width="5.2" opacity="0.52"/>
+              <circle cx="27" cy="26" r="15" stroke="#f58e26" stroke-width="2.8" opacity="0.88"/>
+              <path d="M14.5 18A15 15 0 0 1 38 15.5M39 34.5A15 15 0 0 1 14 33" stroke="#fff0b3" stroke-width="1.35" stroke-linecap="round" opacity="0.92"/>
+              <!-- Center forged hub -->
+              <circle cx="27" cy="26" r="4" fill="#2c3132" stroke="#ebe6d8" stroke-width="1.3"/>
+              <circle cx="27" cy="26" r="1.5" fill="#f58e26"/>
+              <!-- 6 recognizable mini sawtooth buzzsaws around (27,26) r=15 -->
+              <g fill="#f2ede2" stroke="#1f2324" stroke-width="0.9" stroke-linejoin="round">
+                <!-- 0 deg (42, 26) -->
+                <polygon points="42,20.8 43.3,23.6 46.5,23.4 44.3,26 46.5,28.6 43.3,28.4 42,31.2 40.7,28.4 37.5,28.6 39.7,26 37.5,23.4 40.7,23.6"/>
+                <!-- 60 deg (34.5, 39) -->
+                <polygon points="34.5,33.8 35.8,36.6 39,36.4 36.8,39 39,41.6 35.8,41.4 34.5,44.2 33.2,41.4 30,41.6 32.2,39 30,36.4 33.2,36.6"/>
+                <!-- 120 deg (19.5, 39) -->
+                <polygon points="19.5,33.8 20.8,36.6 24,36.4 21.8,39 24,41.6 20.8,41.4 19.5,44.2 18.2,41.4 15,41.6 17.2,39 15,36.4 18.2,36.6"/>
+                <!-- 180 deg (12, 26) -->
+                <polygon points="12,20.8 13.3,23.6 16.5,23.4 14.3,26 16.5,28.6 13.3,28.4 12,31.2 10.7,28.4 7.5,28.6 9.7,26 7.5,23.4 10.7,23.6"/>
+                <!-- 240 deg (19.5, 13) -->
+                <polygon points="19.5,7.8 20.8,10.6 24,10.4 21.8,13 24,15.6 20.8,15.4 19.5,18.2 18.2,15.4 15,15.6 17.2,13 15,10.4 18.2,10.6"/>
+                <!-- 300 deg (34.5, 13) -->
+                <polygon points="34.5,7.8 35.8,10.6 39,10.4 36.8,13 39,15.6 35.8,15.4 34.5,18.2 33.2,15.4 30,15.6 32.2,13 30,10.4 33.2,10.6"/>
+              </g>
+              <circle cx="42" cy="26" r="1.4" fill="#2c3132"/>
+              <circle cx="34.5" cy="39" r="1.4" fill="#2c3132"/>
+              <circle cx="19.5" cy="39" r="1.4" fill="#2c3132"/>
+              <circle cx="12" cy="26" r="1.4" fill="#2c3132"/>
+              <circle cx="19.5" cy="13" r="1.4" fill="#2c3132"/>
+              <circle cx="34.5" cy="13" r="1.4" fill="#2c3132"/>
+              <!-- Dashed return tether straight through basalt wall -->
+              <line x1="45" y1="26" x2="72" y2="26" stroke="#fff0b3" stroke-width="1.6" stroke-dasharray="3.5 2.5" opacity="0.90"/>
+              <!-- 1 clean toothed saw blade piercing/returning through wall on right -->
+              <circle cx="74.5" cy="26" r="8.2" fill="#f58e26" fill-opacity="0.24"/>
+              <polygon points="74.5,16.5 76.9,21.2 82.2,20.8 78.9,25.2 82.2,30.2 76.9,29.8 74.5,35.5 72.1,29.8 66.8,30.2 70.1,25.2 66.8,20.8 72.1,21.2" fill="#fff7e0" stroke="#3b1b0a" stroke-width="1.15" stroke-linejoin="round"/>
+              <circle cx="74.5" cy="26" r="2.7" fill="#231a14" stroke="#ffd285" stroke-width="1.3"/>
             </svg>
           </div>
           <div class="card-head">
@@ -2061,7 +2217,7 @@ body[data-class="engineer"] .meter-fill-weapon {
           <p class="card-desc">6 orbiting blades grind walls &amp; recall through them. Sawstorm leaves fire trails.</p>
           <div class="card-stats">
             <span><strong>6</strong> BLADES</span>
-            <span><strong>380</strong> TETH</span>
+            <span><strong>380</strong> RNG</span>
             <span class="stat-accent">FIRE TRAIL</span>
           </div>
         </button>
@@ -2572,7 +2728,7 @@ const CLASSES = {
     specialDamage: 48,
     specialStun: 0.35,
     specialChainCount: 3,
-    specialChainRange: 145,
+    specialChainRange: 195,
     specialChainDecay: 0.8,
   },
   cryo: {
@@ -2692,6 +2848,7 @@ const CLASSES = {
     fireTrailRadius: 19,
     fireTrailDps: 48,
     fireTrailSpawnInterval: 0.055,
+    fireTrailSpacing: 22,
     fireTrailTickInterval: 0.2,
     specialName: 'Sawstorm',
     specialCooldown: 4.4,
@@ -4434,7 +4591,7 @@ function findSafeFloorNear(
  * 5. Tesla     — corner-jumping hitscan chain lightning   | Special: Storm Call (5 sky strikes)
  * 6. Cryo      — free no-tank frost cone (chill/freeze)   | Special: Shatter (execute & burst)
  * 7. Engineer  — tossed proximity mines (max 6)           | Special: Deploy Sentry (max 3 LOS turrets)
- * 8. Glaive    — 2 orbiting throw/recall buzzsaws         | Special: Sawstorm (4 bolt-parrying blades)
+ * 8. Glaive    — 6 orbiting throw/recall buzzsaws         | Special: Sawstorm (6 fire-trail, bolt-parrying blades)
  */
 
 
@@ -4471,11 +4628,12 @@ const ENG_MAX_POPUPS = 60;
 const ENG_MAX_SPAWN_LOG = 250;
 const ENG_MAX_AFTERIMAGES = 22;
 const ENG_MAX_LOBS = 40;
-const ENG_MAX_SHOCKWAVES = 36;
+const ENG_MAX_SHOCKWAVES = 64;
 const ENG_MAX_PHASE_TRAILS = 24;
-const ENG_MAX_ARCS = 80;
-const ENG_MAX_BLADES = 6;
-const ENG_MAX_FIRE_TRAILS = 180;
+const ENG_MAX_ARCS = 140;
+const ENG_MAX_FIRE_TRAILS = 480;
+const ENG_TESLA_MAX_ZAP_SHOCKWAVES = 12;
+const ENG_FIRE_POPUP_INTERVAL = 0.26;
 const ENG_PLAYER_INVULN_DURATION = 0.55;
 const ENG_LASER_POPUP_INTERVAL = 0.18;
 
@@ -4596,6 +4754,10 @@ function engCreateWeaponState(classId) {
     laserTipX: 0,
     laserTipY: 0,
     laserHitPoints: [],
+    laserRefundFlash: 0,
+    lastRefundX: 0,
+    lastRefundY: 0,
+    lastRefundAmt: 0,
     // Sword state
     swordTimer: 0,
     swordCooldown: swordDef.cooldown,
@@ -4609,6 +4771,12 @@ function engCreateWeaponState(classId) {
     // Blaster state
     blasterTimer: 0,
     blasterCooldown: blasterDef.cooldown,
+    blasterRefundEventTimer: 0,
+    blasterRefundFlash: 0,
+    lastBlasterRefundX: 0,
+    lastBlasterRefundY: 0,
+    lastBlasterRefundAmmo: 0,
+    lastBlasterRefundCd: 0,
     ammo: magSize,
     magSize,
     reloading: false,
@@ -4639,7 +4807,7 @@ function engCreateWeaponState(classId) {
 function engSpawnInitialBlades(state) {
   state.blades = [];
   const def = CLASSES.glaive;
-  const count = def.maxBlades ?? 2;
+  const count = def.maxBlades ?? 6;
   for (let i = 0; i < count; i++) {
     const ang = (i / count) * Math.PI * 2;
     state.blades.push({
@@ -4856,9 +5024,9 @@ function engSpawnBurst(state, x, y, count, opts = {}) {
   }
 }
 
-function engSpawnDamagePopup(state, x, y, amount, color = PALETTE.ivory, scale = 1) {
+function engSpawnDamagePopup(state, x, y, amount, color = PALETTE.ivory, scale = 1, kind = undefined) {
   const rounded = Math.max(1, Math.round(amount));
-  engPushPopup(state, {
+  const pop = {
     x: x + state.rng.range(-8, 8),
     y: y - 10 + state.rng.range(-4, 4),
     vy: -56 - state.rng.range(0, 18),
@@ -4867,7 +5035,9 @@ function engSpawnDamagePopup(state, x, y, amount, color = PALETTE.ivory, scale =
     life: 0.55,
     maxLife: 0.55,
     scale,
-  });
+  };
+  if (kind) pop.kind = kind;
+  engPushPopup(state, pop);
 }
 
 function engClampCameraToMap(state) {
@@ -5247,6 +5417,10 @@ function engKillEnemy(state, index, events, sourceWeapon, shatterDepth = 0) {
     engSpawnDamagePopup(state, e.x, e.y, e.laserDmgAccum, PALETTE.laserMid, 0.95);
     e.laserDmgAccum = 0;
   }
+  if ((e.fireDmgAccum || 0) >= 1) {
+    engSpawnDamagePopup(state, e.x, e.y, e.fireDmgAccum, '#f2a452', 0.76, 'dot');
+    e.fireDmgAccum = 0;
+  }
 
   state.enemies.splice(index, 1);
 
@@ -5324,9 +5498,32 @@ function engKillEnemy(state, index, events, sourceWeapon, shatterDepth = 0) {
     });
     const w = state.player && state.player.weapon;
     const lDef = CLASSES.laser;
-    if (w && lDef) {
+    if (w && lDef && state.player.classId === 'laser') {
       const refund = e.isMinion ? (lDef.chargeRefundOnMinionKill ?? 8) : (lDef.chargeRefundOnKill ?? 16);
       w.charge = Math.min(w.maxCharge, w.charge + refund);
+      w.laserRefundFlash = 0.32;
+      w.lastRefundX = ex;
+      w.lastRefundY = ey;
+      w.lastRefundAmt = refund;
+      engPushPopup(state, {
+        x: ex,
+        y: ey - 24,
+        vy: -60,
+        text: `+${refund}%`,
+        color: '#9cf5ff',
+        life: 0.62,
+        maxLife: 0.62,
+        scale: 0.86,
+        kind: 'bonus',
+      });
+      events.push({
+        type: 'laser_refund',
+        x: ex,
+        y: ey,
+        amount: refund,
+        charge: w.charge,
+        isMinion: Boolean(e.isMinion),
+      });
       if (w.overheated && w.charge >= (lDef.overheatResume ?? 18)) {
         w.overheated = false;
         events.push({ type: 'laser_ready', x: state.player.x, y: state.player.y });
@@ -5361,6 +5558,7 @@ function engDamageEnemy(state, index, rawDmg, sourceWeapon, events, opts = {}) {
 
   e.hp -= dmg;
   e.hurtFlash = Math.max(e.hurtFlash || 0, opts.hurtFlash ?? 0.12);
+  e.lastHitWeapon = sourceWeapon || '';
   if (!opts.noPopup) {
     engSpawnDamagePopup(
       state,
@@ -5369,6 +5567,7 @@ function engDamageEnemy(state, index, rawDmg, sourceWeapon, events, opts = {}) {
       dmg,
       isFrozen ? '#dff4ff' : (opts.color ?? PALETTE.ivory),
       opts.scale ?? 0.96,
+      opts.kind,
     );
   }
 
@@ -5615,6 +5814,7 @@ function engUpdateLaserWeapon(state, dt, input, events) {
   const widthShrinkRate = def.laserWidthShrinkRate ?? 34;
   const wantsFire = Boolean(input && input.mouseDown) && !w.overheated && w.charge > 0;
 
+  w.laserRefundFlash = Math.max(0, (w.laserRefundFlash || 0) - dt);
   w.laserHitPoints = [];
 
   if (wantsFire) {
@@ -5662,6 +5862,7 @@ function engUpdateLaserWeapon(state, dt, input, events) {
         const dmg = baseDmg * mult;
         e.hp -= dmg;
         e.hurtFlash = 0.08;
+        e.lastHitWeapon = 'laser';
         e.laserDmgAccum = (e.laserDmgAccum || 0) + dmg;
         e.laserPopupTimer = (e.laserPopupTimer || 0) - dt;
 
@@ -6130,9 +6331,10 @@ function engSpawnBlasterBolt(state, angle, opts = {}) {
   const radius = opts.radius ?? def.boltRadius ?? 8;
   const damage = opts.damage ?? def.damage ?? 34;
   const maxBounces = opts.maxBounces ?? def.maxBounces ?? 0;
-  const unlimitedBounces = opts.unlimitedBounces ?? Boolean(def.unlimitedBounces || maxBounces === 0);
+  const unlimitedBounces = opts.unlimitedBounces ?? Boolean(def.unlimitedBounces);
   const maxDist = opts.maxDist ?? def.maxDist ?? 1840;
   const life = opts.life ?? def.boltLife ?? 3.0;
+  const bouncePush = Math.max(2.5, radius * 0.75);
 
   const cos = Math.cos(angle);
   const sin = Math.sin(angle);
@@ -6145,8 +6347,21 @@ function engSpawnBlasterBolt(state, angle, opts = {}) {
   const muzzleCheck = raycastWalls(state.map, player.x, player.y, mx, my, 2);
   if (muzzleCheck.hit) {
     const { nx, ny } = engUnitNormal(muzzleCheck, -cos, -sin);
-    mx = muzzleCheck.x + nx * 1.5;
-    my = muzzleCheck.y + ny * 1.5;
+    let candX = muzzleCheck.x + nx * bouncePush;
+    let candY = muzzleCheck.y + ny * bouncePush;
+    if (circleHitsWall(state.map, candX, candY, 0.5)) {
+      const midX = muzzleCheck.x + nx * 1.5;
+      const midY = muzzleCheck.y + ny * 1.5;
+      if (!circleHitsWall(state.map, midX, midY, 0.5)) {
+        candX = midX;
+        candY = midY;
+      } else {
+        candX = player.x;
+        candY = player.y;
+      }
+    }
+    mx = candX;
+    my = candY;
     const dot = vx * nx + vy * ny;
     vx -= 2 * dot * nx;
     vy -= 2 * dot * ny;
@@ -6221,7 +6436,7 @@ function engFireBlasterBarrageVolley(state, volleyIdx, events) {
     engSpawnBlasterBolt(state, player.angle + offset + frac * spread, {
       damage: dmg,
       maxBounces,
-      unlimitedBounces: Boolean(def.unlimitedBounces || maxBounces === 0),
+      unlimitedBounces: Boolean(def.unlimitedBounces),
       maxDist,
       isBarrage: true,
     });
@@ -6463,22 +6678,25 @@ function engTickMortarSpecial(state, dt, events) {
 // CLASS 5: TESLA — Corner-jumping chain arcs + Storm Call sky strikes
 // =========================================================================
 
-function engTriggerTeslaChainZap(state, cx, cy, excludeEnemyId, events) {
+function engTriggerTeslaChainZap(state, cx, cy, excludeEnemyId, events, opts = {}) {
   const def = CLASSES.tesla;
   const radius = def.chainZapRadius ?? 68;
   const dmg = def.chainZapDamage ?? 18;
   const stun = def.chainZapStun ?? 0.06;
 
-  engPushShockwave(state, {
-    x: cx,
-    y: cy,
-    radius: 8,
-    maxRadius: radius,
-    life: 0.2,
-    maxLife: 0.2,
-    color: def.accent,
-    kind: 'tesla_zap',
-  });
+  if (opts.emitShockwave !== false) {
+    engPushShockwave(state, {
+      x: cx,
+      y: cy,
+      radius: 8,
+      maxRadius: radius,
+      life: 0.2,
+      maxLife: 0.2,
+      color: def.accent,
+      kind: 'tesla_zap',
+      seed: engFireTrailSeed(cx, cy, excludeEnemyId || 0),
+    });
+  }
   events.push({ type: 'tesla_zap', x: cx, y: cy, radius });
 
   const targets = [];
@@ -6500,8 +6718,9 @@ function engTriggerTeslaChainZap(state, cx, cy, excludeEnemyId, events) {
       e.stunTimer = Math.max(e.stunTimer || 0, stun);
     }
     const killed = engDamageEnemy(state, idx, dmg, 'tesla', events, {
-      color: def.accent,
-      scale: 0.86,
+      color: '#b5d665',
+      scale: 0.72,
+      kind: 'secondary',
     });
     if (killed) zapKills += 1;
   }
@@ -6520,6 +6739,7 @@ function engChainLightningFrom(state, originX, originY, firstEnemyId, baseDmg, d
   let curDmg = baseDmg;
   let remainingJumps = maxChains;
   let totalHits = 0;
+  let zapShockwaves = 0;
 
   while (totalHits < maxTotal) {
     const idx = state.enemies.findIndex(e => e.id === curEnemyId);
@@ -6563,13 +6783,37 @@ function engChainLightningFrom(state, originX, originY, firstEnemyId, baseDmg, d
     });
     if (killed) {
       remainingJumps += killBonus;
+      engPushPopup(state, {
+        x: ex,
+        y: ey - 24,
+        vy: -62,
+        text: `+${killBonus}`,
+        color: '#eaff9c',
+        life: 0.62,
+        maxLife: 0.62,
+        scale: 0.90,
+        kind: 'bonus',
+      });
     }
 
     // Chain AoE zap on every chained enemy (hop >= 1)
     if (hop >= 1) {
-      const zapKills = engTriggerTeslaChainZap(state, ex, ey, e.id, events);
+      const emitShockwave = zapShockwaves < ENG_TESLA_MAX_ZAP_SHOCKWAVES;
+      if (emitShockwave) zapShockwaves += 1;
+      const zapKills = engTriggerTeslaChainZap(state, ex, ey, e.id, events, { emitShockwave });
       if (zapKills > 0) {
         remainingJumps += zapKills * killBonus;
+        engPushPopup(state, {
+          x: ex + (killed ? 18 : 0),
+          y: ey - 24,
+          vy: -62,
+          text: `+${zapKills * killBonus}`,
+          color: '#eaff9c',
+          life: 0.62,
+          maxLife: 0.62,
+          scale: 0.90,
+          kind: 'bonus',
+        });
       }
     }
 
@@ -6742,22 +6986,37 @@ function engFireStormCallStrike(state, anchorX, anchorY, events) {
         color: '#f6ffd6',
         scale: 1.18,
       });
-      if (primaryKilled) remainingJumps += killBonus;
+      if (primaryKilled) {
+        remainingJumps += killBonus;
+        engPushPopup(state, {
+          x: sx,
+          y: sy - 24,
+          vy: -62,
+          text: `+${killBonus}`,
+          color: '#eaff9c',
+          life: 0.62,
+          maxLife: 0.62,
+          scale: 0.90,
+          kind: 'bonus',
+        });
+      }
 
       const hitIds = new Set([bestEnemy.id]);
       let cx = sx;
       let cy = sy;
       let dmg = 30;
       let chainHits = 0;
+      let zapShockwaves = 0;
+      const maxChainR = def.specialChainRange ?? def.chainRange ?? 195;
 
       while (remainingJumps > 0 && chainHits + 1 < maxTotal) {
         let nextE = null;
-        let nd = def.chainRange ?? def.specialChainRange ?? 225;
+        let nd = Infinity;
         for (let j = 0; j < state.enemies.length; j++) {
           const cand = state.enemies[j];
           if (cand.orphaned || cand.hp <= 0 || hitIds.has(cand.id)) continue;
           const d = Math.hypot(cand.x - cx, cand.y - cy);
-          if (d <= nd) {
+          if (d <= maxChainR + cand.radius * 0.5 && d < nd) {
             nd = d;
             nextE = cand;
           }
@@ -6781,12 +7040,41 @@ function engFireStormCallStrike(state, anchorX, anchorY, events) {
         const nx = nextE.x;
         const ny = nextE.y;
         const ni = state.enemies.findIndex(e => e.id === nextE.id);
+        let ck = false;
         if (ni >= 0) {
-          const ck = engDamageEnemy(state, ni, Math.round(dmg), 'tesla_storm', events, { color: def.accent, scale: 0.96 });
-          if (ck) remainingJumps += killBonus;
+          ck = engDamageEnemy(state, ni, Math.round(dmg), 'tesla_storm', events, { color: def.accent, scale: 0.96 });
+          if (ck) {
+            remainingJumps += killBonus;
+            engPushPopup(state, {
+              x: nx,
+              y: ny - 24,
+              vy: -62,
+              text: `+${killBonus}`,
+              color: '#eaff9c',
+              life: 0.62,
+              maxLife: 0.62,
+              scale: 0.90,
+              kind: 'bonus',
+            });
+          }
         }
-        const zapKills = engTriggerTeslaChainZap(state, nx, ny, nextE.id, events);
-        if (zapKills > 0) remainingJumps += zapKills * killBonus;
+        const emitShockwave = zapShockwaves < ENG_TESLA_MAX_ZAP_SHOCKWAVES;
+        if (emitShockwave) zapShockwaves += 1;
+        const zapKills = engTriggerTeslaChainZap(state, nx, ny, nextE.id, events, { emitShockwave });
+        if (zapKills > 0) {
+          remainingJumps += zapKills * killBonus;
+          engPushPopup(state, {
+            x: nx + (ck ? 18 : 0),
+            y: ny - 24,
+            vy: -62,
+            text: `+${zapKills * killBonus}`,
+            color: '#eaff9c',
+            life: 0.62,
+            maxLife: 0.62,
+            scale: 0.90,
+            kind: 'bonus',
+          });
+        }
 
         cx = nx;
         cy = ny;
@@ -6861,14 +7149,14 @@ function engUpdateCryoWeapon(state, dt, input, events) {
   const def = CLASSES.cryo;
   const wantsFire = Boolean(input && input.mouseDown);
 
-  w.cryoRange = def.range ?? 235;
+  w.cryoRange = def.range ?? 340;
   w.cryoHalfAngle = def.halfAngle ?? 0.36;
   w.cryoFiring = wantsFire;
   w.firing = wantsFire;
 
   if (!wantsFire) return;
 
-  const range = def.range ?? 235;
+  const range = def.range ?? 340;
   const halfAng = def.halfAngle ?? 0.36;
   const dps = def.dps ?? 78;
   const chillRate = def.chillRate ?? 1.05;
@@ -6904,13 +7192,15 @@ function engUpdateCryoWeapon(state, dt, input, events) {
 
     engApplyChill(state, e, chillRate * dt, events);
     const mult = e.freezeTimer > 0 ? (def.frozenDamageMult ?? 1.45) : 1;
-    const dmg = dps * dt * mult;
+    const distFalloff = dist <= 160 ? 1 : 1 - 0.15 * engClamp((dist - 160) / Math.max(1, range - 160), 0, 1);
+    const dmg = dps * distFalloff * dt * mult;
     e.hp -= dmg;
     e.hurtFlash = 0.08;
+    e.lastHitWeapon = 'cryo';
     e.laserDmgAccum = (e.laserDmgAccum || 0) + dmg;
     e.laserPopupTimer = (e.laserPopupTimer || 0) - dt;
     if (e.laserPopupTimer <= 0 && e.laserDmgAccum >= 1) {
-      engSpawnDamagePopup(state, e.x, e.y, e.laserDmgAccum, e.freezeTimer > 0 ? '#dff4ff' : def.accent, 0.9);
+      engSpawnDamagePopup(state, e.x, e.y, e.laserDmgAccum, '#a8dcff', 0.76, 'dot');
       e.laserDmgAccum = 0;
       e.laserPopupTimer = 0.2;
     }
@@ -6922,12 +7212,12 @@ function engUpdateCryoWeapon(state, dt, input, events) {
 
 function engCountCryoPrimed(state) {
   const def = CLASSES.cryo;
-  const r = def.specialRadius ?? 360;
+  const r = def.specialRadius ?? 440;
   const thresh = def.specialPrimedThreshold ?? 0.45;
   let count = 0;
   for (let i = 0; i < state.enemies.length; i++) {
     const e = state.enemies[i];
-    if (Math.hypot(e.x - state.player.x, e.y - state.player.y) <= r) {
+    if (Math.hypot(e.x - state.player.x, e.y - state.player.y) <= r + e.radius) {
       if ((e.freezeTimer || 0) > 0 || (e.chill || 0) >= thresh) {
         count += 1;
       }
@@ -6944,7 +7234,7 @@ function engTriggerCryoSpecial(state, _aimInfo, events) {
   w.specialMaxCooldown = w.specialCooldown;
   w.specialActive = false;
 
-  const radius = def.specialRadius ?? 360;
+  const radius = def.specialRadius ?? 440;
   const nearR = def.specialNearRadius ?? 165;
   const thresh = def.specialPrimedThreshold ?? 0.45;
   const execFrac = def.specialExecuteThreshold ?? 0.28;
@@ -7333,7 +7623,7 @@ function engUpdateTurrets(state, dt, events) {
 }
 
 // =========================================================================
-// CLASS 8: GLAIVE — 2 orbiting throw/recall buzzsaws + Sawstorm special
+// CLASS 8: GLAIVE — 6 orbiting throw/recall buzzsaws + Sawstorm fire-trail special
 // =========================================================================
 
 function engUpdateGlaiveWeapon(state, _dt, input, events) {
@@ -7394,6 +7684,12 @@ function engUpdateGlaiveWeapon(state, _dt, input, events) {
   }
 }
 
+function engFireTrailSeed(x, y, idx = 0) {
+  let h = ((Math.round(x) * 374761393) ^ (Math.round(y) * 668265263) ^ ((idx | 0) * 1274126177)) >>> 0;
+  h = Math.imul(h ^ (h >>> 13), 1274126177) >>> 0;
+  return (((h ^ (h >>> 16)) >>> 0) / 4294967296) * Math.PI * 2;
+}
+
 function engPushFireTrail(state, patch) {
   if (!state.fireTrails) state.fireTrails = [];
   if (state.fireTrails.length >= ENG_MAX_FIRE_TRAILS) {
@@ -7402,13 +7698,56 @@ function engPushFireTrail(state, patch) {
   state.fireTrails.push(patch);
 }
 
+function engSpawnOrRefreshFireTrail(state, px, py, prevX, prevY, radius, fireDur, fireDps, angle, seedIdx, bladeId = 0, chainBreak = false) {
+  if (circleHitsWall(state.map, px, py, 6)) return { status: 'skipped', x: px, y: py, bladeId };
+  const trails = state.fireTrails || (state.fireTrails = []);
+  const refreshMinLife = fireDur * 0.72;
+  for (let i = trails.length - 1; i >= 0; i--) {
+    const p = trails[i];
+    if (p.life <= refreshMinLife) continue;
+    const dx = p.x - px;
+    const dy = p.y - py;
+    if (dx * dx + dy * dy <= 256) {
+      p.life = fireDur;
+      p.maxLife = fireDur;
+      p.angle = angle;
+      p.seed = engFireTrailSeed(px, py, seedIdx);
+      return { status: 'refreshed', x: p.x, y: p.y, bladeId: p.bladeId ?? bladeId };
+    }
+  }
+  engPushFireTrail(state, {
+    x: px,
+    y: py,
+    prevX,
+    prevY,
+    radius,
+    life: fireDur,
+    maxLife: fireDur,
+    dps: fireDps,
+    angle,
+    seed: engFireTrailSeed(px, py, seedIdx),
+    bladeId,
+    chainBreak: Boolean(chainBreak),
+  });
+  return { status: 'pushed', x: px, y: py, bladeId };
+}
+
+function engDecayEnemyFireState(state, dt) {
+  for (let j = 0; j < state.enemies.length; j++) {
+    const e = state.enemies[j];
+    if (e.fireTickTimer > 0) e.fireTickTimer = Math.max(0, e.fireTickTimer - dt);
+    if (e.firePopupTimer > 0) e.firePopupTimer = Math.max(0, e.firePopupTimer - dt);
+    if ((e.fireDmgAccum || 0) >= 1 && !(e.firePopupTimer > 0)) {
+      engSpawnDamagePopup(state, e.x, e.y, e.fireDmgAccum, '#f2a452', 0.76, 'dot');
+      e.fireDmgAccum = 0;
+      e.firePopupTimer = ENG_FIRE_POPUP_INTERVAL;
+    }
+  }
+}
+
 function engUpdateFireTrails(state, dt, events) {
   if (!state.fireTrails || state.fireTrails.length === 0) {
-    // Still cool down enemy fireTickTimer so re-entering fire behaves crisply
-    for (let j = 0; j < state.enemies.length; j++) {
-      const e = state.enemies[j];
-      if (e.fireTickTimer > 0) e.fireTickTimer = Math.max(0, e.fireTickTimer - dt);
-    }
+    engDecayEnemyFireState(state, dt);
     return;
   }
 
@@ -7420,15 +7759,26 @@ function engUpdateFireTrails(state, dt, events) {
     }
   }
 
-  if (state.fireTrails.length === 0) return;
+  if (state.fireTrails.length === 0) {
+    engDecayEnemyFireState(state, dt);
+    return;
+  }
   const gDef = CLASSES.glaive;
   const tickInterval = gDef.fireTrailTickInterval ?? 0.2;
   let sizzled = false;
 
-  for (let j = state.enemies.length - 1; j >= 0; j--) {
+  const enemyIds = new Array(state.enemies.length);
+  for (let k = 0; k < state.enemies.length; k++) enemyIds[k] = state.enemies[k].id;
+  for (let k = enemyIds.length - 1; k >= 0; k--) {
+    const eid = enemyIds[k];
+    const j = (k < state.enemies.length && state.enemies[k].id === eid)
+      ? k
+      : state.enemies.findIndex(cand => cand.id === eid);
+    if (j < 0) continue;
     const e = state.enemies[j];
     if (e.orphaned || e.hp <= 0) continue;
     if (e.fireTickTimer > 0) e.fireTickTimer = Math.max(0, e.fireTickTimer - dt);
+    if (e.firePopupTimer > 0) e.firePopupTimer = Math.max(0, e.firePopupTimer - dt);
 
     let hitPatch = null;
     for (let i = 0; i < state.fireTrails.length; i++) {
@@ -7436,7 +7786,7 @@ function engUpdateFireTrails(state, dt, events) {
       const rSum = e.radius + p.radius;
       const dx = e.x - p.x;
       const dy = e.y - p.y;
-      if (dx * dx + dy * dy <= rSum * rSum) {
+      if (dx * dx + dy * dy <= rSum * rSum && hasLineOfSight(state.map, p.x, p.y, e.x, e.y)) {
         hitPatch = p;
         break;
       }
@@ -7445,6 +7795,7 @@ function engUpdateFireTrails(state, dt, events) {
     if (hitPatch && !(e.fireTickTimer > 0)) {
       e.fireTickTimer = tickInterval;
       const dmg = Math.max(1, Math.round((hitPatch.dps ?? gDef.fireTrailDps ?? 48) * tickInterval));
+      e.fireDmgAccum = (e.fireDmgAccum || 0) + dmg;
       engSpawnBurst(state, e.x, e.y, 2, {
         color: '#ff9b3d',
         altColor: '#ffe082',
@@ -7461,7 +7812,16 @@ function engUpdateFireTrails(state, dt, events) {
         sizzled = true;
         events.push({ type: 'fire_sizzle', x: e.x, y: e.y });
       }
-      engDamageEnemy(state, j, dmg, 'glaive_fire', events, { color: '#ff9f43', scale: 0.88 });
+      const killed = engDamageEnemy(state, j, dmg, 'glaive_fire', events, { noPopup: true });
+      if (!killed && (e.fireDmgAccum || 0) >= 1 && !(e.firePopupTimer > 0)) {
+        engSpawnDamagePopup(state, e.x, e.y, e.fireDmgAccum, '#f2a452', 0.76, 'dot');
+        e.fireDmgAccum = 0;
+        e.firePopupTimer = ENG_FIRE_POPUP_INTERVAL;
+      }
+    } else if ((e.fireDmgAccum || 0) >= 1 && !(e.firePopupTimer > 0)) {
+      engSpawnDamagePopup(state, e.x, e.y, e.fireDmgAccum, '#f2a452', 0.76, 'dot');
+      e.fireDmgAccum = 0;
+      e.firePopupTimer = ENG_FIRE_POPUP_INTERVAL;
     }
   }
 }
@@ -7491,7 +7851,13 @@ function engTriggerGlaiveSpecial(state, _aimInfo, events) {
       state: 'storm',
       orbitIndex: i,
       hoverTimer: 0,
-      fireSpawnTimer: 0,
+      lastFireX: null,
+      lastFireY: null,
+      lastSpawnedX: null,
+      lastSpawnedY: null,
+      chainBreakPending: true,
+      wallSparkTimer: 0,
+      fireSeedSeq: i * 17,
       life: 0,
       maxOutDist: def.maxOutDist ?? 380,
       startX: player.x,
@@ -7521,12 +7887,13 @@ function engUpdateBlades(state, dt, events) {
   const def = CLASSES.glaive;
   const bladeR = def.bladeRadius ?? 14;
   const isStorm = w.specialActive;
-  const fireInterval = def.fireTrailSpawnInterval ?? 0.055;
+  const fireSpacing = def.fireTrailSpacing ?? 22;
   const fireDur = def.fireTrailDuration ?? 1.85;
   const fireR = def.fireTrailRadius ?? 19;
   const fireDps = def.fireTrailDps ?? 48;
+  const stormOrbitSpd = def.specialOrbitSpeed ?? 6.2;
 
-  w.glaiveOrbitAngle += (isStorm ? (def.specialOrbitSpeed ?? 6.2) : (def.orbitSpeed ?? 3.4)) * dt;
+  w.glaiveOrbitAngle += (isStorm ? stormOrbitSpd : (def.orbitSpeed ?? 3.4)) * dt;
 
   // Count total orbit/storm slots
   const slotCount = isStorm ? (def.specialBlades ?? def.maxBlades ?? 6) : (def.maxBlades ?? 6);
@@ -7559,18 +7926,76 @@ function engUpdateBlades(state, dt, events) {
         hitInterval = def.specialHitInterval ?? 0.16;
         hitPad = 4;
 
-        // Leave burning fire trail patches along each storm blade path
-        b.fireSpawnTimer = (b.fireSpawnTimer || 0) - dt;
-        if (b.fireSpawnTimer <= 0) {
-          b.fireSpawnTimer = fireInterval;
-          engPushFireTrail(state, {
-            x: b.x,
-            y: b.y,
-            radius: fireR,
-            life: fireDur,
-            maxLife: fireDur,
-            dps: fireDps,
-          });
+        // Deterministic warm amber-gold wall-grind sparks when phasing blades overlap a wall tile
+        if (circleHitsWall(state.map, b.x, b.y, 6)) {
+          b.wallSparkTimer = (b.wallSparkTimer || 0) - dt;
+          if (b.wallSparkTimer <= 0) {
+            b.wallSparkTimer = 0.045;
+            b.fireSeedSeq = (b.fireSeedSeq || 0) + 1;
+            for (let sIdx = 0; sIdx < 2; sIdx++) {
+              const sparkAng = b.angle + sIdx * 2.1 + 0.4;
+              const sparkSpd = 95 + ((b.fireSeedSeq + sIdx * 13) % 4) * 28;
+              engPushParticle(state, {
+                x: b.x + Math.cos(sparkAng) * 6,
+                y: b.y + Math.sin(sparkAng) * 6,
+                vx: Math.cos(sparkAng) * sparkSpd,
+                vy: Math.sin(sparkAng) * sparkSpd,
+                size: sIdx === 0 ? 2.6 : 1.9,
+                life: 0.16,
+                maxLife: 0.16,
+                color: sIdx === 0 ? '#fff1b8' : '#f29f3d',
+                drag: 5.8,
+                kind: 'spark',
+              });
+            }
+          }
+        } else {
+          b.wallSparkTimer = 0;
+        }
+
+        // Distance-based burning fire trail spawning along each storm blade path
+        if (b.lastFireX === null || b.lastFireX === undefined) {
+          const tangent = a + (stormOrbitSpd >= 0 ? Math.PI * 0.5 : -Math.PI * 0.5);
+          b.fireSeedSeq = (b.fireSeedSeq || 0) + 1;
+          const res = engSpawnOrRefreshFireTrail(state, b.x, b.y, b.x, b.y, fireR, fireDur, fireDps, tangent, b.id * 31 + b.fireSeedSeq, b.id, true);
+          if (res.status === 'skipped') {
+            b.chainBreakPending = true;
+          } else {
+            b.lastSpawnedX = res.x;
+            b.lastSpawnedY = res.y;
+            b.chainBreakPending = res.status === 'refreshed' && res.bladeId !== b.id;
+          }
+          b.lastFireX = b.x;
+          b.lastFireY = b.y;
+        } else {
+          const fdx = b.x - b.lastFireX;
+          const fdy = b.y - b.lastFireY;
+          const fdist = Math.hypot(fdx, fdy);
+          if (fdist >= fireSpacing) {
+            const moveAng = Math.atan2(fdy, fdx);
+            const steps = fdist > 32 ? Math.max(2, Math.ceil(fdist / fireSpacing)) : 1;
+            for (let s = 1; s <= steps; s++) {
+              const t = s / steps;
+              const px = b.lastFireX + fdx * t;
+              const py = b.lastFireY + fdy * t;
+              const hasAnchor = b.lastSpawnedX !== null && b.lastSpawnedX !== undefined;
+              const anchorDist = hasAnchor ? Math.hypot(px - b.lastSpawnedX, py - b.lastSpawnedY) : Infinity;
+              const jumpedWall = !hasAnchor || b.chainBreakPending || anchorDist > 48 || !hasLineOfSight(state.map, b.lastSpawnedX, b.lastSpawnedY, px, py);
+              const prevX = jumpedWall ? px : b.lastSpawnedX;
+              const prevY = jumpedWall ? py : b.lastSpawnedY;
+              b.fireSeedSeq = (b.fireSeedSeq || 0) + 1;
+              const res = engSpawnOrRefreshFireTrail(state, px, py, prevX, prevY, fireR, fireDur, fireDps, moveAng, b.id * 31 + b.fireSeedSeq, b.id, jumpedWall);
+              if (res.status === 'skipped') {
+                b.chainBreakPending = true;
+              } else {
+                b.lastSpawnedX = res.x;
+                b.lastSpawnedY = res.y;
+                b.chainBreakPending = res.status === 'refreshed' && res.bladeId !== b.id;
+              }
+            }
+            b.lastFireX = b.x;
+            b.lastFireY = b.y;
+          }
         }
       }
     } else if (b.state === 'out') {
@@ -7646,8 +8071,15 @@ function engUpdateBlades(state, dt, events) {
       hitPad = 4;
     }
 
-    // Slice enemies touching this blade
-    for (let j = state.enemies.length - 1; j >= 0; j--) {
+    // Slice enemies touching this blade (ID-snapshot guarded against shatter chain kills)
+    const enemyIds = new Array(state.enemies.length);
+    for (let k = 0; k < state.enemies.length; k++) enemyIds[k] = state.enemies[k].id;
+    for (let k = enemyIds.length - 1; k >= 0; k--) {
+      const eid = enemyIds[k];
+      const j = (k < state.enemies.length && state.enemies[k].id === eid)
+        ? k
+        : state.enemies.findIndex(cand => cand.id === eid);
+      if (j < 0) continue;
       const e = state.enemies[j];
       if (e.orphaned || e.hp <= 0 || b.hitCooldowns.has(e.id)) continue;
       if (Math.hypot(e.x - b.x, e.y - b.y) <= bladeR + hitPad + e.radius) {
@@ -8213,7 +8645,9 @@ function engUpdateProjectiles(state, dt, events) {
       let alive = true;
       const maxDist = p.maxDist ?? 1840;
       const maxBounces = p.maxBounces ?? 0;
-      const unlimitedBounces = Boolean(p.unlimitedBounces || maxBounces === 0);
+      const unlimitedBounces = Boolean(p.unlimitedBounces);
+      const bouncePush = Math.max(2.5, (p.radius || 8) * 0.75);
+      let zeroDistHits = 0;
       if (!p.hitIds) p.hitIds = new Set();
 
       for (let sub = 0; sub < 6 && remDist > 0.01 && alive; sub++) {
@@ -8232,7 +8666,14 @@ function engUpdateProjectiles(state, dt, events) {
         const segEndY = wallHit.hit ? wallHit.y : targetY;
         const segDist = Math.hypot(segEndX - curX, segEndY - curY);
 
-        for (let j = state.enemies.length - 1; j >= 0; j--) {
+        const enemyIds = new Array(state.enemies.length);
+        for (let k = 0; k < state.enemies.length; k++) enemyIds[k] = state.enemies[k].id;
+        for (let k = enemyIds.length - 1; k >= 0; k--) {
+          const eid = enemyIds[k];
+          const j = (k < state.enemies.length && state.enemies[k].id === eid)
+            ? k
+            : state.enemies.findIndex(cand => cand.id === eid);
+          if (j < 0) continue;
           const e = state.enemies[j];
           if (e.orphaned || e.hp <= 0 || p.hitIds.has(e.id)) continue;
           const hitR = e.radius + p.radius;
@@ -8247,9 +8688,13 @@ function engUpdateProjectiles(state, dt, events) {
             if (p.source === 'player' && p.kind === 'blaster') {
               const bDef = CLASSES.blaster;
               const bw = state.player.weapon;
+              const prevAmmo = bw.ammo;
+              const prevCd = bw.specialCooldown;
               const ammoRefund = bDef.ammoRefundOnHit ?? 1;
+              let ammoRefunded = 0;
               if (ammoRefund > 0) {
                 bw.ammo = Math.min(bw.magSize, bw.ammo + ammoRefund);
+                ammoRefunded = bw.ammo - prevAmmo;
                 if (bw.reloading && bw.ammo >= bw.magSize) {
                   bw.reloading = false;
                   bw.reloadTimer = 0;
@@ -8259,8 +8704,21 @@ function engUpdateProjectiles(state, dt, events) {
               const cdRefund = p.isBarrage
                 ? (bDef.specialBarrageRefundOnHit ?? 0.06)
                 : (bDef.specialRefundOnHit ?? 0.12);
+              let cdRefunded = 0;
               if (cdRefund > 0) {
                 bw.specialCooldown = Math.max(0, bw.specialCooldown - cdRefund);
+                cdRefunded = prevCd - bw.specialCooldown;
+              }
+              if (ammoRefunded > 0 || cdRefunded > 0) {
+                bw.blasterRefundFlash = 0.25;
+                bw.lastBlasterRefundX = c.x;
+                bw.lastBlasterRefundY = c.y;
+                bw.lastBlasterRefundAmmo = ammoRefunded;
+                bw.lastBlasterRefundCd = cdRefunded;
+                if (!(bw.blasterRefundEventTimer > 0)) {
+                  bw.blasterRefundEventTimer = 0.07;
+                  events.push({ type: 'blaster_refund', x: c.x, y: c.y, ammoRefunded, cdRefunded });
+                }
               }
             }
             engSpawnBurst(state, c.x, c.y, 4, {
@@ -8287,20 +8745,61 @@ function engUpdateProjectiles(state, dt, events) {
 
         if (wallHit.hit) {
           p.bounces = (p.bounces || 0) + 1;
-          p.trail.push({ x: wallHit.x, y: wallHit.y });
-          if (p.trail.length > 18) p.trail.shift();
           if (!unlimitedBounces && p.bounces > maxBounces) {
+            p.trail.push({ x: wallHit.x, y: wallHit.y });
+            if (p.trail.length > 26) p.trail.shift();
             engSpawnWallImpact(state, wallHit.x, wallHit.y, wallHit.normalX, wallHit.normalY, p.kind, events);
             alive = false;
             break;
           }
+          if (wallHit.dist <= 0.01) {
+            zeroDistHits += 1;
+            const resolved = resolveCircleWalls(map, curX, curY, Math.max(2, (p.radius || 8) * 0.5));
+            if (!circleHitsWall(map, resolved.x, resolved.y, 0.5)) {
+              curX = resolved.x;
+              curY = resolved.y;
+            }
+            if (zeroDistHits >= 2) {
+              alive = false;
+              break;
+            }
+          } else {
+            zeroDistHits = 0;
+          }
           const { nx, ny } = engUnitNormal(wallHit, -dirX, -dirY);
+          let apexX = wallHit.x + nx * 1.5;
+          let apexY = wallHit.y + ny * 1.5;
+          if (circleHitsWall(map, apexX, apexY, 0.25)) {
+            apexX = wallHit.x;
+            apexY = wallHit.y;
+          }
+          p.trail.push({ x: apexX, y: apexY, bounce: true });
+          if (p.trail.length > 26) p.trail.shift();
           const dot = p.vx * nx + p.vy * ny;
           p.vx -= 2 * dot * nx;
           p.vy -= 2 * dot * ny;
-          curX = wallHit.x + nx * 1.5;
-          curY = wallHit.y + ny * 1.5;
-          engSpawnBurst(state, wallHit.x, wallHit.y, 4, {
+          let nextX = wallHit.x + nx * bouncePush;
+          let nextY = wallHit.y + ny * bouncePush;
+          if (circleHitsWall(map, nextX, nextY, 0.5)) {
+            const midX = wallHit.x + nx * 1.5;
+            const midY = wallHit.y + ny * 1.5;
+            if (!circleHitsWall(map, midX, midY, 0.5)) {
+              nextX = midX;
+              nextY = midY;
+            } else {
+              const resolved = resolveCircleWalls(map, midX, midY, 1.5);
+              if (!circleHitsWall(map, resolved.x, resolved.y, 0.5)) {
+                nextX = resolved.x;
+                nextY = resolved.y;
+              } else {
+                alive = false;
+                break;
+              }
+            }
+          }
+          curX = nextX;
+          curY = nextY;
+          engSpawnBurst(state, apexX, apexY, 4, {
             color: PALETTE.ivory,
             altColor: PALETTE.blasterBody,
             speedMin: 70,
@@ -8314,8 +8813,9 @@ function engUpdateProjectiles(state, dt, events) {
             drag: 6.5,
             kind: 'spark',
           });
-          events.push({ type: 'bolt_ricochet', x: wallHit.x, y: wallHit.y, bounce: p.bounces });
+          events.push({ type: 'bolt_ricochet', x: apexX, y: apexY, bounce: p.bounces });
         } else {
+          zeroDistHits = 0;
           curX = segEndX;
           curY = segEndY;
         }
@@ -8329,7 +8829,7 @@ function engUpdateProjectiles(state, dt, events) {
         p.x = curX;
         p.y = curY;
         p.trail.push({ x: p.x, y: p.y });
-        if (p.trail.length > 18) p.trail.shift();
+        if (p.trail.length > 26) p.trail.shift();
       }
       continue;
     }
@@ -8627,6 +9127,8 @@ function spawnWaveEnemy(state, typeId = 'runner', existingPoints = null, minSpac
     knockVy: 0,
     laserDmgAccum: 0,
     laserPopupTimer: 0,
+    fireDmgAccum: 0,
+    firePopupTimer: 0,
   };
 
   state.enemies.push(enemy);
@@ -8832,6 +9334,16 @@ function startGame(state) {
   state.player.weapon.pendingStrikes = [];
   state.player.weapon.cryoFiring = false;
   state.player.weapon.laserHitPoints = [];
+  state.player.weapon.laserRefundFlash = 0;
+  state.player.weapon.lastRefundX = 0;
+  state.player.weapon.lastRefundY = 0;
+  state.player.weapon.lastRefundAmt = 0;
+  state.player.weapon.blasterRefundEventTimer = 0;
+  state.player.weapon.blasterRefundFlash = 0;
+  state.player.weapon.lastBlasterRefundX = 0;
+  state.player.weapon.lastBlasterRefundY = 0;
+  state.player.weapon.lastBlasterRefundAmmo = 0;
+  state.player.weapon.lastBlasterRefundCd = 0;
   if (state.player.classId === 'glaive') engSpawnInitialBlades(state);
   engSnapCameraToPlayer(state);
   engRebuildFlowField(state, true);
@@ -8932,6 +9444,8 @@ function stepGame(state, dt, input = {}) {
   w.swordTimer = Math.max(0, w.swordTimer - rawDt);
   w.swordActiveTimer = Math.max(0, w.swordActiveTimer - rawDt);
   w.blasterTimer = Math.max(0, w.blasterTimer - rawDt);
+  w.blasterRefundEventTimer = Math.max(0, (w.blasterRefundEventTimer || 0) - rawDt);
+  w.blasterRefundFlash = Math.max(0, (w.blasterRefundFlash || 0) - rawDt);
   w.mortarTimer = Math.max(0, w.mortarTimer - rawDt);
   w.teslaTimer = Math.max(0, w.teslaTimer - rawDt);
   w.mineTimer = Math.max(0, w.mineTimer - rawDt);
@@ -9090,9 +9604,13 @@ function stepGame(state, dt, input = {}) {
 function getSnapshot(state) {
   const w = state.player.weapon;
   let bladesDocked = 0;
+  let bladesInStorm = 0;
   for (let i = 0; i < state.blades.length; i++) {
-    if (state.blades[i].state === 'orbit') bladesDocked += 1;
+    const st = state.blades[i].state;
+    if (st === 'orbit') bladesDocked += 1;
+    else if (st === 'storm') bladesInStorm += 1;
   }
+  const bladesActive = bladesDocked + bladesInStorm;
   let spawnersAlive = 0;
   let minionsAlive = 0;
   let waveEnemiesAlive = 0;
@@ -9153,10 +9671,19 @@ function getSnapshot(state) {
       laserCurrentDps: Math.round((w.laserCurrentDps ?? 120) * 10) / 10,
       laserMinDps: w.laserMinDps ?? 120,
       laserMaxDps: w.laserMaxDps ?? 310,
+      laserRefundFlash: Number((w.laserRefundFlash || 0).toFixed(3)),
+      lastRefundX: Math.round((w.lastRefundX || 0) * 10) / 10,
+      lastRefundY: Math.round((w.lastRefundY || 0) * 10) / 10,
+      lastRefundAmt: w.lastRefundAmt || 0,
       swordTimer: Number(w.swordTimer.toFixed(3)),
       swordCooldown: w.swordCooldown,
       blasterTimer: Number(w.blasterTimer.toFixed(3)),
       blasterCooldown: w.blasterCooldown,
+      blasterRefundFlash: Number((w.blasterRefundFlash || 0).toFixed(3)),
+      lastBlasterRefundX: Math.round((w.lastBlasterRefundX || 0) * 10) / 10,
+      lastBlasterRefundY: Math.round((w.lastBlasterRefundY || 0) * 10) / 10,
+      lastBlasterRefundAmmo: w.lastBlasterRefundAmmo || 0,
+      lastBlasterRefundCd: Number((w.lastBlasterRefundCd || 0).toFixed(3)),
       ammo: w.ammo,
       magSize: w.magSize,
       reloading: w.reloading,
@@ -9170,6 +9697,8 @@ function getSnapshot(state) {
       minesActive: state.mines.length,
       maxMines: CLASSES.engineer.maxMines ?? 6,
       bladesDocked,
+      bladesInStorm,
+      bladesActive,
       maxBlades: CLASSES.glaive.maxBlades ?? 6,
       fireTrailsCount: state.fireTrails ? state.fireTrails.length : 0,
     },
@@ -9198,6 +9727,22 @@ function createRenderer(canvas) {
   let minimapCanvas = null;
   let minimapSeed = null;
   let dustMotes = null;
+  let scorchSprite = null;
+  let fireGlowSprite = null;
+  let frostWispSprite = null;
+  let emberBedSprite = null;
+  let flameSprite = null;
+  let smokeSprite = null;
+
+  // View-space Laser & Blaster refund flash tracking (zero simulation mutation / zero RNG)
+  let lastLaserCharge = null;
+  let laserRefundTimer = 0;
+  let lastBlasterAmmo = null;
+  let lastBlasterSpecialCd = null;
+  let blasterRefundTimer = 0;
+  let lastRenderTime = 0;
+  const LASER_REFUND_FLASH_DUR = 0.28;
+  const BLASTER_REFUND_FLASH_DUR = 0.26;
 
   // Title camera orbit anchor
   let titlePanX = 0;
@@ -9271,6 +9816,13 @@ function createRenderer(canvas) {
 
   function clamp(v, lo, hi) {
     return v < lo ? lo : v > hi ? hi : v;
+  }
+
+  function lerpRgb(r0, g0, b0, r1, g1, b1, t, a = 1) {
+    const r = Math.round(r0 + (r1 - r0) * t);
+    const g = Math.round(g0 + (g1 - g0) * t);
+    const b = Math.round(b0 + (b1 - b0) * t);
+    return a < 1 ? `rgba(${r},${g},${b},${a.toFixed(3)})` : `rgb(${r},${g},${b})`;
   }
 
   function buildFloorAtlas() {
@@ -9506,9 +10058,147 @@ function createRenderer(canvas) {
     }
   }
 
+  function buildScorchSprite() {
+    const c = document.createElement('canvas');
+    c.width = 64;
+    c.height = 64;
+    const g = c.getContext('2d');
+    const rg = g.createRadialGradient(32, 32, 2, 32, 32, 31);
+    rg.addColorStop(0, 'rgba(14, 11, 10, 0.80)');
+    rg.addColorStop(0.45, 'rgba(20, 15, 13, 0.44)');
+    rg.addColorStop(0.78, 'rgba(24, 17, 14, 0.14)');
+    rg.addColorStop(1, 'rgba(24, 17, 14, 0)');
+    g.fillStyle = rg;
+    g.fillRect(0, 0, 64, 64);
+    return c;
+  }
+
+  function buildFireGlowSprite() {
+    // Warm crimson -> burnt orange -> transparent (no white center, avoids bead clipping)
+    const c = document.createElement('canvas');
+    c.width = 64;
+    c.height = 64;
+    const g = c.getContext('2d');
+    const rg = g.createRadialGradient(32, 32, 1, 32, 32, 31);
+    rg.addColorStop(0, 'rgba(245, 159, 46, 0.92)');
+    rg.addColorStop(0.32, 'rgba(232, 102, 28, 0.70)');
+    rg.addColorStop(0.62, 'rgba(184, 50, 20, 0.34)');
+    rg.addColorStop(0.86, 'rgba(140, 32, 14, 0.10)');
+    rg.addColorStop(1, 'rgba(120, 24, 10, 0)');
+    g.fillStyle = rg;
+    g.fillRect(0, 0, 64, 64);
+    return c;
+  }
+
+  function buildFrostWispSprite() {
+    // Multi-lobe soft vapor puff (no hard polka-dot rim)
+    const c = document.createElement('canvas');
+    c.width = 64;
+    c.height = 64;
+    const g = c.getContext('2d');
+    const lobes = [
+      [32, 32, 27, 0.56],
+      [22, 29, 17, 0.34],
+      [42, 34, 18, 0.32],
+      [33, 21, 15, 0.24],
+    ];
+    for (let i = 0; i < lobes.length; i++) {
+      const [lx, ly, lr, a] = lobes[i];
+      const rg = g.createRadialGradient(lx, ly, 1, lx, ly, lr);
+      rg.addColorStop(0, `rgba(222, 246, 255, ${a})`);
+      rg.addColorStop(0.48, `rgba(136, 198, 242, ${(a * 0.54).toFixed(3)})`);
+      rg.addColorStop(1, 'rgba(92, 160, 214, 0)');
+      g.fillStyle = rg;
+      g.beginPath();
+      g.arc(lx, ly, lr, 0, Math.PI * 2);
+      g.fill();
+    }
+    return c;
+  }
+
+  function buildCubicSprite(size, stops) {
+    // Pixel-exact cubic falloff (1 - d)^3 guarantees zero hard outer edge or banding
+    const c = document.createElement('canvas');
+    c.width = size;
+    c.height = size;
+    const g = c.getContext('2d');
+    const img = g.createImageData(size, size);
+    const data = img.data;
+    const half = (size - 1) * 0.5;
+    const maxR = half - 1.5;
+    for (let y = 0; y < size; y++) {
+      const dy = (y - half) / maxR;
+      for (let x = 0; x < size; x++) {
+        const dx = (x - half) / maxR;
+        const dist = Math.hypot(dx, dy);
+        if (dist >= 1) continue;
+        // Interpolate RGB along stops sorted by t in [0..1]
+        let s0 = stops[0];
+        let s1 = stops[stops.length - 1];
+        for (let k = 0; k < stops.length - 1; k++) {
+          if (dist >= stops[k][0] && dist <= stops[k + 1][0]) {
+            s0 = stops[k];
+            s1 = stops[k + 1];
+            break;
+          }
+        }
+        const span = Math.max(0.0001, s1[0] - s0[0]);
+        const f = (dist - s0[0]) / span;
+        const inv = 1 - dist;
+        const falloff = inv * inv * inv; // cubic feather -> 0 smoothly at rim
+        const rawA = s0[4] + (s1[4] - s0[4]) * f;
+        const a = Math.max(0, Math.min(1, rawA * (0.35 + 0.65 * falloff) * (inv < 0.25 ? inv * 4 : 1)));
+        const idx = (y * size + x) * 4;
+        data[idx] = Math.round(s0[1] + (s1[1] - s0[1]) * f);
+        data[idx + 1] = Math.round(s0[2] + (s1[2] - s0[2]) * f);
+        data[idx + 2] = Math.round(s0[3] + (s1[3] - s0[3]) * f);
+        data[idx + 3] = Math.round(a * 255);
+      }
+    }
+    g.putImageData(img, 0, 0);
+    return c;
+  }
+
+  function buildEmberBedSprite() {
+    // Smooth velvety dark crimson-rust -> burnt orange -> zero
+    return buildCubicSprite(96, [
+      [0.0, 224, 82, 22, 0.90],
+      [0.34, 178, 44, 14, 0.72],
+      [0.68, 140, 28, 10, 0.30],
+      [1.0, 108, 20, 8, 0.0],
+    ]);
+  }
+
+  function buildFlameSprite() {
+    // Blazing incandescent gold heart -> vibrant tangerine -> crimson edge -> smooth zero
+    return buildCubicSprite(96, [
+      [0.0, 255, 248, 200, 1.00],
+      [0.28, 255, 190, 56, 0.92],
+      [0.58, 242, 92, 18, 0.56],
+      [0.84, 188, 40, 8, 0.16],
+      [1.0, 140, 24, 6, 0.0],
+    ]);
+  }
+
+  function buildSmokeSprite() {
+    // Soft dusty charcoal cooling smoke puff
+    return buildCubicSprite(96, [
+      [0.0, 26, 22, 20, 0.56],
+      [0.45, 38, 34, 30, 0.24],
+      [0.80, 38, 34, 30, 0.07],
+      [1.0, 38, 34, 30, 0.0],
+    ]);
+  }
+
   function ensureAssets() {
     if (!floorAtlas) floorAtlas = buildFloorAtlas();
     if (!wallCapAtlas) wallCapAtlas = buildWallCapAtlas();
+    if (!scorchSprite) scorchSprite = buildScorchSprite();
+    if (!fireGlowSprite) fireGlowSprite = buildFireGlowSprite();
+    if (!frostWispSprite) frostWispSprite = buildFrostWispSprite();
+    if (!emberBedSprite) emberBedSprite = buildEmberBedSprite();
+    if (!flameSprite) flameSprite = buildFlameSprite();
+    if (!smokeSprite) smokeSprite = buildSmokeSprite();
     if (!dustMotes) initDustMotes();
     if (!shadowCanvas) {
       shadowCanvas = document.createElement('canvas');
@@ -10016,6 +10706,12 @@ function createRenderer(canvas) {
     const phase = e.walkPhase !== undefined ? e.walkPhase : (e.stepPhase !== undefined ? e.stepPhase : time * 8 + (e.id || 0));
     const stuck = !!e.stuck;
     const flash = (e.hurtFlash || 0) > 0;
+    const hitW = String(e.lastHitWeapon || '');
+    const isCryoHit = hitW.startsWith('cryo');
+    const isWarmBladeHit = hitW.startsWith('glaive') || hitW.startsWith('fire');
+    const flashHi = isCryoHit ? '#c8eeff' : (isWarmBladeHit ? '#ffe4bd' : '#fff4df');
+    const flashMid = isCryoHit ? '#b0e2fc' : (isWarmBladeHit ? '#ffd69e' : '#ffecd0');
+    const flashCore = isCryoHit ? '#dcf6ff' : (isWarmBladeHit ? '#ffefd4' : '#fff7e6');
 
     // Strain jitter when furiously charging straight into a wall!
     let jx = 0;
@@ -10095,7 +10791,7 @@ function createRenderer(canvas) {
       // Sweeping mandibles / pincers
       const jaw = stuck ? 0.12 + Math.abs(Math.sin(time * 28)) * 0.15 : 0.08 * Math.sin(phase);
       for (const side of [-1, 1]) {
-        ctx.fillStyle = flash ? '#fff6e8' : '#ebe1d0';
+        ctx.fillStyle = flash ? flashHi : '#ebe1d0';
         ctx.strokeStyle = '#1a1514';
         ctx.lineWidth = 1.2;
         ctx.beginPath();
@@ -10107,7 +10803,7 @@ function createRenderer(canvas) {
         ctx.stroke();
       }
       // Main carapace body
-      ctx.fillStyle = flash ? '#fff4e4' : '#c93c31';
+      ctx.fillStyle = flash ? flashMid : '#c93c31';
       ctx.strokeStyle = '#181414';
       ctx.lineWidth = 2;
       ctx.beginPath();
@@ -10145,7 +10841,7 @@ function createRenderer(canvas) {
       // Heavy iron piston fists
       for (const side of [-1, 1]) {
         const off = side === 1 ? piston : -piston;
-        ctx.fillStyle = flash ? '#fff6e8' : '#262b31';
+        ctx.fillStyle = flash ? flashHi : '#262b31';
         ctx.strokeStyle = '#111316';
         ctx.lineWidth = 2;
         ctx.beginPath();
@@ -10158,7 +10854,7 @@ function createRenderer(canvas) {
         }
       }
       // Wide hull torso
-      ctx.fillStyle = flash ? '#fff4e4' : '#353b42';
+      ctx.fillStyle = flash ? flashMid : '#353b42';
       ctx.strokeStyle = '#121518';
       ctx.lineWidth = 2.4;
       ctx.beginPath();
@@ -10175,7 +10871,7 @@ function createRenderer(canvas) {
 
       // Notched heavy shoulder pauldrons
       for (const side of [-1, 1]) {
-        ctx.fillStyle = flash ? '#ffffff' : '#4a5159';
+        ctx.fillStyle = flash ? flashCore : '#4a5159';
         ctx.strokeStyle = '#14171a';
         ctx.lineWidth = 1.6;
         ctx.beginPath();
@@ -10240,7 +10936,7 @@ function createRenderer(canvas) {
       }
 
       // Forward bone nozzle
-      ctx.fillStyle = flash ? '#fff6e8' : '#d6c294';
+      ctx.fillStyle = flash ? flashHi : '#d6c294';
       ctx.strokeStyle = '#1d1711';
       ctx.lineWidth = 1.6;
       ctx.beginPath();
@@ -10264,7 +10960,7 @@ function createRenderer(canvas) {
       ctx.save();
       ctx.translate(-3.5, 0);
       ctx.scale(sacPulse, sacPulse);
-      ctx.fillStyle = flash ? '#fff6e8' : '#b8761c';
+      ctx.fillStyle = flash ? flashHi : '#b8761c';
       ctx.strokeStyle = '#1e160d';
       ctx.lineWidth = 2;
       ctx.beginPath();
@@ -10307,7 +11003,7 @@ function createRenderer(canvas) {
       for (const sx of [-1, 1]) {
         for (const sy of [-1, 1]) {
           const swing = Math.sin(phase * 0.9 + (sx === sy ? 0 : Math.PI)) * 2.4;
-          ctx.fillStyle = flash ? '#fff6e8' : '#2a2724';
+          ctx.fillStyle = flash ? flashHi : '#2a2724';
           ctx.strokeStyle = '#141211';
           ctx.lineWidth = 1.6;
           ctx.beginPath();
@@ -10322,7 +11018,7 @@ function createRenderer(canvas) {
       }
 
       // Heavy octagonal copper-bronze armored chassis
-      ctx.fillStyle = flash ? '#fff4e4' : '#9c5228';
+      ctx.fillStyle = flash ? flashMid : '#9c5228';
       ctx.strokeStyle = '#1a1512';
       ctx.lineWidth = 2.2;
       ctx.beginPath();
@@ -10366,7 +11062,7 @@ function createRenderer(canvas) {
       // Elevated circular angled mortar tube centered on back (offset slightly forward along aim angle)
       const recoil = cd < 0.1 ? (0.1 - cd) * 18 : 0;
       const tubeX = 1.5 - recoil * 0.3;
-      ctx.fillStyle = flash ? '#fff6e8' : '#23201e';
+      ctx.fillStyle = flash ? flashHi : '#23201e';
       ctx.strokeStyle = '#12100f';
       ctx.lineWidth = 2;
       ctx.beginPath();
@@ -10419,7 +11115,7 @@ function createRenderer(canvas) {
         ctx.lineTo(fx, fy);
         ctx.stroke();
 
-        ctx.strokeStyle = flash ? '#fff6e8' : '#4a3530';
+        ctx.strokeStyle = flash ? flashHi : '#4a3530';
         ctx.lineWidth = 3.6;
         ctx.beginPath();
         ctx.moveTo(Math.cos(a) * (r * 0.48), Math.sin(a) * (r * 0.48));
@@ -10427,7 +11123,7 @@ function createRenderer(canvas) {
         ctx.stroke();
 
         // Bolted anchor footpad rivet
-        ctx.fillStyle = flash ? '#ffffff' : '#9c7344';
+        ctx.fillStyle = flash ? flashCore : '#9c7344';
         ctx.beginPath();
         ctx.arc(fx, fy, 2.2, 0, Math.PI * 2);
         ctx.fill();
@@ -10463,7 +11159,7 @@ function createRenderer(canvas) {
       }
 
       // Heavy octagonal iron base plate
-      ctx.fillStyle = flash ? '#fff4e4' : '#2e2523';
+      ctx.fillStyle = flash ? flashMid : '#2e2523';
       ctx.strokeStyle = '#141110';
       ctx.lineWidth = 2.4;
       ctx.beginPath();
@@ -10553,7 +11249,7 @@ function createRenderer(canvas) {
         }
       }
       // Segmented teardrop carapace
-      ctx.fillStyle = flash ? '#fff6e8' : '#e86a4a';
+      ctx.fillStyle = flash ? flashHi : '#e86a4a';
       ctx.strokeStyle = '#1b1312';
       ctx.lineWidth = 1.6;
       ctx.beginPath();
@@ -10584,23 +11280,45 @@ function createRenderer(canvas) {
     // Frosted chill sheen when slowed by Cryo
     const chill = e.chill || 0;
     const frozen = (e.freezeTimer || 0) > 0;
+    const primedThresh = CLASSES.cryo?.specialPrimedThreshold ?? 0.45;
+    const isPrimed = !frozen && chill >= primedThresh;
     if (frozen) {
-      // Encased in a translucent jagged hexagonal ice prism
+      // Cracked frosted ice base disc grounding the frozen solid prism (always visible over hit-flash!)
       ctx.save();
+      ctx.fillStyle = 'rgba(104, 188, 242, 0.34)';
+      ctx.strokeStyle = 'rgba(208, 242, 255, 0.72)';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.ellipse(ex, ey + r * 0.42, r * 1.48, r * 0.74, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Cracked ice radial lines on base disc
+      ctx.strokeStyle = 'rgba(232, 250, 255, 0.58)';
+      ctx.lineWidth = 1;
+      for (let c = 0; c < 5; c++) {
+        const ca = (c / 5) * Math.PI * 2 + (e.id || 0) * 0.7;
+        ctx.beginPath();
+        ctx.moveTo(ex + Math.cos(ca) * r * 0.35, ey + r * 0.42 + Math.sin(ca) * r * 0.18);
+        ctx.lineTo(ex + Math.cos(ca) * r * 1.38, ey + r * 0.42 + Math.sin(ca) * r * 0.68);
+        ctx.stroke();
+      }
+
+      // Translucent cyan-ice faceted crystal encasement
       ctx.translate(ex, ey);
       ctx.rotate((e.id || 0) * 0.45);
-      const ir = r * 1.32;
-      const ig = ctx.createRadialGradient(-ir * 0.25, -ir * 0.25, 2, 0, 0, ir * 1.1);
-      ig.addColorStop(0, 'rgba(232, 248, 255, 0.52)');
-      ig.addColorStop(0.55, 'rgba(126, 184, 232, 0.36)');
-      ig.addColorStop(1, 'rgba(72, 134, 186, 0.48)');
+      const ir = r * 1.36;
+      const ig = ctx.createRadialGradient(-ir * 0.28, -ir * 0.28, 2, 0, 0, ir * 1.15);
+      ig.addColorStop(0, 'rgba(218, 248, 255, 0.68)');
+      ig.addColorStop(0.45, 'rgba(98, 186, 242, 0.56)');
+      ig.addColorStop(1, 'rgba(42, 118, 182, 0.70)');
       ctx.fillStyle = ig;
-      ctx.strokeStyle = 'rgba(220, 244, 255, 0.92)';
-      ctx.lineWidth = 1.8;
+      ctx.strokeStyle = 'rgba(220, 248, 255, 0.96)';
+      ctx.lineWidth = 2.0;
       ctx.beginPath();
       for (let k = 0; k < 6; k++) {
         const a = (k / 6) * Math.PI * 2;
-        const rad = ir * (k % 2 === 0 ? 1.06 : 0.88);
+        const rad = ir * (k % 2 === 0 ? 1.10 : 0.90);
         const ix = Math.cos(a) * rad;
         const iy = Math.sin(a) * rad;
         if (k === 0) ctx.moveTo(ix, iy);
@@ -10610,13 +11328,23 @@ function createRenderer(canvas) {
       ctx.fill();
       ctx.stroke();
 
-      // Inner crystal facet glare lines
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
-      ctx.lineWidth = 1.1;
+      // Faceted internal crystal ridge lines + bright specular glint
+      ctx.strokeStyle = 'rgba(230, 250, 255, 0.64)';
+      ctx.lineWidth = 1.2;
       ctx.beginPath();
-      ctx.moveTo(-ir * 0.45, -ir * 0.32);
-      ctx.lineTo(ir * 0.1, -ir * 0.72);
-      ctx.lineTo(ir * 0.4, -ir * 0.1);
+      ctx.moveTo(0, -ir * 0.88);
+      ctx.lineTo(ir * 0.14, -ir * 0.12);
+      ctx.lineTo(ir * 0.92, ir * 0.24);
+      ctx.moveTo(ir * 0.14, -ir * 0.12);
+      ctx.lineTo(-ir * 0.82, ir * 0.34);
+      ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.82)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(-ir * 0.50, -ir * 0.36);
+      ctx.lineTo(ir * 0.08, -ir * 0.74);
+      ctx.lineTo(ir * 0.38, -ir * 0.16);
       ctx.stroke();
       ctx.restore();
     } else if (chill > 0.05) {
@@ -10631,6 +11359,31 @@ function createRenderer(canvas) {
       ctx.beginPath();
       ctx.arc(ex, ey, r * 1.04, 0, Math.PI * 2);
       ctx.stroke();
+
+      // 4 delicate crystalline rime corner ticks when Shatter-ready (chill >= 0.45)
+      if (isPrimed) {
+        const pulse = 0.78 + 0.22 * Math.sin(time * 9 + (e.id || 0));
+        const tr = r * 1.22;
+        const spur = 5.2;
+        ctx.strokeStyle = `rgba(226, 248, 255, ${(0.88 * pulse).toFixed(3)})`;
+        ctx.lineWidth = 1.5;
+        ctx.lineCap = 'round';
+        ctx.translate(ex, ey);
+        for (let k = 0; k < 4; k++) {
+          const a = Math.PI * 0.25 + k * Math.PI * 0.5;
+          const cx = Math.cos(a) * tr;
+          const cy = Math.sin(a) * tr;
+          const tx = Math.cos(a) * spur;
+          const ty = Math.sin(a) * spur;
+          const px = -Math.sin(a) * 2.8;
+          const py = Math.cos(a) * 2.8;
+          ctx.beginPath();
+          ctx.moveTo(cx + px - tx * 0.35, cy + py - ty * 0.35);
+          ctx.lineTo(cx + tx * 0.45, cy + ty * 0.45);
+          ctx.lineTo(cx - px - tx * 0.35, cy - py - ty * 0.35);
+          ctx.stroke();
+        }
+      }
       ctx.restore();
     }
 
@@ -10666,7 +11419,7 @@ function createRenderer(canvas) {
     }
   }
 
-  function drawPlayer(player, time) {
+  function drawPlayer(player, time, blades = null, laserRefundT = 0, blasterRefundT = 0) {
     const classId = player.classId || 'laser';
     const classDef = CLASSES[classId] || CLASSES.laser;
     const r = player.radius || classDef.radius || 15;
@@ -10759,31 +11512,49 @@ function createRenderer(canvas) {
       ctx.restore();
     }
 
-    // Diegetic Laser Charge Arc hugging the back side of the player!
+    // Diegetic Laser Charge Arc hugging the back side of the player (wider & thinner so silhouette pops!)
     if (classId === 'laser') {
       const maxCharge = weapon.maxCharge || 100;
       const chargeRatio = clamp((weapon.charge !== undefined ? weapon.charge : maxCharge) / maxCharge, 0, 1);
       const backAngle = player.angle + Math.PI;
-      const span = Math.PI * 0.68;
-      const arcR = r + 11;
+      const span = Math.PI * 0.66;
+      const arcR = r + 13.5;
+      const refundT = clamp(laserRefundT, 0, 1);
 
       ctx.save();
       ctx.lineCap = 'round';
       // Backing track
-      ctx.strokeStyle = 'rgba(14, 18, 20, 0.72)';
-      ctx.lineWidth = 5;
+      ctx.strokeStyle = refundT > 0.01
+        ? `rgba(107, 232, 245, ${(0.28 + refundT * 0.42).toFixed(3)})`
+        : 'rgba(14, 18, 20, 0.68)';
+      ctx.lineWidth = 3.8 + refundT * 2.2;
       ctx.beginPath();
       ctx.arc(player.x, player.y, arcR, backAngle - span / 2, backAngle + span / 2);
       ctx.stroke();
 
       // Filled charge gauge
       const overheated = !!weapon.overheated;
-      const fillCol = overheated
-        ? (Math.sin(time * 18) > 0 ? '#ff6a45' : '#b84228')
-        : (chargeRatio < 0.25 ? '#f0a63b' : '#58e2f5');
+      const fillCol = refundT > 0.15
+        ? lerpRgb(88, 226, 245, 238, 255, 255, clamp(refundT * 1.15, 0, 1))
+        : (overheated
+          ? (Math.sin(time * 18) > 0 ? '#ff6a45' : '#b84228')
+          : (chargeRatio < 0.25 ? '#f0a63b' : '#58e2f5'));
       if (chargeRatio > 0.01) {
+        if (refundT > 0.02) {
+          ctx.strokeStyle = `rgba(195, 252, 255, ${(refundT * 0.46).toFixed(3)})`;
+          ctx.lineWidth = 5.4 + refundT * 3.0;
+          ctx.beginPath();
+          ctx.arc(
+            player.x,
+            player.y,
+            arcR,
+            backAngle - span * 0.5 * chargeRatio,
+            backAngle + span * 0.5 * chargeRatio
+          );
+          ctx.stroke();
+        }
         ctx.strokeStyle = fillCol;
-        ctx.lineWidth = 3;
+        ctx.lineWidth = 2.4 + refundT * 1.8;
         ctx.beginPath();
         ctx.arc(
           player.x,
@@ -10794,6 +11565,30 @@ function createRenderer(canvas) {
         );
         ctx.stroke();
       }
+      ctx.restore();
+    }
+
+    // Diegetic Blaster ammo/CD refund pulse halo (brief golden ring + muzzle flash!)
+    if (classId === 'blaster' && blasterRefundT > 0.02) {
+      const bt = clamp(blasterRefundT, 0, 1);
+      const pulseR = r + 8 + (1 - bt) * 14;
+      ctx.save();
+      ctx.strokeStyle = `rgba(255, 208, 92, ${(bt * 0.78).toFixed(3)})`;
+      ctx.lineWidth = 1.8 + bt * 2.2;
+      ctx.beginPath();
+      ctx.arc(player.x, player.y, pulseR, 0, Math.PI * 2);
+      ctx.stroke();
+
+      const gx = player.x + Math.cos(player.angle || 0) * (r + 12);
+      const gy = player.y + Math.sin(player.angle || 0) * (r + 12);
+      const bg = ctx.createRadialGradient(gx, gy, 1, gx, gy, 11 + bt * 8);
+      bg.addColorStop(0, `rgba(255, 250, 224, ${(bt * 0.85).toFixed(3)})`);
+      bg.addColorStop(0.45, `rgba(242, 178, 62, ${(bt * 0.52).toFixed(3)})`);
+      bg.addColorStop(1, 'rgba(242, 159, 61, 0)');
+      ctx.fillStyle = bg;
+      ctx.beginPath();
+      ctx.arc(gx, gy, 11 + bt * 8, 0, Math.PI * 2);
+      ctx.fill();
       ctx.restore();
     }
 
@@ -10919,9 +11714,33 @@ function createRenderer(canvas) {
     } else if (classId === 'glaive') {
       // Ivory-steel magnetic disc-dock harness on back (2x3 slots for up to 6 blades!)
       const maxB = weapon.maxBlades || CLASSES.glaive?.maxBlades || 6;
-      const docked = weapon.bladesDocked !== undefined ? weapon.bladesDocked : maxB;
+      let docked = weapon.bladesDocked !== undefined ? weapon.bladesDocked : maxB;
+      let stormCount = weapon.bladesInStorm || 0;
+      if (blades && blades.length >= 0) {
+        let oCount = 0;
+        let sCount = 0;
+        for (let bi = 0; bi < blades.length; bi++) {
+          const st = blades[bi].state || 'orbit';
+          if (st === 'orbit') oCount += 1;
+          else if (st === 'storm') sCount += 1;
+        }
+        docked = Math.min(maxB, oCount);
+        stormCount = Math.min(maxB, sCount);
+      } else if (weapon.bladesActive !== undefined) {
+        stormCount = Math.max(stormCount, weapon.bladesActive - docked);
+      }
+      const isStormDock = stormCount > 0 || Boolean(weapon.specialActive);
+      const stormSlots = isStormDock ? Math.max(stormCount, weapon.specialActive ? (maxB - docked) : 0) : 0;
+
+      if (isStormDock && !flash) {
+        const sg = 0.24 + 0.14 * Math.sin(time * 15);
+        ctx.fillStyle = `rgba(242, 138, 48, ${sg.toFixed(3)})`;
+        ctx.beginPath();
+        ctx.roundRect(-18.5, -13.5, 16, 27, 5);
+        ctx.fill();
+      }
       ctx.fillStyle = flash ? '#fff6e8' : '#323638';
-      ctx.strokeStyle = '#121516';
+      ctx.strokeStyle = isStormDock && !flash ? '#f2a148' : '#121516';
       ctx.lineWidth = 1.4;
       ctx.beginPath();
       ctx.roundRect(-15.5, -10.5, 10, 21, 3);
@@ -10935,7 +11754,13 @@ function createRenderer(canvas) {
           const row = Math.floor(k / cols);
           const bx = cols === 2 ? (-12.5 + c * 4.2) : -10.5;
           const by = rows === 1 ? 0 : (-6.2 + (row / (rows - 1)) * 12.4);
-          ctx.fillStyle = k < docked ? '#ebe6d8' : '#1b1f20';
+          if (k < docked) {
+            ctx.fillStyle = '#ebe6d8';
+          } else if (isStormDock && k < docked + stormSlots) {
+            ctx.fillStyle = Math.sin(time * 18 + k * 1.1) > -0.1 ? '#fff1b8' : '#f28a36';
+          } else {
+            ctx.fillStyle = '#1b1f20';
+          }
           ctx.beginPath();
           ctx.arc(bx, by, maxB > 2 ? 1.8 : 2.8, 0, Math.PI * 2);
           ctx.fill();
@@ -11278,12 +12103,30 @@ function createRenderer(canvas) {
 
   // ---- Projectiles, Slashes, Particles ----
 
-  function drawProjectiles(projectiles, time) {
+  function drawProjectiles(projectiles, map = null, camX = 0, camY = 0, time = 0) {
     if (!projectiles || !projectiles.length) return;
+    const minX = camX - 48;
+    const maxX = camX + viewW + 48;
+    const minY = camY - 48;
+    const maxY = camY + viewH + 48;
+    const ts = (map && map.tileSize) || TILE_SIZE;
+    const hasGrid = Boolean(map && map.grid);
     for (let i = 0; i < projectiles.length; i++) {
       const p = projectiles[i];
       const isEnemy = p.owner === 'enemy' || p.fromEnemy || p.isEnemy || p.team === 'enemy';
       const r = p.radius || (isEnemy ? 6 : 5);
+      // Viewport cull (include trail vertices for long blaster bank shots)
+      let visible = p.x >= minX - r && p.x <= maxX + r && p.y >= minY - r && p.y <= maxY + r;
+      if (!visible && p.trail && p.trail.length) {
+        for (let v = 0; v < p.trail.length; v++) {
+          const tp = p.trail[v];
+          if (tp.x >= minX && tp.x <= maxX && tp.y >= minY && tp.y <= maxY) {
+            visible = true;
+            break;
+          }
+        }
+      }
+      if (!visible) continue;
       const vx = p.vx || 0;
       const vy = p.vy || 0;
       const speed = Math.hypot(vx, vy) || 1;
@@ -11367,44 +12210,50 @@ function createRenderer(canvas) {
         ctx.fillRect(0, -1.2, 4, 2.4);
         ctx.restore();
       } else {
-        // Razor-sharp armor-piercing Blaster ricochet needle lance + multi-segment vertex trail
+        // Heavy armor-piercing r=8 Blaster plasma slug + continuous bounce-heated ricochet trail
         const trail = p.trail && p.trail.length > 0 ? p.trail : null;
-        const bounced = (p.bounces || 0) > 0;
+        const bounces = p.bounces || 0;
+        const bounced = bounces > 0;
+        // Immediate unmistakable heat-shift after even 1 wall bounce!
+        const heat = bounced ? Math.max(0.55, clamp(bounces / 3.5, 0, 1)) : 0;
+        const bodyCol = lerpRgb(236, 146, 48, 255, 206, 82, heat);
+        const coreCol = lerpRgb(255, 240, 196, 255, 254, 244, heat);
+        const trailBaseA = 0.09;
         const perpX = -ny;
         const perpY = nx;
-        const tipX = p.x + nx * (r * 2.15);
-        const tipY = p.y + ny * (r * 2.15);
-        const shoulderX = p.x - nx * (r * 0.18);
-        const shoulderY = p.y - ny * (r * 0.18);
+        const tipX = p.x + nx * (r * 1.9);
+        const tipY = p.y + ny * (r * 1.9);
+        const shoulderX = p.x - nx * (r * 0.08);
+        const shoulderY = p.y - ny * (r * 0.08);
 
         ctx.save();
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
 
-        // 1) Multi-segment ricochet trail through recent bounce vertices
+        // 1) Multi-segment continuous ricochet trail meeting cleanly at bounce apexes
         if (trail && trail.length >= 1) {
           const count = trail.length;
           for (let v = 0; v < count; v++) {
             const p0 = trail[v];
             const p1 = v + 1 < count ? trail[v + 1] : { x: p.x, y: p.y };
             const f = (v + 1) / count; // 0..1 older -> newer
-            // Outer copper-amber streak scaled cleanly to bolt radius
-            ctx.strokeStyle = hexToRgba(C.blasterTrail, 0.12 + f * 0.44);
-            ctx.lineWidth = (Math.max(1.2, r * 0.2) + f * (r * 0.44)) * (bounced ? 1.12 : 1);
+            // Fuller outer copper-amber wake scaled to r=8 slug
+            ctx.strokeStyle = lerpRgb(196, 86, 28, 244, 152, 54, heat, trailBaseA + f * (bounced ? 0.44 : 0.36));
+            ctx.lineWidth = (Math.max(1.8, r * 0.32) + f * (r * 0.62)) * (bounced ? 1.12 : 1);
             ctx.beginPath();
             ctx.moveTo(p0.x, p0.y);
             ctx.lineTo(p1.x, p1.y);
             ctx.stroke();
 
-            // Crisp bright inner core ribbon
-            ctx.strokeStyle = hexToRgba(bounced ? '#ffe49e' : C.blasterBody, 0.22 + f * 0.7);
-            ctx.lineWidth = Math.max(0.8, r * 0.12) + f * (r * 0.22);
+            // Bright inner core ribbon (noticeably hotter on bounced shots!)
+            ctx.strokeStyle = lerpRgb(242, 159, 61, 255, 252, 224, Math.min(1, heat * 0.8 + (bounced ? 0.2 : 0)), 0.12 + f * (bounced ? 0.72 : 0.56));
+            ctx.lineWidth = Math.max(1.0, r * 0.16) + f * (r * 0.34);
             ctx.beginPath();
             ctx.moveTo(p0.x, p0.y);
             ctx.lineTo(p1.x, p1.y);
             ctx.stroke();
 
-            // Electric glint star ONLY at actual wall ricochet direction-change corners
+            // Upgraded bounce flare halo + floor bounce wash + diagonal sparks clamped to visible floor seam
             if (v > 0 && v < count) {
               const prev = trail[v - 1];
               const d0x = p0.x - prev.x;
@@ -11414,13 +12263,61 @@ function createRenderer(canvas) {
               const l0 = Math.hypot(d0x, d0y);
               const l1 = Math.hypot(d1x, d1y);
               if (l0 > 0.5 && l1 > 0.5 && (d0x * d1x + d0y * d1y) / (l0 * l1) < 0.92) {
-                ctx.fillStyle = `rgba(255, 246, 210, ${(0.42 + f * 0.54).toFixed(3)})`;
-                const g = 3.8 + f * (r * 0.45);
+                let sx = p0.x;
+                let sy = p0.y;
+                if (hasGrid && isWallTile(map, Math.floor(sx / ts), Math.floor(sy / ts))) {
+                  // Bisector of incoming reversed (-d0/l0) + outgoing (+d1/l1) points strictly into open floor!
+                  const bx = d1x / l1 - d0x / l0;
+                  const by = d1y / l1 - d0y / l0;
+                  const bLen = Math.hypot(bx, by) || 1;
+                  const bnx = bx / bLen;
+                  const bny = by / bLen;
+                  for (let step = 2; step <= 10; step += 2) {
+                    const tx = p0.x + bnx * step;
+                    const ty = p0.y + bny * step;
+                    sx = tx;
+                    sy = ty;
+                    if (!isWallTile(map, Math.floor(tx / ts), Math.floor(ty / ts))) break;
+                  }
+                }
+                // Floor bounce light wash
+                const haloR = 10 + f * 12;
+                const rg = ctx.createRadialGradient(sx, sy, 0.5, sx, sy, haloR);
+                rg.addColorStop(0, `rgba(255, 244, 198, ${(0.56 * f).toFixed(3)})`);
+                rg.addColorStop(0.42, `rgba(242, 168, 56, ${(0.34 * f).toFixed(3)})`);
+                rg.addColorStop(1, 'rgba(201, 93, 34, 0)');
+                ctx.fillStyle = rg;
                 ctx.beginPath();
-                ctx.moveTo(p0.x, p0.y - g); ctx.lineTo(p0.x + 1.3, p0.y - 1.3);
-                ctx.lineTo(p0.x + g, p0.y); ctx.lineTo(p0.x + 1.3, p0.y + 1.3);
-                ctx.lineTo(p0.x, p0.y + g); ctx.lineTo(p0.x - 1.3, p0.y + 1.3);
-                ctx.lineTo(p0.x - g, p0.y); ctx.lineTo(p0.x - 1.3, p0.y - 1.3);
+                ctx.arc(sx, sy, haloR, 0, Math.PI * 2);
+                ctx.fill();
+
+                if (v === count - 1) {
+                  ctx.strokeStyle = `rgba(255, 214, 118, ${(0.45 * f).toFixed(3)})`;
+                  ctx.lineWidth = 1.4;
+                  ctx.beginPath();
+                  ctx.arc(sx, sy, 7 + f * 6, 0, Math.PI * 2);
+                  ctx.stroke();
+                }
+
+                // Sharp diagonal micro-sparks radiating back off the seam
+                const sp = 5.0 + f * 5.8;
+                ctx.strokeStyle = `rgba(255, 232, 152, ${(0.52 + f * 0.44).toFixed(3)})`;
+                ctx.lineWidth = 1.3;
+                ctx.beginPath();
+                ctx.moveTo(sx - sp, sy - sp); ctx.lineTo(sx - sp * 0.32, sy - sp * 0.32);
+                ctx.moveTo(sx + sp, sy - sp); ctx.lineTo(sx + sp * 0.32, sy - sp * 0.32);
+                ctx.moveTo(sx - sp, sy + sp); ctx.lineTo(sx - sp * 0.32, sy + sp * 0.32);
+                ctx.moveTo(sx + sp, sy + sp); ctx.lineTo(sx + sp * 0.32, sy + sp * 0.32);
+                ctx.stroke();
+
+                // Crisp 4-point white-gold impact star
+                ctx.fillStyle = `rgba(255, 252, 232, ${(0.56 + f * 0.42).toFixed(3)})`;
+                const g = 5.2 + f * (r * 0.62);
+                ctx.beginPath();
+                ctx.moveTo(sx, sy - g); ctx.lineTo(sx + 1.6, sy - 1.6);
+                ctx.lineTo(sx + g, sy); ctx.lineTo(sx + 1.6, sy + 1.6);
+                ctx.lineTo(sx, sy + g); ctx.lineTo(sx - 1.6, sy + 1.6);
+                ctx.lineTo(sx - g, sy); ctx.lineTo(sx - 1.6, sy - 1.6);
                 ctx.closePath();
                 ctx.fill();
               }
@@ -11428,53 +12325,64 @@ function createRenderer(canvas) {
           }
         } else {
           // Fallback sleek linear-gradient tail if no vertex array supplied
-          const tx = p.x - nx * (r * 6);
-          const ty = p.y - ny * (r * 6);
+          const tx = p.x - nx * (r * 5.4);
+          const ty = p.y - ny * (r * 5.4);
           const grad = ctx.createLinearGradient(tx, ty, tipX, tipY);
           grad.addColorStop(0, hexToRgba(C.blasterTrail, 0));
-          grad.addColorStop(0.55, hexToRgba(C.blasterBody, 0.65));
-          grad.addColorStop(1, C.blasterCore);
+          grad.addColorStop(0.55, lerpRgb(242, 159, 61, 255, 207, 92, heat, 0.58));
+          grad.addColorStop(1, coreCol);
           ctx.strokeStyle = grad;
-          ctx.lineWidth = r * 0.72;
+          ctx.lineWidth = r * 0.90;
           ctx.beginPath();
           ctx.moveTo(tx, ty);
           ctx.lineTo(p.x, p.y);
           ctx.stroke();
         }
 
-        // 2) Tight piercing heat halo (brightens after ricochet bank shot!)
-        const glowR = r * (bounced ? 2.15 : 1.75);
-        const headGlow = ctx.createRadialGradient(p.x, p.y, 0.4, p.x, p.y, glowR);
-        headGlow.addColorStop(0, bounced ? 'rgba(255, 252, 232, 0.85)' : 'rgba(255, 244, 207, 0.68)');
-        headGlow.addColorStop(0.48, 'rgba(242, 159, 61, 0.34)');
+        // 2) Heavy plasma heat halo (true r=8 heft + hotter after bounce!)
+        const glowR = r * (bounced ? 2.65 : 2.15);
+        const headGlow = ctx.createRadialGradient(p.x, p.y, 0.8, p.x, p.y, glowR);
+        headGlow.addColorStop(0, lerpRgb(255, 240, 198, 255, 254, 244, heat, bounced ? 0.94 : 0.78));
+        headGlow.addColorStop(0.45, lerpRgb(236, 146, 48, 255, 202, 86, heat, bounced ? 0.48 : 0.36));
         headGlow.addColorStop(1, 'rgba(201, 93, 34, 0)');
         ctx.fillStyle = headGlow;
         ctx.beginPath();
         ctx.arc(p.x, p.y, glowR, 0, Math.PI * 2);
         ctx.fill();
 
-        // 3) Slender meaty armor-piercing copper-amber chevron sleeve
-        const sleeveTailX = p.x - nx * (r * 3.3);
-        const sleeveTailY = p.y - ny * (r * 3.3);
-        const sleeveW = r * 0.56;
-        ctx.fillStyle = bounced ? '#ffcf6e' : C.blasterBody;
+        // 3) Heavy tapered plasma slug body (sleeveW = r * 0.92 reads true to r=8!)
+        const sleeveTailX = p.x - nx * (r * 3.1);
+        const sleeveTailY = p.y - ny * (r * 3.1);
+        const sleeveW = r * 0.92;
+        ctx.fillStyle = bodyCol;
         ctx.beginPath();
         ctx.moveTo(sleeveTailX, sleeveTailY);
-        ctx.lineTo(shoulderX + perpX * sleeveW, shoulderY + perpY * sleeveW);
+        ctx.quadraticCurveTo(
+          p.x - nx * (r * 1.1) + perpX * (sleeveW * 0.96),
+          p.y - ny * (r * 1.1) + perpY * (sleeveW * 0.96),
+          shoulderX + perpX * (sleeveW * 0.82),
+          shoulderY + perpY * (sleeveW * 0.82)
+        );
         ctx.lineTo(tipX, tipY);
-        ctx.lineTo(shoulderX - perpX * sleeveW, shoulderY - perpY * sleeveW);
+        ctx.lineTo(shoulderX - perpX * (sleeveW * 0.82), shoulderY - perpY * (sleeveW * 0.82));
+        ctx.quadraticCurveTo(
+          p.x - nx * (r * 1.1) - perpX * (sleeveW * 0.96),
+          p.y - ny * (r * 1.1) - perpY * (sleeveW * 0.96),
+          sleeveTailX,
+          sleeveTailY
+        );
         ctx.closePath();
         ctx.fill();
 
-        // 4) Razor-sharp ivory needle core
-        const coreTailX = p.x - nx * (r * 2.6);
-        const coreTailY = p.y - ny * (r * 2.6);
-        const coreW = r * 0.25;
-        ctx.fillStyle = '#fff9e6';
+        // 4) Hot ivory-white plasma slug core (coreW = r * 0.44)
+        const coreTailX = p.x - nx * (r * 2.4);
+        const coreTailY = p.y - ny * (r * 2.4);
+        const coreW = r * 0.44;
+        ctx.fillStyle = coreCol;
         ctx.beginPath();
         ctx.moveTo(coreTailX, coreTailY);
         ctx.lineTo(shoulderX + perpX * coreW, shoulderY + perpY * coreW);
-        ctx.lineTo(tipX + nx * (r * 0.36), tipY + ny * (r * 0.36));
+        ctx.lineTo(tipX + nx * (r * 0.25), tipY + ny * (r * 0.25));
         ctx.lineTo(shoulderX - perpX * coreW, shoulderY - perpY * coreW);
         ctx.closePath();
         ctx.fill();
@@ -11650,7 +12558,7 @@ function createRenderer(canvas) {
 
   // ---- ABOVE-WALL Signature Laser Beam ----
 
-  function drawLaserBeam(state, time) {
+  function drawLaserBeam(state, time, laserRefundT = 0) {
     const player = state.player;
     if (!player || player.classId !== 'laser') return;
     const weapon = player.weapon || {};
@@ -11692,18 +12600,18 @@ function createRenderer(canvas) {
 
     ctx.save();
 
-    // 1) Wide soft cyan atmospheric bloom (DRAWN ON TOP OF WALLS!)
+    // 1) Wide soft feathered cyan atmospheric bloom (DRAWN ON TOP OF WALLS!)
     ctx.lineCap = 'round';
-    ctx.strokeStyle = `rgba(36, 166, 194, ${(0.16 + widthRatio * 0.14).toFixed(3)})`;
-    ctx.lineWidth = widthBase * 3.4;
+    ctx.strokeStyle = `rgba(36, 166, 194, ${(0.12 + widthRatio * 0.11).toFixed(3)})`;
+    ctx.lineWidth = widthBase * 3.6;
     ctx.beginPath();
     ctx.moveTo(mx, my);
     ctx.lineTo(tx, ty);
     ctx.stroke();
 
     // 2) Secondary cyan halo
-    ctx.strokeStyle = `rgba(71, 213, 232, ${(0.30 + widthRatio * 0.18).toFixed(3)})`;
-    ctx.lineWidth = widthBase * 2.05;
+    ctx.strokeStyle = `rgba(71, 213, 232, ${(0.24 + widthRatio * 0.15).toFixed(3)})`;
+    ctx.lineWidth = widthBase * 2.15;
     ctx.beginPath();
     ctx.moveTo(mx, my);
     ctx.lineTo(tx, ty);
@@ -11753,41 +12661,112 @@ function createRenderer(canvas) {
       ctx.stroke();
     }
 
-    // 5) Crisp #ffffff hot core (swells cleanly from razor line to blazing cannon core)
-    ctx.strokeStyle = C.laserCore;
-    ctx.lineWidth = Math.max(2.2, widthBase * 0.56);
+    // 5) Luminous layered core (no flat uniform white rectangle — animated internal plasma flow streaks!)
+    const coreGrad = ctx.createLinearGradient(mx, my, tx, ty);
+    coreGrad.addColorStop(0, '#dcffff');
+    coreGrad.addColorStop(0.16, '#f4ffff');
+    coreGrad.addColorStop(0.84, '#eaffff');
+    coreGrad.addColorStop(1, '#dcfcff');
+    ctx.strokeStyle = coreGrad;
+    ctx.lineWidth = Math.max(2.4, widthBase * 0.50);
     ctx.beginPath();
     ctx.moveTo(mx, my);
     ctx.lineTo(tx, ty);
     ctx.stroke();
 
-    // 6) Wall-pierce refraction halos where the beam literally slices straight over solid basalt walls!
+    // Animated traveling energy flow surges moving down the beam
+    const coreLineW = Math.max(1.8, widthBase * 0.34);
+    for (let sIdx = 0; sIdx < 3; sIdx++) {
+      const sp = ((time * 2.2 + sIdx * 0.333) % 1);
+      const d0 = sp * Math.max(0, len - 64);
+      const d1 = Math.min(len, d0 + Math.min(92, len * 0.22));
+      const sg = ctx.createLinearGradient(mx + dx * d0, my + dy * d0, mx + dx * d1, my + dy * d1);
+      sg.addColorStop(0, 'rgba(255, 255, 255, 0)');
+      sg.addColorStop(0.5, 'rgba(255, 255, 255, 0.94)');
+      sg.addColorStop(1, 'rgba(180, 252, 255, 0)');
+      ctx.strokeStyle = sg;
+      ctx.lineWidth = coreLineW * 1.45;
+      ctx.beginPath();
+      ctx.moveTo(mx + dx * d0, my + dy * d0);
+      ctx.lineTo(mx + dx * d1, my + dy * d1);
+      ctx.stroke();
+    }
+
+    // Subtle internal cyan-to-white longitudinal striations for plasma depth
+    const striaOff = widthBase * 0.22;
+    ctx.strokeStyle = `rgba(116, 240, 255, ${(0.38 + widthRatio * 0.16).toFixed(3)})`;
+    ctx.lineWidth = Math.max(1.0, widthBase * 0.14);
+    ctx.beginPath();
+    for (let k = 0; k <= segs; k++) {
+      const f = k / segs;
+      const dist = f * len;
+      const off = Math.sin(dist * 0.055 - time * 26) * striaOff;
+      const wx = mx + dx * dist + px * off;
+      const wy = my + dy * dist + py * off;
+      if (k === 0) ctx.moveTo(wx, wy);
+      else ctx.lineTo(wx, wy);
+    }
+    ctx.stroke();
+
+    // 6) Wall-pierce refraction halos (binary-search refined, softened alpha 0.72 + vertical seam contact flare!)
+    let tipHitsWall = false;
     if (map && map.grid) {
       const ts = map.tileSize || TILE_SIZE;
-      const sampleStep = 14;
-      let prevWall = false;
+      tipHitsWall = isWallTile(map, Math.floor(tx / ts), Math.floor(ty / ts));
+      const sampleStep = 12;
+      let prevWall = isWallTile(map, Math.floor((mx + dx * 6) / ts), Math.floor((my + dy * 6) / ts));
       for (let d = 12; d <= len - 4; d += sampleStep) {
         const sx = mx + dx * d;
         const sy = my + dy * d;
         const inWall = isWallTile(map, Math.floor(sx / ts), Math.floor(sy / ts));
         if (inWall !== prevWall) {
-          // Entry / exit pierce diamond ring across wall edge scaled to beam width
+          // Refine exact seam with 3 binary steps
+          let lo = d - sampleStep;
+          let hi = d;
+          for (let b = 0; b < 3; b++) {
+            const mid = (lo + hi) * 0.5;
+            const mWall = isWallTile(map, Math.floor((mx + dx * mid) / ts), Math.floor((my + dy * mid) / ts));
+            if (mWall === prevWall) lo = mid;
+            else hi = mid;
+          }
+          const rx = mx + dx * ((lo + hi) * 0.5);
+          const ry = my + dy * ((lo + hi) * 0.5);
+          const haloRy = Math.max(7, widthBase * 1.06 + Math.sin(time * 28 + d) * (1.6 + widthRatio * 2.0));
           ctx.save();
-          ctx.translate(sx, sy);
+          ctx.translate(rx, ry);
           ctx.rotate(angle);
-          ctx.strokeStyle = `rgba(215, 254, 255, ${(0.82 + widthRatio * 0.16).toFixed(3)})`;
-          ctx.lineWidth = 1.6 + widthRatio * 1.4;
-          const haloRy = Math.max(6, widthBase * 0.95 + Math.sin(time * 28 + d) * (1.8 + widthRatio * 2.4));
+          // Soft molten-cyan wall contact glow fusing ring right into basalt seam!
+          const fg = ctx.createRadialGradient(0, 0, 1, 0, 0, haloRy * 1.15);
+          fg.addColorStop(0, 'rgba(234, 255, 255, 0.72)');
+          fg.addColorStop(0.45, 'rgba(107, 232, 245, 0.34)');
+          fg.addColorStop(1, 'rgba(36, 166, 194, 0)');
+          ctx.fillStyle = fg;
           ctx.beginPath();
-          ctx.ellipse(0, 0, 3 + widthRatio * 3.5, haloRy, 0, 0, Math.PI * 2);
+          ctx.ellipse(0, 0, 7 + widthRatio * 4, haloRy * 1.18, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Softened outer refraction ring (0.72 alpha instead of hard wire ellipse)
+          ctx.strokeStyle = `rgba(218, 254, 255, ${(0.64 + widthRatio * 0.08).toFixed(3)})`;
+          ctx.lineWidth = 1.6 + widthRatio * 1.2;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 3.4 + widthRatio * 3.2, haloRy, 0, 0, Math.PI * 2);
+          ctx.stroke();
+
+          // Hot vertical contact streak right on the wall face
+          ctx.strokeStyle = 'rgba(244, 255, 255, 0.88)';
+          ctx.lineWidth = 2.0;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(0, -haloRy * 0.82);
+          ctx.lineTo(0, haloRy * 0.82);
           ctx.stroke();
           ctx.restore();
           prevWall = inWall;
-        } else if (inWall && (Math.floor(d / sampleStep) % 3 === 0)) {
-          // Subtle glowing burn stripe inside wall body
-          const burnR = 10 + widthBase * 1.15;
+        } else if (inWall && (Math.floor(d / sampleStep) % 2 === 0)) {
+          // Glowing plasma refraction glow through solid basalt body
+          const burnR = 11 + widthBase * 1.1;
           const wg = ctx.createRadialGradient(sx, sy, 1, sx, sy, burnR);
-          wg.addColorStop(0, `rgba(195, 252, 255, ${(0.34 + widthRatio * 0.22).toFixed(3)})`);
+          wg.addColorStop(0, `rgba(195, 252, 255, ${(0.38 + widthRatio * 0.22).toFixed(3)})`);
           wg.addColorStop(1, 'rgba(36, 166, 194, 0)');
           ctx.fillStyle = wg;
           ctx.beginPath();
@@ -11797,23 +12776,33 @@ function createRenderer(canvas) {
       }
     }
 
-    // 7) Rotating emitter muzzle flare (scales dramatically with width)
+    // 7) Compact emitter muzzle flare (keeps player silhouette crisp!) + refund intake ring
+    const refundT = clamp(laserRefundT, 0, 1);
     ctx.save();
     ctx.translate(mx, my);
-    const muzzleR = 14 + widthBase * 1.15;
+    const muzzleR = 11 + widthBase * 0.85 + refundT * 8;
     const mg = ctx.createRadialGradient(0, 0, 1, 0, 0, muzzleR);
-    mg.addColorStop(0, 'rgba(255, 255, 255, 0.96)');
-    mg.addColorStop(0.35, `rgba(107, 232, 245, ${(0.58 + widthRatio * 0.24).toFixed(3)})`);
+    mg.addColorStop(0, 'rgba(255, 255, 255, 0.94)');
+    mg.addColorStop(0.38, `rgba(107, 232, 245, ${(Math.min(0.95, 0.56 + widthRatio * 0.22 + refundT * 0.28)).toFixed(3)})`);
     mg.addColorStop(1, 'rgba(36, 166, 194, 0)');
     ctx.fillStyle = mg;
     ctx.beginPath();
     ctx.arc(0, 0, muzzleR, 0, Math.PI * 2);
     ctx.fill();
 
+    if (refundT > 0.04) {
+      // Crisp cyan intake ring contracting into muzzle on kill refund
+      ctx.strokeStyle = `rgba(218, 254, 255, ${(refundT * 0.90).toFixed(3)})`;
+      ctx.lineWidth = 1.8 + refundT * 1.4;
+      ctx.beginPath();
+      ctx.arc(0, 0, 6 + refundT * 16, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
     ctx.rotate(time * 7);
     ctx.fillStyle = '#ffffff';
-    const ms = 5.5 + widthBase * 0.48 + Math.sin(time * 38) * (1.2 + widthRatio * 1.6);
-    const mInner = 1.6 + widthRatio * 2.2;
+    const ms = 4.6 + widthBase * 0.38 + refundT * 3.0 + Math.sin(time * 38) * (0.9 + widthRatio * 1.2);
+    const mInner = 1.4 + widthRatio * 1.6;
     ctx.beginPath();
     ctx.moveTo(0, -ms); ctx.lineTo(mInner, -mInner);
     ctx.lineTo(ms, 0); ctx.lineTo(mInner, mInner);
@@ -11823,50 +12812,77 @@ function createRenderer(canvas) {
     ctx.fill();
     ctx.restore();
 
-    // 8) Growing tip diamond flare (scales with length AND width)
+    // 8) Open-air feathered plasma taper OR impact diamond flare if tip strikes wall/enemy
+    const hits = weapon.laserHitPoints;
+    let tipHitsEnemy = false;
+    if (hits && hits.length) {
+      for (let i = 0; i < hits.length; i++) {
+        if (Math.hypot(hits[i].x - tx, hits[i].y - ty) < 28) {
+          tipHitsEnemy = true;
+          break;
+        }
+      }
+    }
     ctx.save();
     ctx.translate(tx, ty);
-    const lenRatio = clamp((len - (weapon.laserMinLen || 110)) / Math.max(1, (weapon.laserMaxLen || 900) - (weapon.laserMinLen || 110)), 0, 1);
-    const tipR = 10 + lenRatio * 8 + widthBase * 1.15 + Math.sin(time * 32) * (1.8 + widthRatio * 2.2);
-    const tg = ctx.createRadialGradient(0, 0, 1, 0, 0, tipR);
-    tg.addColorStop(0, 'rgba(255, 255, 255, 0.96)');
-    tg.addColorStop(0.35, `rgba(107, 232, 245, ${(0.56 + widthRatio * 0.24).toFixed(3)})`);
-    tg.addColorStop(1, 'rgba(36, 166, 194, 0)');
-    ctx.fillStyle = tg;
-    ctx.beginPath();
-    ctx.arc(0, 0, tipR, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.rotate(Math.PI * 0.25 - time * 5.5);
-    const ts2 = 4.5 + lenRatio * 2.5 + widthBase * 0.42;
-    const tInner = 1.4 + widthRatio * 2.0;
-    ctx.fillStyle = '#ffffff';
-    ctx.beginPath();
-    ctx.moveTo(0, -ts2); ctx.lineTo(tInner, -tInner);
-    ctx.lineTo(ts2, 0); ctx.lineTo(tInner, tInner);
-    ctx.lineTo(0, ts2); ctx.lineTo(-tInner, tInner);
-    ctx.lineTo(-ts2, 0); ctx.lineTo(-tInner, -tInner);
-    ctx.closePath();
-    ctx.fill();
+    if (tipHitsWall || tipHitsEnemy) {
+      const lenRatio = clamp((len - (weapon.laserMinLen || 110)) / Math.max(1, (weapon.laserMaxLen || 900) - (weapon.laserMinLen || 110)), 0, 1);
+      const tipR = 10 + lenRatio * 8 + widthBase * 1.0 + Math.sin(time * 32) * (1.5 + widthRatio * 2.0);
+      const tg = ctx.createRadialGradient(0, 0, 1, 0, 0, tipR);
+      tg.addColorStop(0, 'rgba(255, 255, 255, 0.96)');
+      tg.addColorStop(0.35, `rgba(107, 232, 245, ${(0.56 + widthRatio * 0.24).toFixed(3)})`);
+      tg.addColorStop(1, 'rgba(36, 166, 194, 0)');
+      ctx.fillStyle = tg;
+      ctx.beginPath();
+      ctx.arc(0, 0, tipR, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.rotate(Math.PI * 0.25 - time * 5.5);
+      const ts2 = 4.2 + lenRatio * 2.2 + widthBase * 0.36;
+      const tInner = 1.4 + widthRatio * 1.8;
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.moveTo(0, -ts2); ctx.lineTo(tInner, -tInner);
+      ctx.lineTo(ts2, 0); ctx.lineTo(tInner, tInner);
+      ctx.lineTo(0, ts2); ctx.lineTo(-tInner, tInner);
+      ctx.lineTo(-ts2, 0); ctx.lineTo(-tInner, -tInner);
+      ctx.closePath();
+      ctx.fill();
+    } else {
+      // Smooth feathered plasma needle taper extending forward into open air (no harsh star!)
+      ctx.rotate(angle);
+      const taperLen = 34 + widthBase * 1.8;
+      const tg = ctx.createLinearGradient(-4, 0, taperLen, 0);
+      tg.addColorStop(0, 'rgba(255, 255, 255, 0.88)');
+      tg.addColorStop(0.35, 'rgba(107, 232, 245, 0.56)');
+      tg.addColorStop(0.75, 'rgba(36, 166, 194, 0.20)');
+      tg.addColorStop(1, 'rgba(36, 166, 194, 0)');
+      ctx.fillStyle = tg;
+      ctx.beginPath();
+      ctx.moveTo(-4, -widthBase * 0.65);
+      ctx.quadraticCurveTo(taperLen * 0.45, -widthBase * 0.28, taperLen, 0);
+      ctx.quadraticCurveTo(taperLen * 0.45, widthBase * 0.28, -4, widthBase * 0.65);
+      ctx.closePath();
+      ctx.fill();
+    }
     ctx.restore();
 
     // 9) Enemy contact sparks at every hit point in weapon.laserHitPoints (only visible ones)
-    const hits = weapon.laserHitPoints;
+    const cam = state.cam || { x: 0, y: 0 };
+    const minX = (cam.x || 0) - 40;
+    const maxX = (cam.x || 0) + viewW + 40;
+    const minY = (cam.y || 0) - 40;
+    const maxY = (cam.y || 0) + viewH + 40;
     if (hits && hits.length) {
-      const hitGlowR = 12 + widthBase * 0.72;
-      const hitCross = 7 + widthBase * 0.36;
-      const cam = state.cam || { x: 0, y: 0 };
-      const minX = (cam.x || 0) - 40;
-      const maxX = (cam.x || 0) + viewW + 40;
-      const minY = (cam.y || 0) - 40;
-      const maxY = (cam.y || 0) + viewH + 40;
+      const hitGlowR = 11 + widthBase * 0.68;
+      const hitCross = 6 + widthBase * 0.34;
       for (let i = 0; i < hits.length; i++) {
         const h = hits[i];
         if (h.x < minX || h.x > maxX || h.y < minY || h.y > maxY) continue;
         ctx.save();
         ctx.translate(h.x, h.y);
         const hg = ctx.createRadialGradient(0, 0, 1, 0, 0, hitGlowR);
-        hg.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
-        hg.addColorStop(0.4, 'rgba(107, 232, 245, 0.72)');
+        hg.addColorStop(0, 'rgba(255, 255, 255, 0.92)');
+        hg.addColorStop(0.4, 'rgba(107, 232, 245, 0.68)');
         hg.addColorStop(1, 'rgba(36, 166, 194, 0)');
         ctx.fillStyle = hg;
         ctx.beginPath();
@@ -11875,7 +12891,7 @@ function createRenderer(canvas) {
 
         ctx.rotate(time * 14 + i * 1.1);
         ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = 1.6 + widthRatio * 1.1;
+        ctx.lineWidth = 1.5 + widthRatio * 1.0;
         ctx.beginPath();
         ctx.moveTo(-hitCross, 0); ctx.lineTo(hitCross, 0);
         ctx.moveTo(0, -hitCross); ctx.lineTo(0, hitCross);
@@ -11884,21 +12900,79 @@ function createRenderer(canvas) {
       }
     }
 
+    // 10) Unmistakable elongated cyan-white siphon comet racing back from kill site to muzzle!
+    if (refundT > 0.04) {
+      const rx = weapon.lastRefundX !== undefined ? weapon.lastRefundX : tx;
+      const ry = weapon.lastRefundY !== undefined ? weapon.lastRefundY : ty;
+      const proj = clamp((rx - mx) * dx + (ry - my) * dy, 28, len);
+      const siphonProg = clamp((1 - refundT) * (LASER_REFUND_FLASH_DUR / 0.24), 0, 1);
+      if (siphonProg < 1) {
+        const distNow = proj * (1 - siphonProg);
+        const sx = mx + dx * distNow;
+        const sy = my + dy * distNow;
+        if (sx >= minX - 40 && sx <= maxX + 40 && sy >= minY - 40 && sy <= maxY + 40) {
+          const sa = Math.min(1, refundT * 1.45);
+          const tailDist = Math.min(len, distNow + 76);
+          const tx2 = mx + dx * tailDist;
+          const ty2 = my + dy * tailDist;
+          ctx.save();
+          // Outer comet glow wake
+          const cg = ctx.createLinearGradient(tx2, ty2, sx, sy);
+          cg.addColorStop(0, 'rgba(71, 213, 232, 0)');
+          cg.addColorStop(0.55, `rgba(107, 232, 245, ${(sa * 0.72).toFixed(3)})`);
+          cg.addColorStop(1, `rgba(255, 255, 255, ${sa.toFixed(3)})`);
+          ctx.strokeStyle = cg;
+          ctx.lineWidth = Math.max(4.5, widthBase * 0.78);
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(tx2, ty2);
+          ctx.lineTo(sx, sy);
+          ctx.stroke();
+
+          // Soft halo around comet head (clearly visible above beam core!)
+          const chR = 16 + widthRatio * 8;
+          const hg2 = ctx.createRadialGradient(sx, sy, 1, sx, sy, chR);
+          hg2.addColorStop(0, `rgba(255, 255, 255, ${sa.toFixed(3)})`);
+          hg2.addColorStop(0.42, `rgba(71, 213, 232, ${(sa * 0.82).toFixed(3)})`);
+          hg2.addColorStop(1, 'rgba(36, 166, 194, 0)');
+          ctx.fillStyle = hg2;
+          ctx.beginPath();
+          ctx.arc(sx, sy, chR, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Crisp cyan-edged diamond comet head
+          ctx.translate(sx, sy);
+          ctx.rotate(angle);
+          ctx.fillStyle = '#ffffff';
+          ctx.strokeStyle = '#24a6c2';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(-11, 0);
+          ctx.lineTo(0, -6.5);
+          ctx.lineTo(10, 0);
+          ctx.lineTo(0, 6.5);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+    }
+
     ctx.restore();
   }
 
   // ---- Floating Damage Popups ----
 
-  function drawPopups(popups, camX, camY) {
+  function drawPopups(popups, camX, camY, state = null) {
     if (!popups || !popups.length) return;
-    const minX = camX - 24;
-    const maxX = camX + viewW + 24;
-    const minY = camY - 24;
-    const maxY = camY + viewH + 24;
-    ctx.save();
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
+    const minX = camX - 28;
+    const maxX = camX + viewW + 28;
+    const minY = camY - 28;
+    const maxY = camY + viewH + 28;
 
+    // Collect visible entries purely in view space (never mutate state.popups!)
+    const items = [];
     for (let i = 0; i < popups.length; i++) {
       const p = popups[i];
       if (p.x < minX || p.x > maxX || p.y < minY || p.y > maxY) continue;
@@ -11908,19 +12982,172 @@ function createRenderer(canvas) {
       if (t <= 0) continue;
 
       const age = 1 - t;
-      const popScale = age < 0.16 ? 0.7 + (age / 0.16) * 0.55 : Math.max(0.85, 1.25 - (age - 0.16) * 0.5);
-      const isCrit = !!p.crit || (typeof p.value === 'number' && p.value >= 75) || (p.scale && p.scale > 1.05);
+      const popScale = age < 0.16 ? 0.72 + (age / 0.16) * 0.44 : Math.max(0.88, 1.16 - (age - 0.16) * 0.36);
       const userScale = p.scale || 1;
-      const fontSize = Math.round((isCrit ? 15 : 13) * userScale * popScale);
-      ctx.font = `700 ${fontSize}px "IBM Plex Mono", "JetBrains Mono", ui-monospace, monospace`;
-      ctx.globalAlpha = t < 0.35 ? t / 0.35 : 1;
-
       const txt = p.text !== undefined ? String(p.text) : String(Math.round(p.value || 0));
-      ctx.lineWidth = 3.5;
-      ctx.strokeStyle = 'rgba(12, 14, 15, 0.92)';
-      ctx.strokeText(txt, p.x, p.y);
-      ctx.fillStyle = p.color || (isCrit ? '#ffe18c' : '#ebe6d8');
-      ctx.fillText(txt, p.x, p.y);
+      const kind = p.kind || '';
+      const isBonus = kind === 'bonus' || (txt.startsWith('+') && !p.crit);
+      const isCrit = !isBonus && (!!p.crit || (typeof p.value === 'number' && p.value >= 75) || userScale > 1.05);
+      const isSecondary = !isBonus && !isCrit && (kind === 'secondary' || kind === 'dot' || userScale < 0.85);
+      const baseSize = isBonus ? 12.5 : (isSecondary ? 10.5 : (isCrit ? 16 : 14.5));
+      const fontSize = Math.max(10, Math.round(baseSize * ((isSecondary || isBonus) ? 1 : Math.min(1.4, Math.max(0.95, userScale))) * popScale));
+      const boxW = txt.length * fontSize * 0.64 + 6;
+      const boxH = fontSize + 3;
+
+      let color = p.color;
+      if (isBonus) {
+        color = p.color || (state?.player?.classId === 'tesla' ? '#f0ff9e' : '#e6feff');
+      } else if (isSecondary) {
+        if (p.color) {
+          color = p.color;
+        } else if (kind === 'dot' || state?.player?.classId === 'glaive') {
+          color = '#e0985c';
+        } else if (state?.player?.classId === 'tesla') {
+          color = '#b5d665';
+        } else if (state?.player?.classId === 'cryo') {
+          color = '#a8dcff';
+        } else {
+          color = '#c8ccb8';
+        }
+      } else {
+        color = p.color || (isCrit ? '#ffe18c' : '#ebe6d8');
+      }
+
+      items.push({
+        x: p.x,
+        y: p.y,
+        w: boxW,
+        h: boxH,
+        t,
+        fontSize,
+        txt,
+        isBonus,
+        isCrit,
+        isSecondary,
+        color,
+        strokeW: isBonus ? 2.6 : (isSecondary ? 2.2 : 3.4),
+        idx: i,
+      });
+    }
+    if (!items.length) return;
+
+    // Place bonus & primary/crit hits first; secondary/dot ticks yield and push outward
+    items.sort((a, b) => {
+      if (a.isBonus !== b.isBonus) return a.isBonus ? -1 : 1;
+      if (a.isSecondary !== b.isSecondary) return a.isSecondary ? 1 : -1;
+      if (a.isCrit !== b.isCrit) return a.isCrit ? -1 : 1;
+      if (b.y !== a.y) return b.y - a.y;
+      if (a.x !== b.x) return a.x - b.x;
+      return a.idx - b.idx;
+    });
+
+    // Seed gentle exclusion boxes for visible enemies/HP bars, Sawstorm blades, and active Laser beam
+    const placed = [];
+    let beamLine = null;
+    if (state) {
+      const enemies = state.enemies;
+      if (enemies && enemies.length) {
+        for (let i = 0; i < enemies.length; i++) {
+          const e = enemies[i];
+          if (e.x < minX - 24 || e.x > maxX + 24 || e.y < minY - 24 || e.y > maxY + 24) continue;
+          const r = e.radius || 14;
+          const bw = Math.max(22, r * 1.85);
+          const hpTop = e.y - r - ((e.typeId || e.type) === 'spawner' ? 20 : 16);
+          if (e.hp < e.maxHp && e.hp > 0) {
+            placed.push({ l: e.x - bw * 0.56, r: e.x + bw * 0.56, t: hpTop, b: hpTop + 10 });
+          }
+          // Soft center exclusion only on Sawstorm/heavy clusters to keep enemies readable
+          if (state.player && state.player.classId === 'glaive') {
+            placed.push({ l: e.x - r * 0.72, r: e.x + r * 0.72, t: e.y - r * 0.72, b: e.y + r * 0.72 });
+          }
+        }
+      }
+      const blades = state.blades;
+      if (blades && blades.length) {
+        for (let i = 0; i < blades.length; i++) {
+          const b = blades[i];
+          if (b.x < minX - 24 || b.x > maxX + 24 || b.y < minY - 24 || b.y > maxY + 24) continue;
+          const br = b.state === 'storm' ? 18 : 14;
+          placed.push({ l: b.x - br, r: b.x + br, t: b.y - br, b: b.y + br });
+        }
+      }
+      const p = state.player;
+      if (p && p.classId === 'laser' && p.weapon && p.weapon.firing) {
+        const w = p.weapon;
+        const ang = p.angle || 0;
+        const dx = Math.cos(ang);
+        const dy = Math.sin(ang);
+        const mx = w.laserMuzzleX !== undefined ? w.laserMuzzleX : p.x;
+        const my = w.laserMuzzleY !== undefined ? w.laserMuzzleY : p.y;
+        const len = w.laserLength || w.laserMinLen || 110;
+        const halfW = (w.laserWidth || 10) * 0.85 + 8;
+        beamLine = { mx, my, dx, dy, px: -dy, py: dx, len, halfW };
+      }
+    }
+
+    function overlaps(ax, ay, aw, ah) {
+      const al = ax - aw * 0.5;
+      const ar = ax + aw * 0.5;
+      const at = ay - ah * 0.5;
+      const ab = ay + ah * 0.5;
+      if (beamLine) {
+        const proj = (ax - beamLine.mx) * beamLine.dx + (ay - beamLine.my) * beamLine.dy;
+        if (proj >= -10 && proj <= beamLine.len + 10) {
+          const perp = Math.abs((ax - beamLine.mx) * beamLine.px + (ay - beamLine.my) * beamLine.py);
+          if (perp < beamLine.halfW + ah * 0.5) return true;
+        }
+      }
+      for (let j = 0; j < placed.length; j++) {
+        const b = placed[j];
+        if (al < b.r && ar > b.l && at < b.b && ab > b.t) return true;
+      }
+      return false;
+    }
+
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+
+    for (let i = 0; i < items.length; i++) {
+      const it = items[i];
+      let dx = it.x;
+      let dy = it.y;
+      for (let n = 0; n < 6; n++) {
+        if (!overlaps(dx, dy, it.w, it.h)) break;
+        if (beamLine && n === 0) {
+          // Push cleanly perpendicular off the Laser beam core
+          const perpSigned = (dx - beamLine.mx) * beamLine.px + (dy - beamLine.my) * beamLine.py;
+          const side = perpSigned >= 0 ? 1 : -1;
+          const push = beamLine.halfW + it.h * 0.65 + 4;
+          dx = it.x + beamLine.px * side * push;
+          dy = it.y + beamLine.py * side * push;
+        } else if (it.isSecondary) {
+          const sign = ((it.idx + n) & 1) === 0 ? 1 : -1;
+          if (n === 1 || n === 3 || n === 5) {
+            dx = it.x + sign * (14 + n * 4);
+          } else {
+            dy -= it.h + 3;
+          }
+        } else {
+          dy -= it.h + 3;
+        }
+      }
+      placed.push({
+        l: dx - it.w * 0.5,
+        r: dx + it.w * 0.5,
+        t: dy - it.h * 0.5,
+        b: dy + it.h * 0.5,
+      });
+
+      ctx.font = `700 ${it.fontSize}px "IBM Plex Mono", "JetBrains Mono", ui-monospace, monospace`;
+      const baseAlpha = it.t < 0.35 ? it.t / 0.35 : 1;
+      ctx.globalAlpha = it.isSecondary ? baseAlpha * 0.86 : baseAlpha;
+      ctx.lineWidth = it.strokeW;
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = 'rgba(12, 14, 15, 0.90)';
+      ctx.strokeText(it.txt, dx, dy);
+      ctx.fillStyle = it.color;
+      ctx.fillText(it.txt, dx, dy);
     }
     ctx.restore();
   }
@@ -12609,35 +13836,97 @@ function createRenderer(canvas) {
         ctx.arc(0, 0, currR * 0.82, 0, Math.PI * 2);
         ctx.stroke();
       } else if (isTeslaZap) {
-        // Compact electric volt-lime jagged AoE zap mini-ring on chained enemies
-        if (prog < 0.45) {
-          const fa = (1 - prog / 0.45) * 0.34;
-          const zg = ctx.createRadialGradient(0, 0, 1, 0, 0, currR);
-          zg.addColorStop(0, `rgba(244, 255, 208, ${fa.toFixed(3)})`);
-          zg.addColorStop(0.65, `rgba(166, 204, 69, ${(fa * 0.55).toFixed(3)})`);
-          zg.addColorStop(1, 'rgba(166, 204, 69, 0)');
-          ctx.fillStyle = zg;
+        // Seed-varied organic EMP shockwave disc & broken ionized arcs (uses sw.seed if provided)
+        const seed = sw.seed !== undefined
+          ? (sw.seed >>> 0)
+          : hash2(Math.round(sw.x), Math.round(sw.y), Math.round(maxR) + i * 31);
+        const h1 = hash2(seed, 1, 0x7a21);
+        const h2 = hash2(seed, 2, 0x4b93);
+        const opacityScale = 0.72 + ((h1 & 255) / 255) * 0.44;
+        const rPulse = 0.88 + ((h2 & 255) / 255) * 0.22;
+        const ringR = Math.max(4, currR * rPulse);
+
+        // Soft inner ionized flash burst
+        if (prog < 0.58) {
+          const fa = (1 - prog / 0.58) * 0.34 * opacityScale;
+          const fGrad = ctx.createRadialGradient(0, 0, 1, 0, 0, ringR * 0.72);
+          fGrad.addColorStop(0, `rgba(244, 255, 208, ${fa.toFixed(3)})`);
+          fGrad.addColorStop(0.55, `rgba(166, 204, 69, ${(fa * 0.45).toFixed(3)})`);
+          fGrad.addColorStop(1, 'rgba(166, 204, 69, 0)');
+          ctx.fillStyle = fGrad;
           ctx.beginPath();
-          ctx.arc(0, 0, currR, 0, Math.PI * 2);
+          ctx.arc(0, 0, ringR * 0.72, 0, Math.PI * 2);
           ctx.fill();
         }
-        const pts = 16;
-        ctx.strokeStyle = `rgba(166, 204, 69, ${(t * 0.94).toFixed(3)})`;
-        ctx.lineWidth = Math.max(1.2, 4.2 * t);
+
+        // Translucent EMP floor field out to full maxR
+        const discGrad = ctx.createRadialGradient(0, 0, 2, 0, 0, maxR);
+        discGrad.addColorStop(0, `rgba(166, 204, 69, ${(0.18 * t * opacityScale).toFixed(3)})`);
+        discGrad.addColorStop(0.65, `rgba(166, 204, 69, ${(0.07 * t * opacityScale).toFixed(3)})`);
+        discGrad.addColorStop(1, 'rgba(109, 145, 34, 0)');
+        ctx.fillStyle = discGrad;
         ctx.beginPath();
-        for (let k = 0; k < pts; k++) {
-          const a = (k / pts) * Math.PI * 2 + prog * 0.4;
-          const rr = currR * (k % 2 === 0 ? 1.09 : 0.88);
-          if (k === 0) ctx.moveTo(Math.cos(a) * rr, Math.sin(a) * rr);
-          else ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
+        ctx.arc(0, 0, maxR, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Subtle broken plasma ring wash (varied per seed so rings never look cookie-cutter!)
+        ctx.lineCap = 'round';
+        const arcCount = 2 + (seed & 1);
+        const rotBase = ((seed >>> 4) & 255) * 0.025 + prog * (1.1 + ((h1 >>> 8) & 15) * 0.06);
+        for (let k = 0; k < arcCount; k++) {
+          const ah = hash2(seed, k + 10, 0x33c1);
+          const aStart = rotBase + (k / arcCount) * Math.PI * 2 + (((ah & 31) / 31) - 0.5) * 0.55;
+          const aSpan = 0.68 + ((ah >>> 5) & 31) / 31 * 0.82;
+          const radVar = ringR * (0.90 + ((ah >>> 10) & 15) / 15 * 0.16);
+          ctx.strokeStyle = `rgba(166, 204, 69, ${(0.32 * t * opacityScale).toFixed(3)})`;
+          ctx.lineWidth = Math.max(1.2, (4.2 + (k & 1) * 1.4) * t);
+          ctx.beginPath();
+          ctx.arc(0, 0, radVar, aStart, aStart + aSpan);
+          ctx.stroke();
+
+          ctx.strokeStyle = `rgba(244, 255, 208, ${(0.88 * t * opacityScale).toFixed(3)})`;
+          ctx.lineWidth = Math.max(0.8, 1.65 * t);
+          ctx.beginPath();
+          ctx.arc(0, 0, radVar, aStart + 0.08, aStart + aSpan - 0.06);
+          ctx.stroke();
         }
-        ctx.closePath();
-        ctx.stroke();
-        ctx.strokeStyle = `rgba(248, 255, 224, ${(t * 0.98).toFixed(3)})`;
-        ctx.lineWidth = Math.max(0.9, 1.8 * t);
-        ctx.beginPath();
-        ctx.arc(0, 0, currR * 0.72, 0, Math.PI * 2);
-        ctx.stroke();
+
+        // 3–5 deterministic hash-jittered radial micro-lightning tendrils from varied rim points
+        const tendrilCount = 3 + ((h2 >>> 8) % 3);
+        ctx.lineJoin = 'round';
+        for (let k = 0; k < tendrilCount; k++) {
+          const th = hash2(seed, k, 0x91e7);
+          const baseA = ((k + ((th & 255) / 255) * 0.78) / tendrilCount) * Math.PI * 2 + prog * 0.35;
+          const rStart = ringR * (0.78 + ((th >>> 14) & 7) * 0.025);
+          const rEnd = Math.min(maxR * 1.12, ringR * (1.10 + ((th >>> 8) & 15) * 0.018));
+          const steps = 3;
+          const perpX = -Math.sin(baseA);
+          const perpY = Math.cos(baseA);
+          const cosA = Math.cos(baseA);
+          const sinA = Math.sin(baseA);
+          const pts = [];
+          for (let s = 0; s <= steps; s++) {
+            const f = s / steps;
+            const rr = rStart + (rEnd - rStart) * f;
+            const jitter = (s === 0 || s === steps)
+              ? 0
+              : ((((th >>> (s * 4)) & 15) / 15) - 0.5) * 11.0;
+            pts.push({ x: cosA * rr + perpX * jitter, y: sinA * rr + perpY * jitter });
+          }
+          ctx.strokeStyle = `rgba(166, 204, 69, ${(0.68 * t * opacityScale).toFixed(3)})`;
+          ctx.lineWidth = Math.max(1.1, 2.0 * t);
+          ctx.beginPath();
+          ctx.moveTo(pts[0].x, pts[0].y);
+          for (let s = 1; s < pts.length; s++) ctx.lineTo(pts[s].x, pts[s].y);
+          ctx.stroke();
+
+          ctx.strokeStyle = `rgba(238, 252, 184, ${(0.92 * t * opacityScale).toFixed(3)})`;
+          ctx.lineWidth = Math.max(0.7, 0.95 * t);
+          ctx.beginPath();
+          ctx.moveTo(pts[0].x, pts[0].y);
+          for (let s = 1; s < pts.length; s++) ctx.lineTo(pts[s].x, pts[s].y);
+          ctx.stroke();
+        }
       } else if (isStorm) {
         // Volt-lime crackling EMP discharge ring (Tesla Storm Call impact)
         ctx.strokeStyle = `rgba(166, 204, 69, ${(t * 0.92).toFixed(3)})`;
@@ -13059,19 +14348,21 @@ function createRenderer(canvas) {
     }
   }
 
-  function drawBlades(blades, player, camX, camY, time) {
+  function drawBlades(blades, player, camX, camY, time, map = null) {
     if (!blades || !blades.length) return;
+    const ts = (map && map.tileSize) || TILE_SIZE;
+    const hasGrid = Boolean(map && map.grid);
     for (let i = 0; i < blades.length; i++) {
       const b = blades[i];
-      if (b.x < camX - 48 || b.x > camX + viewW + 48 ||
-          b.y < camY - 48 || b.y > camY + viewH + 48) {
+      if (b.x < camX - 54 || b.x > camX + viewW + 54 ||
+          b.y < camY - 54 || b.y > camY + viewH + 54) {
         continue;
       }
       const mode = b.state || 'orbit';
       const isStorm = mode === 'storm';
       const isReturning = mode === 'return';
       const isHover = mode === 'hover';
-      const r = isStorm ? 17 : 13.5;
+      const r = isStorm ? 17.5 : 13.5;
 
       // Glowing magnetic recall tether back to player during 'return'
       if (isReturning && player) {
@@ -13090,31 +14381,72 @@ function createRenderer(canvas) {
       ctx.save();
       ctx.translate(b.x, b.y);
 
-      // Motion blur aura ring
-      const spinGlow = isStorm ? 0.42 : (isHover || isReturning ? 0.34 : 0.18);
-      const rg = ctx.createRadialGradient(0, 0, r * 0.4, 0, 0, r * 1.45);
-      rg.addColorStop(0, `rgba(255, 250, 238, ${spinGlow.toFixed(3)})`);
-      rg.addColorStop(1, 'rgba(216, 212, 200, 0)');
-      ctx.fillStyle = rg;
-      ctx.beginPath();
-      ctx.arc(0, 0, r * 1.45, 0, Math.PI * 2);
-      ctx.fill();
+      // Motion blur aura ring & bold fiery wake arc during Sawstorm!
+      if (isStorm) {
+        if (player) {
+          const orbitA = Math.atan2(b.y - player.y, b.x - player.x);
+          const orbitR = Math.hypot(b.x - player.x, b.y - player.y);
+          if (orbitR > 18 && orbitR < 240) {
+            ctx.save();
+            ctx.translate(player.x - b.x, player.y - b.y);
+            ctx.lineCap = 'round';
+            // Outer crimson-orange fiery wake
+            ctx.strokeStyle = 'rgba(217, 72, 26, 0.42)';
+            ctx.lineWidth = 7.5;
+            ctx.beginPath();
+            ctx.arc(0, 0, orbitR, orbitA - 0.46, orbitA - 0.04);
+            ctx.stroke();
+            // Mid blazing amber wake
+            ctx.strokeStyle = 'rgba(255, 156, 46, 0.68)';
+            ctx.lineWidth = 3.8;
+            ctx.beginPath();
+            ctx.arc(0, 0, orbitR, orbitA - 0.34, orbitA - 0.02);
+            ctx.stroke();
+            // Hot ivory-gold leading streak
+            ctx.strokeStyle = 'rgba(255, 241, 184, 0.88)';
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.arc(0, 0, orbitR, orbitA - 0.20, orbitA - 0.01);
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
+        const rg = ctx.createRadialGradient(0, 0, r * 0.3, 0, 0, r * 1.72);
+        rg.addColorStop(0, 'rgba(255, 236, 178, 0.56)');
+        rg.addColorStop(0.45, 'rgba(245, 142, 38, 0.42)');
+        rg.addColorStop(0.78, 'rgba(204, 62, 20, 0.20)');
+        rg.addColorStop(1, 'rgba(184, 48, 16, 0)');
+        ctx.fillStyle = rg;
+        ctx.beginPath();
+        ctx.arc(0, 0, r * 1.72, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        const spinGlow = isHover || isReturning ? 0.34 : 0.18;
+        const rg = ctx.createRadialGradient(0, 0, r * 0.4, 0, 0, r * 1.45);
+        rg.addColorStop(0, `rgba(255, 250, 238, ${spinGlow.toFixed(3)})`);
+        rg.addColorStop(1, 'rgba(216, 212, 200, 0)');
+        ctx.fillStyle = rg;
+        ctx.beginPath();
+        ctx.arc(0, 0, r * 1.45, 0, Math.PI * 2);
+        ctx.fill();
+      }
 
       // Rotate rapidly
+      ctx.save();
       ctx.rotate((b.angle || 0) + time * (isStorm ? 22 : (isHover ? 18 : 13)));
 
       // Curved-tooth ivory-steel razor chakram disc (6 swept sawteeth)
       const teeth = 6;
-      ctx.fillStyle = isReturning ? '#fff9eb' : '#dcd8cc';
-      ctx.strokeStyle = '#181a1b';
-      ctx.lineWidth = 1.4;
+      ctx.fillStyle = isStorm ? '#f5cf93' : (isReturning ? '#fff9eb' : '#dcd8cc');
+      ctx.strokeStyle = isStorm ? '#3b1b0a' : '#181a1b';
+      ctx.lineWidth = isStorm ? 1.6 : 1.4;
       ctx.beginPath();
       for (let k = 0; k < teeth; k++) {
         const a0 = (k / teeth) * Math.PI * 2;
         const aTip = a0 + 0.32;
         const aVal = a0 + (Math.PI * 2) / teeth;
-        const tx = Math.cos(aTip) * (r + 4.2);
-        const ty = Math.sin(aTip) * (r + 4.2);
+        const tx = Math.cos(aTip) * (r + 4.4);
+        const ty = Math.sin(aTip) * (r + 4.4);
         const vx = Math.cos(aVal) * (r - 2.8);
         const vy = Math.sin(aVal) * (r - 2.8);
         if (k === 0) ctx.moveTo(Math.cos(a0) * (r - 2.8), Math.sin(a0) * (r - 2.8));
@@ -13125,15 +14457,99 @@ function createRenderer(canvas) {
       ctx.fill();
       ctx.stroke();
 
-      // Recessed dark steel center ring & glowing brass core
-      ctx.fillStyle = '#2c3032';
+      if (isStorm) {
+        // Heated molten amber-gold tooth rim & inner glowing forge band
+        ctx.strokeStyle = '#ff982e';
+        ctx.lineWidth = 2.4;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.arc(0, 0, r * 0.72, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#ffd988';
+        ctx.lineWidth = 1.6;
+        for (let k = 0; k < teeth; k++) {
+          const a0 = (k / teeth) * Math.PI * 2;
+          const aTip = a0 + 0.32;
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(a0 + 0.06) * (r + 0.2), Math.sin(a0 + 0.06) * (r + 0.2));
+          ctx.quadraticCurveTo(
+            Math.cos(a0 + 0.16) * (r + 2.1),
+            Math.sin(a0 + 0.16) * (r + 2.1),
+            Math.cos(aTip) * (r + 4.0),
+            Math.sin(aTip) * (r + 4.0)
+          );
+          ctx.stroke();
+        }
+      } else {
+        // Machined steel inner bevel ring + subtle spin-blur notches on normal/docked blades
+        ctx.strokeStyle = 'rgba(72, 76, 78, 0.55)';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(0, 0, r * 0.70, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.strokeStyle = 'rgba(255, 252, 244, 0.62)';
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.arc(0, 0, r * 0.63, -0.6, 0.9);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(0, 0, r * 0.63, Math.PI - 0.6, Math.PI + 0.9);
+        ctx.stroke();
+        // Faint curved spin-blur notches inside disc
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.38)';
+        ctx.lineWidth = 1.0;
+        for (let k = 0; k < 3; k++) {
+          const na = k * ((Math.PI * 2) / 3);
+          ctx.beginPath();
+          ctx.arc(0, 0, r + 1.5, na, na + 0.45);
+          ctx.stroke();
+        }
+      }
+
+      // Recessed dark forged hub & glowing core
+      ctx.fillStyle = isStorm ? '#29170f' : '#2c3032';
       ctx.beginPath();
-      ctx.arc(0, 0, r * 0.45, 0, Math.PI * 2);
+      ctx.arc(0, 0, r * 0.44, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = isStorm ? '#ffe28c' : (isReturning ? '#6be8f5' : '#d89b44');
+      ctx.fillStyle = isStorm ? '#ffcf6e' : (isReturning ? '#6be8f5' : '#d89b44');
       ctx.beginPath();
       ctx.arc(0, 0, r * 0.22, 0, Math.PI * 2);
       ctx.fill();
+      ctx.restore();
+
+      // Wall-grind spark bursts whenever phasing blade overlaps or grazes solid basalt wall!
+      if (hasGrid && (isStorm || isHover || isReturning)) {
+        const grinding = isWallTile(map, Math.floor(b.x / ts), Math.floor(b.y / ts)) ||
+          isWallTile(map, Math.floor((b.x + r) / ts), Math.floor(b.y / ts)) ||
+          isWallTile(map, Math.floor((b.x - r) / ts), Math.floor(b.y / ts)) ||
+          isWallTile(map, Math.floor(b.x / ts), Math.floor((b.y + r) / ts)) ||
+          isWallTile(map, Math.floor(b.x / ts), Math.floor((b.y - r) / ts));
+        if (grinding) {
+          ctx.lineCap = 'round';
+          const spBase = time * 19 + i * 2.1;
+          for (let sp = 0; sp < 8; sp++) {
+            const sh = hash2(i * 13 + sp, Math.floor(time * 24), 0x82b1);
+            const sa = spBase + (sp / 8) * Math.PI * 2 + (((sh & 31) / 31) - 0.5) * 0.45;
+            const d0 = r * 0.88;
+            const d1 = r + 11 + ((sh >>> 5) & 15) * 1.05;
+            // Warm charred amber under-stroke so sparks pop crisply over light gray basalt wall caps!
+            ctx.strokeStyle = 'rgba(204, 72, 18, 0.72)';
+            ctx.lineWidth = sp % 2 === 0 ? 3.2 : 2.2;
+            ctx.beginPath();
+            ctx.moveTo(Math.cos(sa) * d0, Math.sin(sa) * d0);
+            ctx.lineTo(Math.cos(sa) * d1, Math.sin(sa) * d1);
+            ctx.stroke();
+
+            ctx.strokeStyle = sp % 2 === 0 ? 'rgba(255, 248, 206, 0.98)' : 'rgba(255, 188, 62, 0.95)';
+            ctx.lineWidth = sp % 2 === 0 ? 1.7 : 1.3;
+            ctx.beginPath();
+            ctx.moveTo(Math.cos(sa) * d0, Math.sin(sa) * d0);
+            ctx.lineTo(Math.cos(sa) * d1, Math.sin(sa) * d1);
+            ctx.stroke();
+          }
+        }
+      }
 
       ctx.restore();
     }
@@ -13170,8 +14586,9 @@ function createRenderer(canvas) {
       const coreColor = arc.coreColor || '#f4ffd0';
       const w = arc.width || 3;
 
-      // Build deterministic-flicker jagged vertex path
+      // Build organic jagged lightning path (asymmetric drift, never symmetric zipper spikes!)
       const jagged = [];
+      const forks = [];
       for (let k = 0; k < pts.length - 1; k++) {
         const p0 = pts[k];
         const p1 = pts[k + 1];
@@ -13180,15 +14597,46 @@ function createRenderer(canvas) {
         const dist = Math.hypot(dx, dy) || 1;
         const perpX = -dy / dist;
         const perpY = dx / dist;
-        const segs = Math.max(2, Math.min(8, Math.floor(dist / 26)));
+        const segs = Math.max(2, Math.min(7, Math.floor(dist / 34)));
+        const segPts = [];
         jagged.push({ x: p0.x, y: p0.y });
         for (let s = 1; s < segs; s++) {
           const f = s / segs;
-          const jitter = Math.sin(time * 75 + i * 3.1 + k * 7.7 + s * 4.3) * Math.min(16, dist * 0.14);
-          jagged.push({
-            x: p0.x + dx * f + perpX * jitter,
-            y: p0.y + dy * f + perpY * jitter,
-          });
+          const jHash = hash2(i * 23 + k, s * 17, Math.round(p0.x + p1.y));
+          const env = Math.sin(f * Math.PI);
+          const sign = ((jHash & 1) === 0 ? 1 : -1) * Math.sin(time * 58 + (jHash & 15));
+          const amp = (0.4 + ((jHash >>> 4) & 7) / 7 * 0.85) * Math.min(18, dist * 0.14) * env;
+          const jp = {
+            x: p0.x + dx * f + perpX * (sign * amp),
+            y: p0.y + dy * f + perpY * (sign * amp),
+          };
+          jagged.push(jp);
+          segPts.push(jp);
+        }
+
+        // 1–2 asymmetric forward-angled organic lightning forks on segments > 88px
+        if (dist > 88 && segPts.length >= 1) {
+          const forkCount = dist > 180 ? 2 : 1;
+          const baseDir = Math.atan2(dy, dx);
+          for (let fk = 0; fk < forkCount; fk++) {
+            const fh = hash2(i * 19 + fk, k * 37 + Math.round(p0.x), Math.round(p1.y));
+            const pickIdx = fk === 0
+              ? Math.floor(segPts.length * (0.28 + ((fh >>> 1) & 7) * 0.04))
+              : Math.min(segPts.length - 1, Math.floor(segPts.length * (0.62 + ((fh >>> 4) & 3) * 0.06)));
+            const pick = segPts[Math.max(0, Math.min(segPts.length - 1, pickIdx))];
+            const side = (fh & 1) === 0 ? 1 : -1;
+            const spread = 0.36 + ((fh >>> 2) & 15) * 0.028; // ~21-46 deg biased forward!
+            const fAng = baseDir + side * spread;
+            const fLen = Math.min(42, dist * (0.16 + ((fh >>> 7) & 7) * 0.018));
+            const fdx = Math.cos(fAng);
+            const fdy = Math.sin(fAng);
+            const midJitter = (((fh >>> 10) & 15) / 15 - 0.5) * 9 + Math.sin(time * 62 + fh) * 2.2;
+            forks.push([
+              { x: pick.x, y: pick.y },
+              { x: pick.x + fdx * (fLen * 0.48) - fdy * midJitter, y: pick.y + fdy * (fLen * 0.48) + fdx * midJitter },
+              { x: pick.x + fdx * fLen, y: pick.y + fdy * fLen },
+            ]);
+          }
         }
       }
       jagged.push(pts[pts.length - 1]);
@@ -13197,9 +14645,23 @@ function createRenderer(canvas) {
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
 
-      // Outer lime atmospheric glow
-      ctx.strokeStyle = hexToRgba(color, t * 0.42);
-      ctx.lineWidth = w * 3.4 * t + 2;
+      // Faint secondary forward-angled ghost forks (#d8f27c)
+      if (forks.length) {
+        ctx.strokeStyle = hexToRgba('#d8f27c', t * 0.56);
+        ctx.lineWidth = 1.1;
+        for (let fIdx = 0; fIdx < forks.length; fIdx++) {
+          const fp = forks[fIdx];
+          ctx.beginPath();
+          ctx.moveTo(fp[0].x, fp[0].y);
+          ctx.lineTo(fp[1].x, fp[1].y);
+          ctx.lineTo(fp[2].x, fp[2].y);
+          ctx.stroke();
+        }
+      }
+
+      // Outer lime atmospheric glow (tightened for crisp readability)
+      ctx.strokeStyle = hexToRgba(color, t * 0.36);
+      ctx.lineWidth = w * 2.8 * t + 1.8;
       ctx.beginPath();
       ctx.moveTo(jagged[0].x, jagged[0].y);
       for (let k = 1; k < jagged.length; k++) ctx.lineTo(jagged[k].x, jagged[k].y);
@@ -13207,7 +14669,7 @@ function createRenderer(canvas) {
 
       // Mid crackling volt ribbon
       ctx.strokeStyle = hexToRgba(color, t * 0.94);
-      ctx.lineWidth = w * 1.4 * t + 1;
+      ctx.lineWidth = w * 1.35 * t + 1;
       ctx.beginPath();
       ctx.moveTo(jagged[0].x, jagged[0].y);
       for (let k = 1; k < jagged.length; k++) ctx.lineTo(jagged[k].x, jagged[k].y);
@@ -13221,18 +14683,29 @@ function createRenderer(canvas) {
       for (let k = 1; k < jagged.length; k++) ctx.lineTo(jagged[k].x, jagged[k].y);
       ctx.stroke();
 
-      // Spark star at every hit node vertex (skip sky top point)
+      // Spark glow + compact crisp 4-point spark cross at linked nodes (k >= 1)
       for (let k = 1; k < pts.length; k++) {
         const vx = pts[k].x;
         const vy = pts[k].y;
         if (vx < minX || vx > maxX || vy < minY || vy > maxY) continue;
-        const ng = ctx.createRadialGradient(vx, vy, 1, vx, vy, 12 * t + 4);
-        ng.addColorStop(0, hexToRgba(coreColor, t * 0.9));
+        const ng = ctx.createRadialGradient(vx, vy, 1, vx, vy, 10 * t + 3);
+        ng.addColorStop(0, hexToRgba(coreColor, t * 0.88));
         ng.addColorStop(1, hexToRgba(color, 0));
         ctx.fillStyle = ng;
         ctx.beginPath();
-        ctx.arc(vx, vy, 12 * t + 4, 0, Math.PI * 2);
+        ctx.arc(vx, vy, 10 * t + 3, 0, Math.PI * 2);
         ctx.fill();
+
+        const arm = 3.6 * t + 1.8;
+        const rot = time * 6.5 + i * 0.7 + k * 1.1;
+        const cx = Math.cos(rot) * arm;
+        const sy = Math.sin(rot) * arm;
+        ctx.strokeStyle = hexToRgba('#f4ffd0', t * 0.94);
+        ctx.lineWidth = 1.15;
+        ctx.beginPath();
+        ctx.moveTo(vx - cx, vy - sy); ctx.lineTo(vx + cx, vy + sy);
+        ctx.moveTo(vx + sy, vy - cx); ctx.lineTo(vx - sy, vy + cx);
+        ctx.stroke();
       }
 
       ctx.restore();
@@ -13251,123 +14724,423 @@ function createRenderer(canvas) {
     const maxRange = weapon.cryoRange || def.range || 340;
     const halfAngle = weapon.cryoHalfAngle || def.halfAngle || 0.36;
     const baseAngle = player.angle || 0;
-    const ox = player.x + Math.cos(baseAngle) * ((player.radius || 15) + 10);
-    const oy = player.y + Math.sin(baseAngle) * ((player.radius || 15) + 10);
-    const rays = 14;
+    const aimDx = Math.cos(baseAngle);
+    const aimDy = Math.sin(baseAngle);
+    const pr = player.radius || 15;
 
-    // March each cone ray so frost breath visibly stops against solid basalt walls!
+    // Pull spawn back toward player center if nozzle pokes into a wall tile (matches LOS check)
+    let startOff = pr + 10;
+    if (map && map.grid) {
+      while (startOff > 2 && isWallTile(map, Math.floor((player.x + aimDx * startOff) / ts), Math.floor((player.y + aimDy * startOff) / ts))) {
+        startOff -= 4;
+      }
+    }
+    const ox = player.x + aimDx * Math.max(0, startOff);
+    const oy = player.y + aimDy * Math.max(0, startOff);
+    const rays = 28;
+
+    // March 28 rays in 8px steps + 3 binary-search refinement steps (< 1px wall seam!)
     const rimPts = [];
     for (let i = 0; i <= rays; i++) {
       const f = i / rays;
       const a = baseAngle - halfAngle + f * halfAngle * 2;
       const dx = Math.cos(a);
       const dy = Math.sin(a);
-      let d = 12;
+      let hitWall = false;
+      let dist = maxRange;
       if (map && map.grid) {
+        let prevD = 0;
+        let d = 8;
         while (d < maxRange) {
-          const sx = ox + dx * d;
-          const sy = oy + dy * d;
-          if (isWallTile(map, Math.floor(sx / ts), Math.floor(sy / ts))) break;
-          d += 10;
+          if (isWallTile(map, Math.floor((ox + dx * d) / ts), Math.floor((oy + dy * d) / ts))) {
+            hitWall = true;
+            break;
+          }
+          prevD = d;
+          d += 8;
         }
-      } else {
-        d = maxRange;
+        if (!hitWall && isWallTile(map, Math.floor((ox + dx * maxRange) / ts), Math.floor((oy + dy * maxRange) / ts))) {
+          hitWall = true;
+          d = maxRange;
+        }
+        if (hitWall) {
+          let lo = prevD;
+          let hi = Math.min(maxRange, d);
+          for (let b = 0; b < 3; b++) {
+            const mid = (lo + hi) * 0.5;
+            if (isWallTile(map, Math.floor((ox + dx * mid) / ts), Math.floor((oy + dy * mid) / ts))) {
+              hi = mid;
+            } else {
+              lo = mid;
+            }
+          }
+          dist = lo;
+        }
       }
-      rimPts.push({ x: ox + dx * Math.min(maxRange, d), y: oy + dy * Math.min(maxRange, d), dist: Math.min(maxRange, d), a });
+      rimPts.push({ x: ox + dx * dist, y: oy + dy * dist, dist, a, dx, dy, hitWall });
     }
 
     ctx.save();
-    // Translucent steel-ice mist body gradient clipped tightly by walls
-    const coneGrad = ctx.createRadialGradient(ox, oy, 8, ox, oy, maxRange);
-    coneGrad.addColorStop(0, 'rgba(232, 248, 255, 0.56)');
-    coneGrad.addColorStop(0.35, 'rgba(148, 206, 246, 0.34)');
-    coneGrad.addColorStop(0.78, 'rgba(102, 168, 218, 0.18)');
-    coneGrad.addColorStop(1, 'rgba(102, 168, 218, 0)');
-    ctx.fillStyle = coneGrad;
+    // Build wall-occluded cone polygon once
     ctx.beginPath();
     ctx.moveTo(ox, oy);
     for (let i = 0; i < rimPts.length; i++) ctx.lineTo(rimPts[i].x, rimPts[i].y);
     ctx.closePath();
+
+    // Base cold floor frost wash (softer opacity, zero harsh edge feel)
+    const coneGrad = ctx.createRadialGradient(ox, oy, 4, ox, oy, maxRange);
+    coneGrad.addColorStop(0, 'rgba(218, 246, 255, 0.36)');
+    coneGrad.addColorStop(0.24, 'rgba(148, 206, 246, 0.24)');
+    coneGrad.addColorStop(0.65, 'rgba(116, 182, 228, 0.14)');
+    coneGrad.addColorStop(1, 'rgba(92, 158, 212, 0.03)');
+    ctx.fillStyle = coneGrad;
     ctx.fill();
 
-    // Animated drifting frost streaks & ice flecks racing outward inside clipped cone
-    for (let k = 0; k < 22; k++) {
-      const phase = ((time * 2.8 + k * 0.17) % 1);
-      const idx = (k * 3) % (rimPts.length);
+    // Clip all pressurized mist, plumes, and streaks strictly to basalt walls
+    ctx.save();
+    ctx.clip();
+
+    // Smooth pressurized widening frost jet exiting nozzle seamlessly (NO chunky white circles/bubbles!)
+    const jetLen = Math.min(115, maxRange * 0.36);
+    const jetGrad = ctx.createLinearGradient(ox, oy, ox + aimDx * jetLen, oy + aimDy * jetLen);
+    jetGrad.addColorStop(0, 'rgba(232, 250, 255, 0.62)');
+    jetGrad.addColorStop(0.45, 'rgba(168, 220, 250, 0.34)');
+    jetGrad.addColorStop(1, 'rgba(126, 184, 232, 0)');
+    ctx.save();
+    ctx.translate(ox, oy);
+    ctx.rotate(baseAngle);
+    ctx.fillStyle = jetGrad;
+    ctx.beginPath();
+    ctx.moveTo(-4, -5.5);
+    ctx.quadraticCurveTo(jetLen * 0.48, -14, jetLen, -jetLen * 0.34);
+    ctx.lineTo(jetLen, jetLen * 0.34);
+    ctx.quadraticCurveTo(jetLen * 0.48, 14, -4, 5.5);
+    ctx.closePath();
+    ctx.fill();
+
+    // Fine pressurized nozzle core stream
+    const coreJet = ctx.createLinearGradient(0, 0, jetLen * 0.72, 0);
+    coreJet.addColorStop(0, 'rgba(246, 253, 255, 0.72)');
+    coreJet.addColorStop(1, 'rgba(196, 236, 255, 0)');
+    ctx.fillStyle = coreJet;
+    ctx.beginPath();
+    ctx.moveTo(-2, -3);
+    ctx.lineTo(jetLen * 0.72, -8);
+    ctx.lineTo(jetLen * 0.72, 8);
+    ctx.lineTo(-2, 3);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    // Organic irregular drifting cold vapor plumes (replaces rigid Wi-Fi radar arcs!)
+    if (frostWispSprite) {
+      for (let k = 0; k < 22; k++) {
+        const kh = hash2(k, 17, 0x3f1b);
+        const speed = 0.78 + ((kh & 15) / 15) * 0.62;
+        const phase = (time * speed + ((kh >>> 4) & 255) / 255) % 1;
+        const rayIdx = 2 + (k * 7 + (kh & 3)) % Math.max(1, rimPts.length - 4);
+        const ray = rimPts[Math.min(rimPts.length - 1, rayIdx)];
+        const span = Math.max(0, ray.dist - 44);
+        if (span < 18) continue;
+        const dist = 42 + phase * span;
+        const swirl = Math.sin(time * 2.8 + k * 1.7 + phase * 3.5) * (8 + phase * 14);
+        const px = ox + ray.dx * dist - ray.dy * swirl;
+        const py = oy + ray.dy * dist + ray.dx * swirl;
+        const w = (30 + phase * 56) * (0.78 + ((kh >>> 12) & 7) / 7 * 0.56);
+        const h = w * (0.62 + ((kh >>> 15) & 7) / 7 * 0.35);
+        ctx.save();
+        ctx.translate(px, py);
+        ctx.rotate(ray.a + (((kh >>> 8) & 15) / 15 - 0.5) * 0.9);
+        ctx.globalAlpha = Math.sin(phase * Math.PI) * 0.23;
+        ctx.drawImage(frostWispSprite, -w * 0.5, -h * 0.5, w, h);
+        ctx.restore();
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    // Subtle wispy curling vapor tendrils (staggered irregular arcs, never concentric stripes)
+    ctx.lineCap = 'round';
+    for (let m = 0; m < 6; m++) {
+      const mh = hash2(m, 91, 0x62a9);
+      const phase = (time * (0.7 + (m & 1) * 0.25) + m * 0.19) % 1;
+      const dist = 48 + phase * (maxRange - 62);
+      const a0 = baseAngle + (((mh & 63) / 63) - 0.5) * halfAngle * 1.45;
+      const aSpan = (0.14 + ((mh >>> 6) & 15) / 15 * 0.22) * (m % 2 === 0 ? 1 : -1);
+      const midA = a0 + aSpan * 0.5;
+      const curl = (((mh >>> 10) & 15) / 15 - 0.5) * 26;
+      const alpha = Math.sin(phase * Math.PI) * 0.19;
+      ctx.strokeStyle = `rgba(218, 246, 255, ${alpha.toFixed(3)})`;
+      ctx.lineWidth = 2.6 + phase * 4.5;
+      ctx.beginPath();
+      ctx.moveTo(ox + Math.cos(a0) * dist, oy + Math.sin(a0) * dist);
+      ctx.quadraticCurveTo(
+        ox + Math.cos(midA) * (dist + curl),
+        oy + Math.sin(midA) * (dist + curl),
+        ox + Math.cos(a0 + aSpan) * (dist + 10),
+        oy + Math.sin(a0 + aSpan) * (dist + 10)
+      );
+      ctx.stroke();
+    }
+
+    // Velocity-aligned slender diamond frost streaks racing outward
+    for (let k = 0; k < 24; k++) {
+      const phase = (time * 2.85 + k * 0.173) % 1;
+      const idx = (k * 5 + 1) % rimPts.length;
       const ray = rimPts[idx];
-      const dist = 12 + phase * Math.max(10, ray.dist - 14);
-      const fx = ox + Math.cos(ray.a) * dist;
-      const fy = oy + Math.sin(ray.a) * dist;
-      const alpha = (1 - phase) * 0.68;
+      const maxD = ray.dist - 10;
+      if (maxD <= 18) continue;
+      const dist = 16 + phase * (maxD - 16);
+      const fx = ox + ray.dx * dist;
+      const fy = oy + ray.dy * dist;
+      const len = 7 + ((k * 3) % 11);
+      const halfW = 1.0 + (k & 1) * 0.55;
+      const alpha = (1 - phase * 0.7) * Math.min(1, phase * 4.5) * 0.62;
+      const px = -ray.dy * halfW;
+      const py = ray.dx * halfW;
       ctx.fillStyle = k % 2 === 0
         ? `rgba(232, 248, 255, ${alpha.toFixed(3)})`
-        : `rgba(126, 184, 232, ${(alpha * 0.9).toFixed(3)})`;
+        : `rgba(148, 206, 246, ${(alpha * 0.85).toFixed(3)})`;
       ctx.beginPath();
-      ctx.arc(fx, fy, 1.8 + phase * 4.5, 0, Math.PI * 2);
+      ctx.moveTo(fx + ray.dx * len * 0.65, fy + ray.dy * len * 0.65);
+      ctx.lineTo(fx + px, fy + py);
+      ctx.lineTo(fx - ray.dx * len * 0.35, fy - ray.dy * len * 0.35);
+      ctx.lineTo(fx - px, fy - py);
+      ctx.closePath();
       ctx.fill();
     }
+
+    ctx.restore(); // unclip
+
+    // Feather the two straight outer lateral boundary edges subtly (while wall stops stay sharp!)
+    ctx.lineCap = 'round';
+    for (const sideIdx of [0, rimPts.length - 1]) {
+      const rp = rimPts[sideIdx];
+      const eGrad = ctx.createLinearGradient(ox, oy, rp.x, rp.y);
+      eGrad.addColorStop(0, 'rgba(196, 236, 255, 0.22)');
+      eGrad.addColorStop(0.55, 'rgba(148, 206, 246, 0.10)');
+      eGrad.addColorStop(1, 'rgba(116, 182, 228, 0)');
+      ctx.strokeStyle = eGrad;
+      ctx.lineWidth = 6.5;
+      ctx.beginPath();
+      ctx.moveTo(ox, oy);
+      ctx.lineTo(rp.x, rp.y);
+      ctx.stroke();
+    }
+
+    // Shimmering icy leading-edge arc lip ONLY across contiguous !hitWall segments
+    const pulse = 0.82 + 0.18 * Math.sin(time * 11);
+    ctx.strokeStyle = `rgba(218, 244, 255, ${(0.30 * pulse).toFixed(3)})`;
+    ctx.lineWidth = 2.6;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    let inOpenSeg = false;
+    ctx.beginPath();
+    for (let i = 0; i < rimPts.length; i++) {
+      const rp = rimPts[i];
+      if (!rp.hitWall) {
+        if (!inOpenSeg) {
+          ctx.moveTo(rp.x, rp.y);
+          inOpenSeg = true;
+        } else {
+          ctx.lineTo(rp.x, rp.y);
+        }
+      } else {
+        inOpenSeg = false;
+      }
+    }
+    ctx.stroke();
+
+    // Continuous overlapping feathered frost pillows along hitWall seams (NO zebra barcode ticks!)
+    if (frostWispSprite) {
+      ctx.save();
+      for (let i = 0; i < rimPts.length; i++) {
+        const rp = rimPts[i];
+        if (!rp.hitWall) continue;
+        const cSize = 36 + 10 * Math.sin(time * 4.5 + i * 0.7);
+        ctx.globalAlpha = 0.24;
+        ctx.drawImage(frostWispSprite, rp.x - cSize * 0.5, rp.y - cSize * 0.5, cSize, cSize);
+      }
+      ctx.globalAlpha = 1;
+      // Soft continuous feathered frost rim line along contiguous wall hits (zero dots/notches!)
+      ctx.strokeStyle = 'rgba(218, 246, 255, 0.36)';
+      ctx.lineWidth = 4.5;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      let inWallRun = false;
+      ctx.beginPath();
+      for (let i = 0; i < rimPts.length; i++) {
+        const rp = rimPts[i];
+        if (rp.hitWall) {
+          if (!inWallRun) {
+            ctx.moveTo(rp.x, rp.y);
+            inWallRun = true;
+          } else {
+            ctx.lineTo(rp.x, rp.y);
+          }
+        } else {
+          inWallRun = false;
+        }
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
     ctx.restore();
   }
 
-  function drawFireTrails(fireTrails, camX, camY, time) {
+  function drawFireTrails(fireTrails, map, camX, camY, time) {
     if (!fireTrails || !fireTrails.length) return;
+    const ts = (map && map.tileSize) || TILE_SIZE;
+    const hasGrid = Boolean(map && map.grid);
+
+    // Build uniform floor-only feathered stamps (zero ctx.stroke capsules, zero triangles!)
+    const stamps = [];
+    const patches = [];
     for (let i = 0; i < fireTrails.length; i++) {
       const f = fireTrails[i];
       const r = f.radius || 19;
-      if (f.x < camX - r - 18 || f.x > camX + viewW + r + 18 ||
-          f.y < camY - r - 18 || f.y > camY + viewH + r + 18) {
+      if (f.x < camX - r - 64 || f.x > camX + viewW + r + 64 ||
+          f.y < camY - r - 64 || f.y > camY + viewH + r + 64) {
+        continue;
+      }
+      if (hasGrid && isWallTile(map, Math.floor(f.x / ts), Math.floor(f.y / ts))) {
         continue;
       }
       const maxLife = Math.max(0.01, f.maxLife || 1.85);
       const t = clamp((f.life !== undefined ? f.life : maxLife) / maxLife, 0, 1);
       if (t <= 0) continue;
 
-      const fade = t < 0.3 ? (t / 0.3) : 1;
-      const seed = f.x * 0.13 + f.y * 0.17 + i * 0.9;
-      const flicker = 0.86 + 0.14 * Math.sin(time * 16 + seed);
-      const wobX = Math.sin(time * 11 + seed * 1.3) * 2.2;
-      const wobY = Math.cos(time * 13 + seed) * 2.0;
+      const fade = t < 0.30 ? (t / 0.30) : 1;
+      const seed = f.seed !== undefined
+        ? f.seed
+        : ((hash2(Math.floor(f.x * 0.5), Math.floor(f.y * 0.5), 0x41f7) & 0xffff) * 0.017);
 
-      ctx.save();
-      ctx.translate(f.x, f.y);
+      const canLink = !f.chainBreak &&
+        f.prevX !== undefined &&
+        f.prevY !== undefined &&
+        (!hasGrid || !isWallTile(map, Math.floor(f.prevX / ts), Math.floor(f.prevY / ts)));
 
-      // Warm dark-charred ash rim grounding the flame on basalt
-      ctx.fillStyle = `rgba(22, 14, 12, ${(0.42 * fade).toFixed(3)})`;
-      ctx.beginPath();
-      ctx.arc(0, 0, r * 1.18, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Flickering orange-crimson flame body
-      const flameR = r * (0.82 + 0.24 * Math.min(1, t * 1.3)) * flicker;
-      const fg = ctx.createRadialGradient(wobX * 0.5, wobY * 0.5, 1, 0, 0, flameR * 1.25);
-      fg.addColorStop(0, `rgba(255, 241, 184, ${(0.88 * fade).toFixed(3)})`);
-      fg.addColorStop(0.32, `rgba(255, 198, 86, ${(0.78 * fade).toFixed(3)})`);
-      fg.addColorStop(0.68, `rgba(232, 83, 34, ${(0.56 * fade).toFixed(3)})`);
-      fg.addColorStop(1, 'rgba(182, 42, 16, 0)');
-      ctx.fillStyle = fg;
-      ctx.beginPath();
-      ctx.arc(wobX * 0.4, wobY * 0.4, flameR * 1.25, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Crisp inner amber-gold molten tongue
-      if (t > 0.22) {
-        ctx.fillStyle = `rgba(255, 224, 130, ${(0.62 * fade).toFixed(3)})`;
-        ctx.beginPath();
-        ctx.ellipse(wobX * 0.8, wobY * 0.8 - 2, r * 0.42 * flicker, r * 0.34, Math.sin(time * 9 + seed) * 0.6, 0, Math.PI * 2);
-        ctx.fill();
+      if (canLink) {
+        const dx = f.x - f.prevX;
+        const dy = f.y - f.prevY;
+        const dist = Math.hypot(dx, dy);
+        if (dist > 0.5 && dist <= 48) {
+          const steps = Math.max(1, Math.min(5, Math.ceil(dist / 10)));
+          // Skip s=0 to avoid double-stamping joints already covered by previous patch end
+          for (let s = 1; s <= steps; s++) {
+            const frac = s / steps;
+            const sx = f.prevX + dx * frac;
+            const sy = f.prevY + dy * frac;
+            if (hasGrid && isWallTile(map, Math.floor(sx / ts), Math.floor(sy / ts))) continue;
+            stamps.push({ x: sx, y: sy, r, t, fade, seed: seed + frac * 3.7, steps });
+          }
+        } else {
+          stamps.push({ x: f.x, y: f.y, r, t, fade, seed, steps: 1 });
+        }
+      } else {
+        stamps.push({ x: f.x, y: f.y, r, t, fade, seed, steps: 1 });
       }
-
-      // Tiny leaping ember fleck on fresh patches
-      if (t > 0.45 && (i & 1) === 0) {
-        const ey = -((time * 28 + seed * 7) % 14);
-        ctx.fillStyle = `rgba(255, 232, 152, ${(0.75 * fade).toFixed(3)})`;
-        ctx.beginPath();
-        ctx.arc(Math.sin(time * 7 + seed) * r * 0.5, ey, 1.5, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      ctx.restore();
+      patches.push({ x: f.x, y: f.y, r, t, fade, seed });
     }
+    if (!stamps.length) return;
+
+    ctx.save();
+
+    // Pass 1: Soft char/soot bed (scorchSprite, normal blend, zero hard rims)
+    if (scorchSprite) {
+      for (let i = 0; i < stamps.length; i++) {
+        const st = stamps[i];
+        const inv = st.steps > 1 ? 1 / Math.sqrt(st.steps) : 1;
+        const sz = st.r * 2.55;
+        ctx.globalAlpha = 0.16 * st.fade * inv;
+        ctx.drawImage(scorchSprite, st.x - sz * 0.5, st.y - sz * 0.5 + 1.5, sz, sz);
+      }
+    }
+
+    // Pass 2: Velvety ember carpet (96x96 cubic-falloff emberBedSprite, normal blend -> unbroken red-orange floor glow!)
+    if (emberBedSprite) {
+      for (let i = 0; i < stamps.length; i++) {
+        const st = stamps[i];
+        const wobble = Math.sin(time * 8.5 + st.seed * 11) * 0.5 + 0.5;
+        const sz = st.r * (2.6 + wobble * 0.25) * (0.65 + 0.35 * st.t);
+        const norm = st.steps > 1 ? 0.72 : 1.0;
+        ctx.globalAlpha = 0.24 * st.fade * norm;
+        ctx.drawImage(emberBedSprite, st.x - sz * 0.5, st.y - sz * 0.48, sz, sz);
+      }
+    }
+
+    // Pass 3: Roaring flickering flame body + Pass 3b fresh incandescent ignition heart (additive cubic flameSprite!)
+    if (flameSprite) {
+      ctx.globalCompositeOperation = 'lighter';
+      for (let i = 0; i < stamps.length; i++) {
+        const st = stamps[i];
+        const hotBoost = st.t > 0.45
+          ? 0.46 * Math.pow(st.t, 1.05)
+          : 0.14 * Math.pow(st.t / 0.45, 1.8);
+        if (hotBoost < 0.01) continue;
+        const flick = 0.78 + 0.22 * Math.sin(time * 14 + st.seed * 17);
+        const swayX = Math.sin(time * 12 + st.seed * 15) * 4.0;
+        const liftY = 4 + 10 * st.t * flick;
+        const stretchX = 0.78 + (Math.sin(st.seed * 9.3) * 0.5 + 0.5) * 0.18;
+        const stretchY = 1.15 + (Math.cos(st.seed * 7.1) * 0.5 + 0.5) * 0.33;
+        const w = st.r * 2.55 * stretchX * (0.65 + 0.35 * flick);
+        const h = st.r * 2.55 * stretchY * (0.68 + 0.32 * flick);
+        const inv = st.steps > 1 ? 1 / Math.sqrt(st.steps) : 1;
+        ctx.globalAlpha = hotBoost * st.fade * inv;
+        ctx.drawImage(flameSprite, st.x + swayX - w * 0.5, st.y - liftY - h * 0.52, w, h);
+
+        // Pass 3b: Tighter molten white-gold ignition heart right behind freshly spinning blades
+        if (st.t > 0.60) {
+          const coreAmt = (st.t - 0.60) / 0.40;
+          const cw = st.r * 1.40;
+          const ch = st.r * 1.55;
+          ctx.globalAlpha = 0.38 * coreAmt * st.fade * inv;
+          ctx.drawImage(flameSprite, st.x + swayX * 0.6 - cw * 0.5, st.y - liftY * 0.65 - ch * 0.52, cw, ch);
+        }
+      }
+      ctx.globalCompositeOperation = 'source-over';
+    }
+
+    // Pass 4: Soft drifting cooling smoke puffs (smokeSprite, t < 0.50, sparse every 2nd patch)
+    if (smokeSprite) {
+      for (let i = 0; i < patches.length; i += 2) {
+        const p = patches[i];
+        if (p.t >= 0.50) continue;
+        const cool = 1 - p.t / 0.50;
+        const drift = (time * 0.42 + Math.abs(p.seed) * 0.7) % 1;
+        const sx = p.x + Math.sin(time * 2.4 + p.seed * 5) * 5;
+        const sy = p.y - 4 - drift * 18;
+        const sz = p.r * (1.85 + drift * 0.95);
+        ctx.globalAlpha = 0.18 * cool * p.fade * (1 - drift * 0.55);
+        ctx.drawImage(smokeSprite, sx - sz * 0.5, sy - sz * 0.5, sz, sz);
+      }
+    }
+
+    // Pass 5: Crisp hot ember sparks (sparse tiny diamond cinders above hot patches t > 0.40)
+    ctx.globalAlpha = 1;
+    for (let i = 0; i < patches.length; i++) {
+      const p = patches[i];
+      if (p.t <= 0.40) continue;
+      const s = p.seed;
+      if ((Math.floor(Math.abs(s) * 13) & 1) !== 0) continue;
+      const lifeC = (time * (1.28 + (Math.abs(s) % 0.6)) + s * 3.1) % 1;
+      const ex = p.x + Math.sin(time * 5 + s * 2.1 + lifeC * 4) * p.r * 0.48;
+      const ey = p.y - 4 - lifeC * 24;
+      const ea = (1 - lifeC) * p.fade * 0.88;
+      ctx.fillStyle = lifeC < 0.42
+        ? `rgba(255, 242, 189, ${ea.toFixed(3)})`
+        : `rgba(255, 170, 59, ${(ea * 0.84).toFixed(3)})`;
+      const cs = 1.2 + (1 - lifeC) * 1.0;
+      ctx.beginPath();
+      ctx.moveTo(ex, ey - cs);
+      ctx.lineTo(ex + cs * 0.72, ey);
+      ctx.lineTo(ex, ey + cs);
+      ctx.lineTo(ex - cs * 0.72, ey);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    ctx.restore();
   }
 
   // ---- Main Render Entrypoint ----
@@ -13380,6 +15153,55 @@ function createRenderer(canvas) {
     const ts = map.tileSize || TILE_SIZE;
     const cam = state.cam || { x: 0, y: 0, viewW, viewH, shakeX: 0, shakeY: 0 };
     const isTitle = state.mode === GAME_STATES.TITLE;
+
+    // Pure view-space Laser & Blaster refund flash tracking
+    const rdt = (lastRenderTime > 0 && time >= lastRenderTime) ? clamp(time - lastRenderTime, 0, 0.1) : 0;
+    lastRenderTime = time;
+    let laserRefundT = 0;
+    let blasterRefundT = 0;
+    if (!isTitle && state.mode === GAME_STATES.PLAYING && state.player) {
+      const cid = state.player.classId;
+      const pw = state.player.weapon || {};
+      if (cid === 'laser') {
+        lastBlasterAmmo = null;
+        lastBlasterSpecialCd = null;
+        blasterRefundTimer = 0;
+        const currCharge = pw.charge !== undefined ? pw.charge : (pw.maxCharge || 100);
+        if (lastLaserCharge !== null && pw.firing && (currCharge - lastLaserCharge) > 4) {
+          laserRefundTimer = LASER_REFUND_FLASH_DUR;
+        }
+        lastLaserCharge = currCharge;
+        if (laserRefundTimer > 0) laserRefundTimer = Math.max(0, laserRefundTimer - rdt);
+        laserRefundT = clamp(Math.max(pw.laserRefundFlash || 0, laserRefundTimer) / LASER_REFUND_FLASH_DUR, 0, 1);
+      } else if (cid === 'blaster') {
+        lastLaserCharge = null;
+        laserRefundTimer = 0;
+        const currAmmo = pw.ammo ?? 0;
+        const currSCd = pw.specialCooldown ?? 0;
+        if (!pw.reloading && lastBlasterAmmo !== null && currAmmo > lastBlasterAmmo) {
+          blasterRefundTimer = BLASTER_REFUND_FLASH_DUR;
+        }
+        if (lastBlasterSpecialCd !== null && (lastBlasterSpecialCd - currSCd) > Math.max(0.05, rdt + 0.03)) {
+          blasterRefundTimer = BLASTER_REFUND_FLASH_DUR;
+        }
+        lastBlasterAmmo = currAmmo;
+        lastBlasterSpecialCd = currSCd;
+        if (blasterRefundTimer > 0) blasterRefundTimer = Math.max(0, blasterRefundTimer - rdt);
+        blasterRefundT = clamp(Math.max(pw.blasterRefundFlash || 0, blasterRefundTimer) / BLASTER_REFUND_FLASH_DUR, 0, 1);
+      } else {
+        lastLaserCharge = null;
+        laserRefundTimer = 0;
+        lastBlasterAmmo = null;
+        lastBlasterSpecialCd = null;
+        blasterRefundTimer = 0;
+      }
+    } else {
+      lastLaserCharge = null;
+      laserRefundTimer = 0;
+      lastBlasterAmmo = null;
+      lastBlasterSpecialCd = null;
+      blasterRefundTimer = 0;
+    }
 
     // Gentle cinematic pan over the procedural courtyard on the Title screen
     let camX = cam.x || 0;
@@ -13439,8 +15261,8 @@ function createRenderer(canvas) {
     // 3) Persistent Combat Decals (under shadows & entities)
     drawDecals(state.decals, camX, camY);
 
-    // 3.5) Glaive Sawstorm Fire Trails (over floor/decals, under shadows & entities)
-    drawFireTrails(state.fireTrails, camX, camY, time);
+    // 3.5) Glaive Sawstorm Fire Trails (5-layer continuous molten ribbons, floor-only, under wall shadows & extruded wall tops)
+    drawFireTrails(state.fireTrails, map, camX, camY, time);
 
     // 4) Wall Cast Shadows (SE directional, seamless composite)
     ctx.restore();
@@ -13473,7 +15295,7 @@ function createRenderer(canvas) {
     // 6.8) Engineer Autonomous LOS Sentries
     drawTurrets(state.turrets, camX, camY, time);
 
-    // 7) Enemies (with freeze prism, chill sheen, stun ticks & micro HP bars)
+    // 7) Enemies (with weapon-tinted hit-flash, cyan crystal encasement, chill rime ticks & micro HP bars)
     const enemies = state.enemies;
     if (enemies) {
       for (let i = 0; i < enemies.length; i++) {
@@ -13483,13 +15305,13 @@ function createRenderer(canvas) {
       }
     }
 
-    // 8) Player (8 class-distinct silhouettes + blaster reload / dash arcs)
+    // 8) Player (8 class-distinct silhouettes + reload / dash / storm dock / laser & blaster refund pulses)
     if (state.player && !isTitle) {
-      drawPlayer(state.player, time);
+      drawPlayer(state.player, time, state.blades, laserRefundT, blasterRefundT);
     }
 
-    // 9) Projectiles (ricochet bolts, shards, turret rivets, spitter orbs)
-    drawProjectiles(state.projectiles, time);
+    // 9) Projectiles (ricochet bolts w/ seam-clamped flares, shards, turret rivets, spitter orbs)
+    drawProjectiles(state.projectiles, map, camX, camY, time);
 
     // 10) Particles (sparks, stone chips, puffs, blood)
     drawParticles(state.particles);
@@ -13499,14 +15321,14 @@ function createRenderer(canvas) {
 
     // 11) ABOVE-WALL Signature Laser Beam (clearly pierces basalt walls!)
     if (state.player && !isTitle) {
-      drawLaserBeam(state, time);
+      drawLaserBeam(state, time, laserRefundT);
     }
 
     // 11.2) ABOVE-WALL Sword Phase-Dash Slice Trails (clearly cuts through walls!)
     drawPhaseTrails(state.phaseTrails, map, camX, camY, time);
 
-    // 11.3) ABOVE-WALL Glaive Spinning & Returning Razor Blades (recall slices through walls!)
-    drawBlades(state.blades, state.player, camX, camY, time);
+    // 11.3) ABOVE-WALL Glaive Spinning & Returning Razor Blades (recall slices through walls + wall-grind sparks!)
+    drawBlades(state.blades, state.player, camX, camY, time, map);
 
     // 11.4) ABOVE-WALL Tesla Chain Lightning Arcs & Storm Call Sky Strikes
     drawArcs(state.arcs, camX, camY, time);
@@ -13514,8 +15336,8 @@ function createRenderer(canvas) {
     // 11.5) ABOVE-WALL Mortar Shells (parabolic arcs clearly soaring over solid walls!)
     drawLobShells(state.lobs, camX, camY, time);
 
-    // 12) Floating Damage Numbers (above walls, culled to visible viewport)
-    drawPopups(state.popups, camX, camY);
+    // 12) Floating Damage Numbers (above walls, culled to visible viewport, anti-overlap + exclusions)
+    drawPopups(state.popups, camX, camY, state);
 
     ctx.restore();
 
@@ -13552,6 +15374,8 @@ function createAudio() {
   let laserFilter = null;
   let laserGain = null;
   let laserActive = false;
+  let lastLaserRefundAt = -1;
+  let lastBlasterRefundAt = -1;
 
   function ensureContext() {
     if (ctx) return ctx;
@@ -13752,6 +15576,25 @@ function createAudio() {
       osc.start(now);
       osc.stop(now + duration + 0.04);
     }
+  }
+
+  function playLaserRefund(isMinion = false) {
+    if (!isReady()) return;
+    const now = ctx.currentTime;
+    if (lastLaserRefundAt >= 0 && now - lastLaserRefundAt < 0.12) return;
+    lastLaserRefundAt = now;
+    const base = isMinion ? 740 : 880;
+    playTone({ type: 'sine', f0: base, f1: base * 1.18, duration: 0.11, gain: 0.055, attack: 0.004 });
+    playTone({ type: 'sine', f0: base * 1.5, f1: base * 1.75, duration: 0.14, gain: 0.032, attack: 0.005, delay: 0.02 });
+  }
+
+  function playBlasterRefund() {
+    if (!isReady()) return;
+    const now = ctx.currentTime;
+    if (lastBlasterRefundAt >= 0 && now - lastBlasterRefundAt < 0.09) return;
+    lastBlasterRefundAt = now;
+    playTone({ type: 'triangle', f0: 1720, f1: 2280, duration: 0.04, gain: 0.04, attack: 0.002 });
+    playNoiseBurst({ duration: 0.024, freqStart: 3600, freqEnd: 1800, filterType: 'bandpass', q: 3.4, gain: 0.026 });
   }
 
   function handleEvents(events) {
@@ -14050,6 +15893,14 @@ function createAudio() {
           }
           break;
         }
+        case 'laser_refund': {
+          playLaserRefund(Boolean(ev.isMinion));
+          break;
+        }
+        case 'blaster_refund': {
+          playBlasterRefund();
+          break;
+        }
         default:
           break;
       }
@@ -14065,6 +15916,8 @@ function createAudio() {
     setMuted,
     isMuted,
     updateLaser,
+    playLaserRefund,
+    playBlasterRefund,
     handleEvents,
     stopAll,
   };
@@ -14195,6 +16048,11 @@ let hpGhostRatio = 1;
 let hpGhostHold = 0;
 let lastGameOverPopulatedSeed = null;
 let pointerInside = false;
+let laserRefundFlashTimer = 0;
+let lastHudLaserCharge = null;
+let blasterRefundFlashTimer = 0;
+let lastHudBlasterAmmo = null;
+let lastHudBlasterSpecialCd = null;
 
 const keysDown = new Set();
 const input = {
@@ -14238,11 +16096,15 @@ const uiCache = {
   weaponAmmo: -1,
   weaponMagSize: -1,
   weaponLowAmmo: null,
+  weaponStorm: null,
+  weaponRefund: null,
+  weaponBlasterRefund: null,
   specialText: '',
   specialScale: -1,
   specialReady: null,
   specialActive: null,
   specialCooling: null,
+  specialShatterReady: null,
   dashText: '',
   dashScale: -1,
   dashReady: null,
@@ -14401,6 +16263,11 @@ function launchNewRun({ freshSeed = true } = {}) {
   resetRun(state, { seed, classId });
   hpGhostRatio = 1;
   hpGhostHold = 0;
+  laserRefundFlashTimer = 0;
+  lastHudLaserCharge = null;
+  blasterRefundFlashTimer = 0;
+  lastHudBlasterAmmo = null;
+  lastHudBlasterSpecialCd = null;
   lastGameOverPopulatedSeed = null;
   startGame(state);
   syncSeedUI();
@@ -14416,6 +16283,11 @@ function returnToTitle() {
   state.mode = GAME_STATES.TITLE;
   hpGhostRatio = 1;
   hpGhostHold = 0;
+  laserRefundFlashTimer = 0;
+  lastHudLaserCharge = null;
+  blasterRefundFlashTimer = 0;
+  lastHudBlasterAmmo = null;
+  lastHudBlasterSpecialCd = null;
   lastGameOverPopulatedSeed = null;
   syncSeedUI();
   syncUI(0);
@@ -14587,16 +16459,39 @@ function syncUI(dt) {
     let wMagView = false;
     let wReloading = false;
     let wLowAmmo = false;
+    let wStorm = false;
+    let wRefund = false;
+    let wBlasterRefund = false;
+    let wShatterReady = false;
 
     const cid = state.player.classId;
     if (cid === 'laser') {
+      lastHudBlasterAmmo = null;
+      lastHudBlasterSpecialCd = null;
+      blasterRefundFlashTimer = 0;
       const maxC = Math.max(1, w.maxCharge || 100);
-      wRatio = Math.max(0, Math.min(1, (w.charge ?? maxC) / maxC));
+      const currC = w.charge ?? maxC;
+      if (lastHudLaserCharge !== null && w.firing && (currC - lastHudLaserCharge) > 4) {
+        laserRefundFlashTimer = 0.28;
+      }
+      if ((w.laserRefundFlash || 0) > 0) {
+        laserRefundFlashTimer = Math.max(laserRefundFlashTimer, Math.min(0.32, w.laserRefundFlash));
+      } else if (laserRefundFlashTimer > 0 && dt > 0) {
+        laserRefundFlashTimer = Math.max(0, laserRefundFlashTimer - dt);
+      }
+      lastHudLaserCharge = currC;
+      wRefund = laserRefundFlashTimer > 0.01;
+      wRatio = Math.max(0, Math.min(1, currC / maxC));
       wLabel = 'CHARGE';
       wOverheat = Boolean(w.overheated);
       wText = wOverheat ? 'OVERHEAT' : `${Math.round(wRatio * 100)}%`;
       wReady = !wOverheat && wRatio >= 0.99;
     } else if (cid === 'sword') {
+      lastHudLaserCharge = null;
+      laserRefundFlashTimer = 0;
+      lastHudBlasterAmmo = null;
+      lastHudBlasterSpecialCd = null;
+      blasterRefundFlashTimer = 0;
       const cd = Math.max(0.01, w.swordCooldown || 0.32);
       const timer = Math.max(0, w.swordTimer || 0);
       wRatio = Math.max(0, Math.min(1, 1 - timer / cd));
@@ -14604,9 +16499,26 @@ function syncUI(dt) {
       wReady = timer <= 0.001;
       wText = wReady ? 'READY' : `${timer.toFixed(2)}s`;
     } else if (cid === 'blaster') {
+      lastHudLaserCharge = null;
+      laserRefundFlashTimer = 0;
       const magSize = Math.max(1, w.magSize || 12);
       const ammo = Math.max(0, Math.min(magSize, w.ammo ?? magSize));
+      const sCdNow = Math.max(0, w.specialCooldown || 0);
       wReloading = Boolean(w.reloading);
+      if (!wReloading && lastHudBlasterAmmo !== null && ammo > lastHudBlasterAmmo) {
+        blasterRefundFlashTimer = 0.26;
+      }
+      if (lastHudBlasterSpecialCd !== null && (lastHudBlasterSpecialCd - sCdNow) > Math.max(0.05, dt + 0.03)) {
+        blasterRefundFlashTimer = 0.26;
+      }
+      if ((w.blasterRefundFlash || 0) > 0) {
+        blasterRefundFlashTimer = Math.max(blasterRefundFlashTimer, Math.min(0.30, w.blasterRefundFlash));
+      } else if (blasterRefundFlashTimer > 0 && dt > 0) {
+        blasterRefundFlashTimer = Math.max(0, blasterRefundFlashTimer - dt);
+      }
+      lastHudBlasterAmmo = ammo;
+      lastHudBlasterSpecialCd = sCdNow;
+      wBlasterRefund = blasterRefundFlashTimer > 0.01;
       if (wReloading) {
         const reloadTotal = Math.max(0.01, w.reloadTime || 1.25);
         const reloadRem = Math.max(0, Math.min(reloadTotal, w.reloadTimer ?? 0));
@@ -14632,6 +16544,11 @@ function syncUI(dt) {
         }
       }
     } else if (cid === 'mortar') {
+      lastHudLaserCharge = null;
+      laserRefundFlashTimer = 0;
+      lastHudBlasterAmmo = null;
+      lastHudBlasterSpecialCd = null;
+      blasterRefundFlashTimer = 0;
       const cd = Math.max(0.01, CLASSES.mortar.cooldown || 0.68);
       const timer = Math.max(0, w.mortarTimer || 0);
       wRatio = Math.max(0, Math.min(1, 1 - timer / cd));
@@ -14639,6 +16556,11 @@ function syncUI(dt) {
       wReady = timer <= 0.001;
       wText = wReady ? 'READY' : `${timer.toFixed(2)}s`;
     } else if (cid === 'tesla') {
+      lastHudLaserCharge = null;
+      laserRefundFlashTimer = 0;
+      lastHudBlasterAmmo = null;
+      lastHudBlasterSpecialCd = null;
+      blasterRefundFlashTimer = 0;
       const cd = Math.max(0.01, CLASSES.tesla.cooldown || 0.34);
       const timer = Math.max(0, w.teslaTimer || 0);
       wRatio = Math.max(0, Math.min(1, 1 - timer / cd));
@@ -14646,13 +16568,18 @@ function syncUI(dt) {
       wReady = timer <= 0.001;
       wText = wReady ? 'READY' : `${timer.toFixed(2)}s`;
     } else if (cid === 'cryo') {
+      lastHudLaserCharge = null;
+      laserRefundFlashTimer = 0;
+      lastHudBlasterAmmo = null;
+      lastHudBlasterSpecialCd = null;
+      blasterRefundFlashTimer = 0;
       const cryoDef = CLASSES.cryo;
-      const snapR = cryoDef.specialRadius ?? 360;
+      const snapR = cryoDef.specialRadius ?? 440;
       const thresh = cryoDef.specialPrimedThreshold ?? 0.45;
       let primed = 0;
       for (let i = 0; i < state.enemies.length; i++) {
         const e = state.enemies[i];
-        if (Math.hypot(e.x - state.player.x, e.y - state.player.y) <= snapR) {
+        if (Math.hypot(e.x - state.player.x, e.y - state.player.y) <= snapR + (e.radius || 0)) {
           if ((e.freezeTimer || 0) > 0 || (e.chill || 0) >= thresh) primed += 1;
         }
       }
@@ -14660,7 +16587,13 @@ function syncUI(dt) {
       wText = `${primed}`;
       wRatio = Math.max(0, Math.min(1, primed / 6));
       wReady = primed > 0;
+      wShatterReady = primed > 0;
     } else if (cid === 'engineer') {
+      lastHudLaserCharge = null;
+      laserRefundFlashTimer = 0;
+      lastHudBlasterAmmo = null;
+      lastHudBlasterSpecialCd = null;
+      blasterRefundFlashTimer = 0;
       const maxT = Math.max(1, CLASSES.engineer.maxTurrets || 3);
       const tActive = Math.max(0, Math.min(maxT, state.turrets ? state.turrets.length : 0));
       const mActive = Math.max(0, state.mines ? state.mines.length : 0);
@@ -14678,25 +16611,39 @@ function syncUI(dt) {
         }
       }
     } else if (cid === 'glaive') {
+      lastHudLaserCharge = null;
+      laserRefundFlashTimer = 0;
+      lastHudBlasterAmmo = null;
+      lastHudBlasterSpecialCd = null;
+      blasterRefundFlashTimer = 0;
       const maxB = Math.max(1, CLASSES.glaive.maxBlades || 6);
       let docked = 0;
+      let inStorm = w.bladesInStorm || 0;
       if (state.blades) {
+        inStorm = 0;
         for (let i = 0; i < state.blades.length; i++) {
-          if (state.blades[i].state === 'orbit') docked += 1;
+          const bs = state.blades[i].state;
+          if (bs === 'orbit') docked += 1;
+          else if (bs === 'storm') inStorm += 1;
         }
+      } else if (w.bladesActive !== undefined) {
+        docked = w.bladesDocked ?? 0;
+        inStorm = Math.max(inStorm, w.bladesActive - docked);
       }
-      docked = Math.min(maxB, docked);
-      wLabel = 'BLADES';
-      wText = `${docked} / ${maxB}`;
-      wRatio = docked / maxB;
+      const activeTotal = Math.min(maxB, docked + inStorm);
+      wStorm = inStorm > 0 || Boolean(w.specialActive);
+      const displayCount = wStorm ? (activeTotal > 0 ? activeTotal : maxB) : Math.min(maxB, docked);
+      wLabel = wStorm ? 'STORM' : 'BLADES';
+      wText = `${displayCount} / ${maxB}`;
+      wRatio = displayCount / maxB;
       wMagView = true;
-      wReady = docked === maxB;
-      if (maxB !== uiCache.weaponMagSize || docked !== uiCache.weaponAmmo) {
+      wReady = displayCount === maxB;
+      if (maxB !== uiCache.weaponMagSize || displayCount !== uiCache.weaponAmmo) {
         ensureMagPips(maxB);
         uiCache.weaponMagSize = maxB;
-        uiCache.weaponAmmo = docked;
+        uiCache.weaponAmmo = displayCount;
         for (let i = 0; i < magPipEls.length; i++) {
-          magPipEls[i].classList.toggle('is-filled', i < docked);
+          magPipEls[i].classList.toggle('is-filled', i < displayCount);
         }
       }
     }
@@ -14734,6 +16681,22 @@ function syncUI(dt) {
     if (wLowAmmo !== uiCache.weaponLowAmmo) {
       uiCache.weaponLowAmmo = wLowAmmo;
       els.hudWeaponWrap.classList.toggle('is-low-ammo', wLowAmmo);
+    }
+    if (wStorm !== uiCache.weaponStorm) {
+      uiCache.weaponStorm = wStorm;
+      els.hudWeaponWrap.classList.toggle('is-storm', wStorm);
+    }
+    if (wRefund !== uiCache.weaponRefund) {
+      uiCache.weaponRefund = wRefund;
+      els.hudWeaponWrap.classList.toggle('is-refund', wRefund);
+    }
+    if (wBlasterRefund !== uiCache.weaponBlasterRefund) {
+      uiCache.weaponBlasterRefund = wBlasterRefund;
+      els.hudWeaponWrap.classList.toggle('is-blaster-refund', wBlasterRefund);
+    }
+    if (els.hudSpecialWrap && wShatterReady !== uiCache.specialShatterReady) {
+      uiCache.specialShatterReady = wShatterReady;
+      els.hudSpecialWrap.classList.toggle('is-shatter-ready', wShatterReady);
     }
 
     // Special attack status meter
@@ -15084,6 +17047,15 @@ function frame(timestamp) {
 
   if (Array.isArray(events) && events.length > 0) {
     audio.handleEvents(events);
+    for (let i = 0; i < events.length; i++) {
+      const ev = events[i];
+      if (!ev) continue;
+      if (ev.type === 'laser_refund') {
+        laserRefundFlashTimer = 0.28;
+      } else if (ev.type === 'blaster_refund') {
+        blasterRefundFlashTimer = 0.26;
+      }
+    }
   }
 
   if (state.mode === GAME_STATES.PLAYING && state.player.classId === 'laser') {

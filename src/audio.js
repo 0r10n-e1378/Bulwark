@@ -17,6 +17,8 @@ export function createAudio() {
   let laserFilter = null;
   let laserGain = null;
   let laserActive = false;
+  let lastLaserRefundAt = -1;
+  let lastBlasterRefundAt = -1;
 
   function ensureContext() {
     if (ctx) return ctx;
@@ -217,6 +219,25 @@ export function createAudio() {
       osc.start(now);
       osc.stop(now + duration + 0.04);
     }
+  }
+
+  function playLaserRefund(isMinion = false) {
+    if (!isReady()) return;
+    const now = ctx.currentTime;
+    if (lastLaserRefundAt >= 0 && now - lastLaserRefundAt < 0.12) return;
+    lastLaserRefundAt = now;
+    const base = isMinion ? 740 : 880;
+    playTone({ type: 'sine', f0: base, f1: base * 1.18, duration: 0.11, gain: 0.055, attack: 0.004 });
+    playTone({ type: 'sine', f0: base * 1.5, f1: base * 1.75, duration: 0.14, gain: 0.032, attack: 0.005, delay: 0.02 });
+  }
+
+  function playBlasterRefund() {
+    if (!isReady()) return;
+    const now = ctx.currentTime;
+    if (lastBlasterRefundAt >= 0 && now - lastBlasterRefundAt < 0.09) return;
+    lastBlasterRefundAt = now;
+    playTone({ type: 'triangle', f0: 1720, f1: 2280, duration: 0.04, gain: 0.04, attack: 0.002 });
+    playNoiseBurst({ duration: 0.024, freqStart: 3600, freqEnd: 1800, filterType: 'bandpass', q: 3.4, gain: 0.026 });
   }
 
   function handleEvents(events) {
@@ -515,6 +536,14 @@ export function createAudio() {
           }
           break;
         }
+        case 'laser_refund': {
+          playLaserRefund(Boolean(ev.isMinion));
+          break;
+        }
+        case 'blaster_refund': {
+          playBlasterRefund();
+          break;
+        }
         default:
           break;
       }
@@ -530,6 +559,8 @@ export function createAudio() {
     setMuted,
     isMuted,
     updateLaser,
+    playLaserRefund,
+    playBlasterRefund,
     handleEvents,
     stopAll,
   };

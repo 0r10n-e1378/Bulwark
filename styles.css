@@ -358,8 +358,8 @@ body[data-mode="playing"] #crosshair.is-visible {
 
 .card-key {
   position: absolute;
-  top: 9px;
-  right: 9px;
+  top: 17px;
+  right: 19px;
   width: 20px;
   height: 20px;
   display: inline-flex;
@@ -371,7 +371,7 @@ body[data-mode="playing"] #crosshair.is-visible {
   color: var(--text-sand);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-sm);
-  background: rgba(18, 20, 21, 0.65);
+  background: rgba(18, 20, 21, 0.72);
   transition: color 0.16s ease, border-color 0.16s ease, background-color 0.16s ease;
 }
 
@@ -379,6 +379,7 @@ body[data-mode="playing"] #crosshair.is-visible {
   color: #161819;
   background: var(--card-accent);
   border-color: var(--card-accent);
+  box-shadow: 0 0 0 1px rgba(16, 18, 19, 0.28);
 }
 
 .card-icon-wrap {
@@ -841,7 +842,7 @@ kbd {
 /* Transient Wave Banner */
 .wave-banner {
   position: absolute;
-  top: 76px;
+  top: 52px;
   left: 50%;
   transform: translate3d(-50%, -8px, 0);
   text-align: center;
@@ -857,13 +858,13 @@ kbd {
 
 .wave-banner-title {
   font-family: var(--font-display);
-  font-size: clamp(2rem, 4.2vw, 3rem);
+  font-size: clamp(1.85rem, 3.6vw, 2.55rem);
   font-weight: 800;
   letter-spacing: 0.22em;
   text-indent: 0.22em;
-  line-height: 0.96;
+  line-height: 0.94;
   color: var(--text-ivory);
-  text-shadow: 0 4px 18px rgba(0, 0, 0, 0.78), 0 1px 0 rgba(12, 14, 15, 0.95);
+  text-shadow: 0 4px 18px rgba(0, 0, 0, 0.88), 0 1px 0 rgba(12, 14, 15, 0.95);
 }
 
 .wave-banner.is-clear .wave-banner-title {
@@ -871,14 +872,14 @@ kbd {
 }
 
 .wave-banner-sub {
-  margin-top: 4px;
+  margin-top: 3px;
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   font-weight: 600;
   letter-spacing: 0.2em;
   text-indent: 0.2em;
   color: var(--amber);
-  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.96), 0 1px 2px rgba(0, 0, 0, 0.96);
 }
 
 /* Bottom-Center Diegetic Bar Dock */
@@ -1186,8 +1187,76 @@ body[data-class="engineer"] .meter-fill-weapon {
   color: var(--danger-bright);
 }
 
+body[data-class="glaive"] .dock-special.is-active .meter-fill-special {
+  background: linear-gradient(90deg, #e8842c 0%, #ffd98a 100%);
+  box-shadow: 0 0 12px rgba(242, 138, 48, 0.65);
+}
+
+body[data-class="glaive"] .dock-special.is-active #hud-special-text {
+  color: #ffd98a;
+}
+
+body[data-class="cryo"] .dock-special.is-shatter-ready .meter-track {
+  border-color: rgba(154, 224, 255, 0.85);
+  box-shadow: 0 0 10px rgba(126, 200, 248, 0.56);
+}
+
+body[data-class="cryo"] .dock-special.is-shatter-ready .meter-fill-special {
+  background: linear-gradient(90deg, #5daee6 0%, #c8f0ff 100%);
+  animation: shatterReadyPulse 0.62s ease-in-out infinite alternate;
+}
+
+body[data-class="cryo"] .dock-special.is-shatter-ready #hud-special-text {
+  color: #dcf6ff;
+}
+
 .dock-weapon.is-ready #hud-weapon-text {
   color: var(--accent-active);
+}
+
+/* Glaive Sawstorm active HUD pips & warm amber header */
+body[data-class="glaive"] .dock-weapon.is-storm .mag-pip.is-filled {
+  background: linear-gradient(180deg, #fff1b8 0%, #f28a36 100%);
+  box-shadow: 0 0 6px rgba(242, 138, 48, 0.65);
+  animation: stormPipPulse 0.48s ease-in-out infinite alternate;
+}
+
+.dock-weapon.is-storm #hud-weapon-label,
+.dock-weapon.is-storm #hud-weapon-text {
+  color: #ffd285;
+}
+
+/* Blaster ammo/CD refund golden-amber pulse */
+.dock-weapon.is-blaster-refund .meter-track {
+  border-color: rgba(255, 214, 118, 0.92);
+  box-shadow: 0 0 12px rgba(242, 178, 62, 0.62);
+}
+
+body[data-class="blaster"] .dock-weapon.is-blaster-refund .mag-pip.is-filled {
+  background: linear-gradient(180deg, #fff8d4 0%, #f5b942 100%);
+  box-shadow: 0 0 7px rgba(255, 204, 88, 0.78);
+}
+
+.dock-weapon.is-blaster-refund #hud-weapon-text {
+  color: #ffe8a3;
+}
+
+/* Laser kill charge refund luminous cyan pulse (no stark black empty-track notch contrast!) */
+.dock-weapon.is-refund .meter-track {
+  background: rgba(24, 52, 58, 0.78);
+  border-color: rgba(132, 238, 252, 0.88);
+  box-shadow: 0 0 11px rgba(107, 232, 245, 0.52);
+}
+
+.dock-weapon.is-refund .meter-fill-weapon {
+  background: linear-gradient(90deg, #24a6c2 0%, #6be8f5 68%, #ebffff 100%);
+  border-right: 2px solid #ffffff;
+  box-shadow: 2px 0 8px rgba(107, 232, 245, 0.85);
+  animation: refundPulse 0.28s ease-out 1;
+}
+
+.dock-weapon.is-refund #hud-weapon-text {
+  color: #dcfcff;
 }
 
 @keyframes hpPulse {
@@ -1203,6 +1272,21 @@ body[data-class="engineer"] .meter-fill-weapon {
 @keyframes overheatFlash {
   from { opacity: 0.55; }
   to { opacity: 1; }
+}
+
+@keyframes stormPipPulse {
+  from { filter: brightness(0.96); }
+  to { filter: brightness(1.32); }
+}
+
+@keyframes shatterReadyPulse {
+  from { filter: brightness(0.94); }
+  to { filter: brightness(1.24); }
+}
+
+@keyframes refundPulse {
+  0% { filter: brightness(1.26); }
+  100% { filter: brightness(1); }
 }
 
 /* Modal Overlays (Pause & Game Over) */
@@ -1453,6 +1537,11 @@ body[data-class="engineer"] .meter-fill-weapon {
     margin-bottom: 6px;
   }
 
+  .card-key {
+    top: 15px;
+    right: 15px;
+  }
+
   .class-svg {
     height: 36px;
   }
@@ -1539,8 +1628,8 @@ body[data-class="engineer"] .meter-fill-weapon {
   }
 
   .card-key {
-    top: 7px;
-    right: 7px;
+    top: 13px;
+    right: 14px;
     width: 18px;
     height: 18px;
     font-size: 0.6rem;
@@ -1582,6 +1671,24 @@ body[data-class="engineer"] .meter-fill-weapon {
     gap: 6px 12px;
     padding: 4px 8px;
     font-size: 0.64rem;
+  }
+}
+
+@media (max-width: 560px) {
+  .overlay-title {
+    padding: 24px 12px 20px;
+  }
+
+  .btn-primary .btn-key {
+    display: none;
+  }
+
+  .controls-strip {
+    display: grid;
+    grid-template-columns: repeat(2, auto);
+    justify-content: center;
+    gap: 7px 22px;
+    padding: 6px 10px 2px;
   }
 }
 

@@ -2,6 +2,11 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import { execFileSync } from 'node:child_process';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const REPO_ROOT = path.resolve(__dirname, '..');
 
 import {
   TILE_SIZE,
@@ -781,8 +786,8 @@ runTest('11A. Blind off-screen renderer audit (all arrays), 8-class sim/JSON zer
   }
 
   // Offline bundle syntax & hygiene
-  execFileSync(process.execPath, ['/home/antigravity/game/scripts/bundle.mjs'], { stdio: 'pipe' });
-  const html = fs.readFileSync('/home/antigravity/game/dist/grid_survival.html', 'utf8');
+  execFileSync(process.execPath, [path.join(REPO_ROOT, 'scripts', 'bundle.mjs')], { stdio: 'pipe' });
+  const html = fs.readFileSync(path.join(REPO_ROOT, 'dist', 'grid_survival.html'), 'utf8');
   assert.ok(!/fonts\.googleapis\.com/i.test(html) && !/<script[^>]+src=/i.test(html));
   const js = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].at(-1)[1];
   const stripped = js.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '').replace(/`(?:\\[\s\S]|[^`\\])*`/g, '""').replace(/"(?:\\[\s\S]|[^"\\])*"/g, '""').replace(/'(?:\\[\s\S]|[^'\\])*'/g, '""');

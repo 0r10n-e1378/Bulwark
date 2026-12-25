@@ -269,7 +269,7 @@ export const CLASSES = {
     specialDamage: 48,
     specialStun: 0.35,
     specialChainCount: 3,
-    specialChainRange: 145,
+    specialChainRange: 195,
     specialChainDecay: 0.8,
   },
   cryo: {
@@ -389,6 +389,7 @@ export const CLASSES = {
     fireTrailRadius: 19,
     fireTrailDps: 48,
     fireTrailSpawnInterval: 0.055,
+    fireTrailSpacing: 22,
     fireTrailTickInterval: 0.2,
     specialName: 'Sawstorm',
     specialCooldown: 4.4,

@@ -136,6 +136,11 @@ let hpGhostRatio = 1;
 let hpGhostHold = 0;
 let lastGameOverPopulatedSeed = null;
 let pointerInside = false;
+let laserRefundFlashTimer = 0;
+let lastHudLaserCharge = null;
+let blasterRefundFlashTimer = 0;
+let lastHudBlasterAmmo = null;
+let lastHudBlasterSpecialCd = null;
 
 const keysDown = new Set();
 const input = {
@@ -179,11 +184,15 @@ const uiCache = {
   weaponAmmo: -1,
   weaponMagSize: -1,
   weaponLowAmmo: null,
+  weaponStorm: null,
+  weaponRefund: null,
+  weaponBlasterRefund: null,
   specialText: '',
   specialScale: -1,
   specialReady: null,
   specialActive: null,
   specialCooling: null,
+  specialShatterReady: null,
   dashText: '',
   dashScale: -1,
   dashReady: null,
@@ -342,6 +351,11 @@ function launchNewRun({ freshSeed = true } = {}) {
   resetRun(state, { seed, classId });
   hpGhostRatio = 1;
   hpGhostHold = 0;
+  laserRefundFlashTimer = 0;
+  lastHudLaserCharge = null;
+  blasterRefundFlashTimer = 0;
+  lastHudBlasterAmmo = null;
+  lastHudBlasterSpecialCd = null;
   lastGameOverPopulatedSeed = null;
   startGame(state);
   syncSeedUI();
@@ -357,6 +371,11 @@ function returnToTitle() {
   state.mode = GAME_STATES.TITLE;
   hpGhostRatio = 1;
   hpGhostHold = 0;
+  laserRefundFlashTimer = 0;
+  lastHudLaserCharge = null;
+  blasterRefundFlashTimer = 0;
+  lastHudBlasterAmmo = null;
+  lastHudBlasterSpecialCd = null;
   lastGameOverPopulatedSeed = null;
   syncSeedUI();
   syncUI(0);
@@ -528,16 +547,39 @@ function syncUI(dt) {
     let wMagView = false;
     let wReloading = false;
     let wLowAmmo = false;
+    let wStorm = false;
+    let wRefund = false;
+    let wBlasterRefund = false;
+    let wShatterReady = false;
 
     const cid = state.player.classId;
     if (cid === 'laser') {
+      lastHudBlasterAmmo = null;
+      lastHudBlasterSpecialCd = null;
+      blasterRefundFlashTimer = 0;
       const maxC = Math.max(1, w.maxCharge || 100);
-      wRatio = Math.max(0, Math.min(1, (w.charge ?? maxC) / maxC));
+      const currC = w.charge ?? maxC;
+      if (lastHudLaserCharge !== null && w.firing && (currC - lastHudLaserCharge) > 4) {
+        laserRefundFlashTimer = 0.28;
+      }
+      if ((w.laserRefundFlash || 0) > 0) {
+        laserRefundFlashTimer = Math.max(laserRefundFlashTimer, Math.min(0.32, w.laserRefundFlash));
+      } else if (laserRefundFlashTimer > 0 && dt > 0) {
+        laserRefundFlashTimer = Math.max(0, laserRefundFlashTimer - dt);
+      }
+      lastHudLaserCharge = currC;
+      wRefund = laserRefundFlashTimer > 0.01;
+      wRatio = Math.max(0, Math.min(1, currC / maxC));
       wLabel = 'CHARGE';
       wOverheat = Boolean(w.overheated);
       wText = wOverheat ? 'OVERHEAT' : `${Math.round(wRatio * 100)}%`;
       wReady = !wOverheat && wRatio >= 0.99;
     } else if (cid === 'sword') {
+      lastHudLaserCharge = null;
+      laserRefundFlashTimer = 0;
+      lastHudBlasterAmmo = null;
+      lastHudBlasterSpecialCd = null;
+      blasterRefundFlashTimer = 0;
       const cd = Math.max(0.01, w.swordCooldown || 0.32);
       const timer = Math.max(0, w.swordTimer || 0);
       wRatio = Math.max(0, Math.min(1, 1 - timer / cd));
@@ -545,9 +587,26 @@ function syncUI(dt) {
       wReady = timer <= 0.001;
       wText = wReady ? 'READY' : `${timer.toFixed(2)}s`;
     } else if (cid === 'blaster') {
+      lastHudLaserCharge = null;
+      laserRefundFlashTimer = 0;
       const magSize = Math.max(1, w.magSize || 12);
       const ammo = Math.max(0, Math.min(magSize, w.ammo ?? magSize));
+      const sCdNow = Math.max(0, w.specialCooldown || 0);
       wReloading = Boolean(w.reloading);
+      if (!wReloading && lastHudBlasterAmmo !== null && ammo > lastHudBlasterAmmo) {
+        blasterRefundFlashTimer = 0.26;
+      }
+      if (lastHudBlasterSpecialCd !== null && (lastHudBlasterSpecialCd - sCdNow) > Math.max(0.05, dt + 0.03)) {
+        blasterRefundFlashTimer = 0.26;
+      }
+      if ((w.blasterRefundFlash || 0) > 0) {
+        blasterRefundFlashTimer = Math.max(blasterRefundFlashTimer, Math.min(0.30, w.blasterRefundFlash));
+      } else if (blasterRefundFlashTimer > 0 && dt > 0) {
+        blasterRefundFlashTimer = Math.max(0, blasterRefundFlashTimer - dt);
+      }
+      lastHudBlasterAmmo = ammo;
+      lastHudBlasterSpecialCd = sCdNow;
+      wBlasterRefund = blasterRefundFlashTimer > 0.01;
       if (wReloading) {
         const reloadTotal = Math.max(0.01, w.reloadTime || 1.25);
         const reloadRem = Math.max(0, Math.min(reloadTotal, w.reloadTimer ?? 0));
@@ -573,6 +632,11 @@ function syncUI(dt) {
         }
       }
     } else if (cid === 'mortar') {
+      lastHudLaserCharge = null;
+      laserRefundFlashTimer = 0;
+      lastHudBlasterAmmo = null;
+      lastHudBlasterSpecialCd = null;
+      blasterRefundFlashTimer = 0;
       const cd = Math.max(0.01, CLASSES.mortar.cooldown || 0.68);
       const timer = Math.max(0, w.mortarTimer || 0);
       wRatio = Math.max(0, Math.min(1, 1 - timer / cd));
@@ -580,6 +644,11 @@ function syncUI(dt) {
       wReady = timer <= 0.001;
       wText = wReady ? 'READY' : `${timer.toFixed(2)}s`;
     } else if (cid === 'tesla') {
+      lastHudLaserCharge = null;
+      laserRefundFlashTimer = 0;
+      lastHudBlasterAmmo = null;
+      lastHudBlasterSpecialCd = null;
+      blasterRefundFlashTimer = 0;
       const cd = Math.max(0.01, CLASSES.tesla.cooldown || 0.34);
       const timer = Math.max(0, w.teslaTimer || 0);
       wRatio = Math.max(0, Math.min(1, 1 - timer / cd));
@@ -587,13 +656,18 @@ function syncUI(dt) {
       wReady = timer <= 0.001;
       wText = wReady ? 'READY' : `${timer.toFixed(2)}s`;
     } else if (cid === 'cryo') {
+      lastHudLaserCharge = null;
+      laserRefundFlashTimer = 0;
+      lastHudBlasterAmmo = null;
+      lastHudBlasterSpecialCd = null;
+      blasterRefundFlashTimer = 0;
       const cryoDef = CLASSES.cryo;
-      const snapR = cryoDef.specialRadius ?? 360;
+      const snapR = cryoDef.specialRadius ?? 440;
       const thresh = cryoDef.specialPrimedThreshold ?? 0.45;
       let primed = 0;
       for (let i = 0; i < state.enemies.length; i++) {
         const e = state.enemies[i];
-        if (Math.hypot(e.x - state.player.x, e.y - state.player.y) <= snapR) {
+        if (Math.hypot(e.x - state.player.x, e.y - state.player.y) <= snapR + (e.radius || 0)) {
           if ((e.freezeTimer || 0) > 0 || (e.chill || 0) >= thresh) primed += 1;
         }
       }
@@ -601,7 +675,13 @@ function syncUI(dt) {
       wText = `${primed}`;
       wRatio = Math.max(0, Math.min(1, primed / 6));
       wReady = primed > 0;
+      wShatterReady = primed > 0;
     } else if (cid === 'engineer') {
+      lastHudLaserCharge = null;
+      laserRefundFlashTimer = 0;
+      lastHudBlasterAmmo = null;
+      lastHudBlasterSpecialCd = null;
+      blasterRefundFlashTimer = 0;
       const maxT = Math.max(1, CLASSES.engineer.maxTurrets || 3);
       const tActive = Math.max(0, Math.min(maxT, state.turrets ? state.turrets.length : 0));
       const mActive = Math.max(0, state.mines ? state.mines.length : 0);
@@ -619,25 +699,39 @@ function syncUI(dt) {
         }
       }
     } else if (cid === 'glaive') {
+      lastHudLaserCharge = null;
+      laserRefundFlashTimer = 0;
+      lastHudBlasterAmmo = null;
+      lastHudBlasterSpecialCd = null;
+      blasterRefundFlashTimer = 0;
       const maxB = Math.max(1, CLASSES.glaive.maxBlades || 6);
       let docked = 0;
+      let inStorm = w.bladesInStorm || 0;
       if (state.blades) {
+        inStorm = 0;
         for (let i = 0; i < state.blades.length; i++) {
-          if (state.blades[i].state === 'orbit') docked += 1;
+          const bs = state.blades[i].state;
+          if (bs === 'orbit') docked += 1;
+          else if (bs === 'storm') inStorm += 1;
         }
+      } else if (w.bladesActive !== undefined) {
+        docked = w.bladesDocked ?? 0;
+        inStorm = Math.max(inStorm, w.bladesActive - docked);
       }
-      docked = Math.min(maxB, docked);
-      wLabel = 'BLADES';
-      wText = `${docked} / ${maxB}`;
-      wRatio = docked / maxB;
+      const activeTotal = Math.min(maxB, docked + inStorm);
+      wStorm = inStorm > 0 || Boolean(w.specialActive);
+      const displayCount = wStorm ? (activeTotal > 0 ? activeTotal : maxB) : Math.min(maxB, docked);
+      wLabel = wStorm ? 'STORM' : 'BLADES';
+      wText = `${displayCount} / ${maxB}`;
+      wRatio = displayCount / maxB;
       wMagView = true;
-      wReady = docked === maxB;
-      if (maxB !== uiCache.weaponMagSize || docked !== uiCache.weaponAmmo) {
+      wReady = displayCount === maxB;
+      if (maxB !== uiCache.weaponMagSize || displayCount !== uiCache.weaponAmmo) {
         ensureMagPips(maxB);
         uiCache.weaponMagSize = maxB;
-        uiCache.weaponAmmo = docked;
+        uiCache.weaponAmmo = displayCount;
         for (let i = 0; i < magPipEls.length; i++) {
-          magPipEls[i].classList.toggle('is-filled', i < docked);
+          magPipEls[i].classList.toggle('is-filled', i < displayCount);
         }
       }
     }
@@ -675,6 +769,22 @@ function syncUI(dt) {
     if (wLowAmmo !== uiCache.weaponLowAmmo) {
       uiCache.weaponLowAmmo = wLowAmmo;
       els.hudWeaponWrap.classList.toggle('is-low-ammo', wLowAmmo);
+    }
+    if (wStorm !== uiCache.weaponStorm) {
+      uiCache.weaponStorm = wStorm;
+      els.hudWeaponWrap.classList.toggle('is-storm', wStorm);
+    }
+    if (wRefund !== uiCache.weaponRefund) {
+      uiCache.weaponRefund = wRefund;
+      els.hudWeaponWrap.classList.toggle('is-refund', wRefund);
+    }
+    if (wBlasterRefund !== uiCache.weaponBlasterRefund) {
+      uiCache.weaponBlasterRefund = wBlasterRefund;
+      els.hudWeaponWrap.classList.toggle('is-blaster-refund', wBlasterRefund);
+    }
+    if (els.hudSpecialWrap && wShatterReady !== uiCache.specialShatterReady) {
+      uiCache.specialShatterReady = wShatterReady;
+      els.hudSpecialWrap.classList.toggle('is-shatter-ready', wShatterReady);
     }
 
     // Special attack status meter
@@ -1025,6 +1135,15 @@ function frame(timestamp) {
 
   if (Array.isArray(events) && events.length > 0) {
     audio.handleEvents(events);
+    for (let i = 0; i < events.length; i++) {
+      const ev = events[i];
+      if (!ev) continue;
+      if (ev.type === 'laser_refund') {
+        laserRefundFlashTimer = 0.28;
+      } else if (ev.type === 'blaster_refund') {
+        blasterRefundFlashTimer = 0.26;
+      }
+    }
   }
 
   if (state.mode === GAME_STATES.PLAYING && state.player.classId === 'laser') {
