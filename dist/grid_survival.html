@@ -11724,36 +11724,46 @@ function createRenderer(canvas) {
       ctx.restore();
     }
 
-    // Sword Space wide wall-phasing slash dash halo & forward spear-tip flare
+    // Sword Space wide wall-phasing slash dash: subtle wind-shear wake & dark contrast rim (keeps hero silhouette razor-clear!)
     if (phaseDashing) {
       const pdx = player.dashDirX || Math.cos(player.angle || 0);
       const pdy = player.dashDirY || Math.sin(player.angle || 0);
       const dLen = Math.hypot(pdx, pdy) || 1;
       const nx = pdx / dLen;
       const ny = pdy / dLen;
+      const lAng = Math.atan2(ny, nx);
       ctx.save();
-      const pGrad = ctx.createRadialGradient(player.x, player.y, r * 0.3, player.x, player.y, r + 26);
-      pGrad.addColorStop(0, 'rgba(255, 250, 224, 0.40)');
-      pGrad.addColorStop(0.55, 'rgba(240, 201, 110, 0.38)');
-      pGrad.addColorStop(1, 'rgba(240, 201, 110, 0)');
-      ctx.fillStyle = pGrad;
+      ctx.translate(player.x, player.y);
+      ctx.rotate(lAng);
+
+      // Subtle dark contrast backing halo so the hero reads crisply above bright ivory-gold slash & basalt walls
+      const dGrad = ctx.createRadialGradient(0, 0, 4, 0, 0, r + 15);
+      dGrad.addColorStop(0, 'rgba(12, 10, 9, 0.42)');
+      dGrad.addColorStop(0.65, 'rgba(16, 13, 10, 0.24)');
+      dGrad.addColorStop(1, 'rgba(16, 13, 10, 0)');
+      ctx.fillStyle = dGrad;
       ctx.beginPath();
-      ctx.arc(player.x, player.y, r + 26, 0, Math.PI * 2);
+      ctx.arc(0, 0, r + 15, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.strokeStyle = 'rgba(255, 248, 220, 0.94)';
-      ctx.lineWidth = 2.6;
+      // Delicate swept-back golden slipstream shoulder curves
+      ctx.strokeStyle = 'rgba(255, 224, 138, 0.54)';
+      ctx.lineWidth = 1.9;
+      ctx.lineCap = 'round';
       ctx.beginPath();
-      ctx.arc(player.x, player.y, r + 8, 0, Math.PI * 2);
+      ctx.moveTo(r + 3, -8);
+      ctx.quadraticCurveTo(-5, -18, -28, -19);
+      ctx.moveTo(r + 3, 8);
+      ctx.quadraticCurveTo(-5, 18, -28, 19);
       ctx.stroke();
 
-      // Forward spear-tip blade flare along dash vector
-      ctx.fillStyle = 'rgba(255, 247, 212, 0.92)';
+      // Subtle thin crisp ivory sheen directly at nose ahead of helmet (does NOT swallow body!)
+      ctx.fillStyle = 'rgba(255, 250, 224, 0.72)';
       ctx.beginPath();
-      ctx.moveTo(player.x + nx * (r + 30), player.y + ny * (r + 30));
-      ctx.lineTo(player.x - ny * 12, player.y + nx * 12);
-      ctx.lineTo(player.x - nx * 10, player.y - ny * 10);
-      ctx.lineTo(player.x + ny * 12, player.y - nx * 12);
+      ctx.moveTo(r + 22, 0);
+      ctx.lineTo(r + 5, -2.8);
+      ctx.lineTo(r + 2, 0);
+      ctx.lineTo(r + 5, 2.8);
       ctx.closePath();
       ctx.fill();
       ctx.restore();
@@ -13799,10 +13809,27 @@ function createRenderer(canvas) {
 
   function drawAfterimages(afterimages, camX, camY) {
     if (!afterimages || !afterimages.length) return;
-    const minX = camX - 48;
-    const maxX = camX + viewW + 48;
-    const minY = camY - 48;
-    const maxY = camY + viewH + 48;
+    const minX = camX - 64;
+    const maxX = camX + viewW + 64;
+    const minY = camY - 64;
+    const maxY = camY + viewH + 64;
+
+    // Collect Sword ghosts newest->oldest: max 3 widely spaced (>= 52px), steep fade (kills <><><><> spine chain!)
+    const swordSelected = new Map();
+    let lastSX = Infinity;
+    let lastSY = Infinity;
+    let sCount = 0;
+    for (let i = afterimages.length - 1; i >= 0; i--) {
+      const a = afterimages[i];
+      if (a.classId !== 'sword') continue;
+      if (a.x < minX || a.x > maxX || a.y < minY || a.y > maxY) continue;
+      if (sCount < 3 && (sCount === 0 || Math.hypot(a.x - lastSX, a.y - lastSY) >= 52)) {
+        swordSelected.set(i, sCount);
+        lastSX = a.x;
+        lastSY = a.y;
+        sCount += 1;
+      }
+    }
 
     for (let i = 0; i < afterimages.length; i++) {
       const a = afterimages[i];
@@ -13811,10 +13838,65 @@ function createRenderer(canvas) {
       const t = clamp((a.life !== undefined ? a.life : maxLife) / Math.max(0.01, maxLife), 0, 1);
       if (t <= 0) continue;
 
+      if (a.classId === 'sword') {
+        if (!swordSelected.has(i)) continue;
+        const rank = swordSelected.get(i); // 0=newest, 1=mid, 2=oldest
+        const rankAlpha = rank === 0 ? 0.42 : (rank === 1 ? 0.22 : 0.10);
+        const alpha = rankAlpha * Math.min(1, t * 1.25);
+        let lungeAng = a.angle || 0;
+        for (let j = i + 1; j < afterimages.length; j++) {
+          if (afterimages[j].classId !== 'sword') continue;
+          const ddx = afterimages[j].x - a.x;
+          const ddy = afterimages[j].y - a.y;
+          if (Math.hypot(ddx, ddy) > 8) {
+            lungeAng = Math.atan2(ddy, ddx);
+            break;
+          }
+        }
+        // Subtle crimson-cloak body tint + crisp gold rim stroke so blistering speed reads unmistakably!
+        const cloakFill = rank === 0
+          ? `rgba(176, 86, 54, ${alpha.toFixed(3)})`
+          : (rank === 1
+            ? `rgba(148, 72, 42, ${alpha.toFixed(3)})`
+            : `rgba(104, 58, 34, ${alpha.toFixed(3)})`);
+        const rimCol = rank === 0
+          ? `rgba(255, 224, 134, ${(alpha * 1.25).toFixed(3)})`
+          : `rgba(235, 178, 72, ${(alpha * 1.1).toFixed(3)})`;
+
+        ctx.save();
+        ctx.translate(a.x, a.y);
+        ctx.rotate(lungeAng);
+
+        // Soft rounded-shoulder hooded cloak phantom silhouette (NO sharp diamond wedge tip!)
+        ctx.fillStyle = cloakFill;
+        ctx.strokeStyle = rimCol;
+        ctx.lineWidth = rank === 0 ? 1.5 : 1.1;
+        ctx.beginPath();
+        ctx.moveTo(9, -9);
+        ctx.quadraticCurveTo(14, 0, 9, 9);
+        ctx.quadraticCurveTo(-9, 12, -26 - rank * 4, 6);
+        ctx.quadraticCurveTo(-19, 0, -26 - rank * 4, -6);
+        ctx.quadraticCurveTo(-9, -12, 9, -9);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Subtle head crest curve
+        ctx.fillStyle = rank === 0
+          ? `rgba(252, 228, 162, ${(alpha * 0.92).toFixed(3)})`
+          : rimCol;
+        ctx.beginPath();
+        ctx.arc(4, 0, 6.6, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+        continue;
+      }
+
       const classDef = CLASSES[a.classId] || CLASSES.laser;
       const accent = classDef.accent || C.amber;
       const r = classDef.radius || 15;
-      const shoulderH = a.classId === 'sword' ? 28 : 24;
+      const shoulderH = 24;
 
       ctx.save();
       ctx.translate(a.x, a.y);
@@ -14605,257 +14687,532 @@ function createRenderer(canvas) {
   function drawPhaseTrails(phaseTrails, map, camX, camY, time) {
     if (!phaseTrails || !phaseTrails.length) return;
     const ts = (map && map.tileSize) || TILE_SIZE;
+    const hasGrid = Boolean(map && map.grid);
 
+    // Group consecutive trail segments into unified dash chains so each dash draws ONE sweeping crescent slash!
+    const chains = [];
     for (let i = 0; i < phaseTrails.length; i++) {
       const tr = phaseTrails[i];
-      const width = Math.max(12, tr.width || 40);
-      const halfW = width * 0.5;
-      const isWide = halfW > 28;
-      const pad = Math.max(48, halfW + 44);
-      const minX = camX - pad;
-      const maxX = camX + viewW + pad;
-      const minY = camY - pad;
-      const maxY = camY + viewH + pad;
-      // Fast segment AABB cull against viewport (expanded by halfW for wide ~223px cleave dash!)
-      const segMinX = Math.min(tr.x0, tr.x1);
-      const segMaxX = Math.max(tr.x0, tr.x1);
-      const segMinY = Math.min(tr.y0, tr.y1);
-      const segMaxY = Math.max(tr.y0, tr.y1);
-      if (segMaxX < minX || segMinX > maxX || segMaxY < minY || segMinY > maxY) continue;
-
       const maxLife = Math.max(0.01, tr.maxLife || 0.34);
       const t = clamp((tr.life !== undefined ? tr.life : maxLife) / maxLife, 0, 1);
       if (t <= 0) continue;
+      const lastChain = chains.length ? chains[chains.length - 1] : null;
+      const prev = lastChain ? lastChain.segs[lastChain.segs.length - 1] : null;
+      const segDx = tr.x1 - tr.x0;
+      const segDy = tr.y1 - tr.y0;
+      const segLen = Math.hypot(segDx, segDy);
+      if (prev && Math.hypot(tr.x0 - prev.x1, tr.y0 - prev.y1) <= 46 && (tr.width || 40) === (prev.width || 40)) {
+        lastChain.segs.push(tr);
+        lastChain.head = tr;
+        lastChain.tHead = Math.max(lastChain.tHead, t);
+        if (tr.buffed || tr.overdrive) lastChain.buffed = true;
+        lastChain.totalLen += segLen;
+      } else {
+        chains.push({
+          segs: [tr],
+          tail: tr,
+          head: tr,
+          tHead: t,
+          width: Math.max(12, tr.width || 40),
+          buffed: Boolean(tr.buffed || tr.overdrive),
+          totalLen: segLen,
+          seedIdx: i,
+        });
+      }
+    }
 
-      const dx = tr.x1 - tr.x0;
-      const dy = tr.y1 - tr.y0;
-      const len = Math.hypot(dx, dy) || 1;
-      const nx = dx / len;
-      const ny = dy / len;
-      const px = -ny;
-      const py = nx;
-      const angle = Math.atan2(dy, dx);
-      const isBuffed = Boolean(tr.buffed || tr.overdrive);
-      const baseCol = tr.color || (isBuffed ? '#ffda78' : C.swordBlade);
+    for (let ci = 0; ci < chains.length; ci++) {
+      const ch = chains[ci];
+      const halfW = ch.width * 0.5;
+      const isWide = halfW > 28;
+      const sx = ch.tail.x0;
+      const sy = ch.tail.y0;
+      const hx = ch.head.x1;
+      const hy = ch.head.y1;
+      const pad = Math.max(72, halfW + 96);
+
+      // Strict viewport AABB cull across the full dash chain (100% blind off-screen!)
+      const minCX = Math.min(sx, hx) - pad;
+      const maxCX = Math.max(sx, hx) + pad;
+      const minCY = Math.min(sy, hy) - pad;
+      const maxCY = Math.max(sy, hy) + pad;
+      if (maxCX < camX || minCX > camX + viewW || maxCY < camY || minCY > camY + viewH) continue;
+
+      const t = ch.tHead;
+      const dx = hx - sx;
+      const dy = hy - sy;
+      let chainLen = Math.hypot(dx, dy);
+      if (chainLen < 1) {
+        chainLen = 1;
+      }
+      const nx = chainLen > 1 ? dx / chainLen : 1;
+      const ny = chainLen > 1 ? dy / chainLen : 0;
+      const angle = Math.atan2(ny, nx);
+      const isBuffed = ch.buffed;
+      const chainSeed = hash2(Math.round(sx), Math.round(sy), Math.round(ch.width) + ci * 13);
+
+      // Legacy narrow fallback (~40px)
+      if (!isWide) {
+        ctx.save();
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = hexToRgba(C.swordBlade, t * 0.36);
+        ctx.lineWidth = Math.max(3, ch.width * 0.8 * t);
+        ctx.beginPath();
+        ctx.moveTo(sx, sy);
+        ctx.lineTo(hx, hy);
+        ctx.stroke();
+        ctx.strokeStyle = `rgba(255, 250, 232, ${(t * 0.96).toFixed(3)})`;
+        ctx.lineWidth = Math.max(1.4, 4.8 * t);
+        ctx.beginPath();
+        ctx.moveTo(sx, sy);
+        ctx.lineTo(hx, hy);
+        ctx.stroke();
+        ctx.restore();
+        continue;
+      }
+
+      // Lifecycle curves: fierce wide sweep at launch, swift razor dissolution during post-dash fade
+      const launchProg = clamp(chainLen / 72, 0, 1);
+      const flareW = 0.74 + 0.26 * (1 - Math.pow(1 - launchProg, 2.2));
+      const spanY = halfW * flareW;
+      const activeFade = t > 0.68 ? 1.0 : clamp(t / 0.68, 0, 1);
+      // Both body AND white leading edge dissolve smoothly post-dash so aftermath never leaves a stiff white ')' bracket!
+      const bodyLife = clamp((t - 0.14) / 0.86, 0, 1);
+      const bladeBodyAlpha = Math.pow(bodyLife, 1.30);
+      const edgeAlpha = clamp(Math.pow(bodyLife, 1.24) * 1.02, 0, 1);
+      const fadeAlpha = clamp(Math.pow(t, 0.88), 0, 1);
+      const wakeLen = Math.min(240, Math.max(48, chainLen + 10));
+      const asymSign = (chainSeed & 1) === 0 ? 1 : -1;
+      const asym = asymSign * 0.09;
+      const noseFwd = 28 + 8 * launchProg + (isBuffed ? 4 : 0);
+      // Smooth wide-swept samurai moon covering full ~223px width with fuller asymmetric katana ribbon
+      const hornSweep = (52 + 14 * flareW + (isBuffed ? 7 : 0)) * (0.86 + 0.14 * activeFade);
+      const bladeThick = (isBuffed ? 44 : 37) * (0.24 + 0.76 * Math.pow(activeFade, 0.86));
+      const edgeThick = (isBuffed ? 5.6 : 4.6) * (0.32 + 0.68 * activeFade);
+      const haloThick = (isBuffed ? 12 : 9) * (0.35 + 0.65 * activeFade);
+
+      // Exact osculating circle center behind the crescent so radial gradients follow the curved blade to BOTH needle horns!
+      const arcR = (spanY * spanY + hornSweep * hornSweep) / Math.max(20, 2 * hornSweep);
+      const arcCX = noseFwd - arcR;
+
+      // Build smooth asymmetric curved crescent geometry in local lunge space (+x forward, y lateral)
+      const steps = 40;
+      const outerPts = [];
+      const innerPts = [];
+      const edgeInPts = [];
+      const haloOutPts = [];
+      const haloInPts = [];
+      const harmOutPts = [];
+      const harmInPts = [];
+      const shadowOutPts = [];
+      const shadowInPts = [];
+      for (let k = 0; k <= steps; k++) {
+        const u = -1 + (2 * k) / steps;
+        const au = Math.abs(u);
+        const y = u * spanY;
+        const skew = asym * u * 19;
+        const ox = noseFwd - hornSweep * Math.pow(au, 2.0) + skew;
+        const taper = Math.pow(Math.max(0, 1 - u * u), 0.72);
+        const thickBias = 1 + asymSign * u * 0.22;
+        const th = bladeThick * taper * thickBias;
+        const edgeW = edgeThick * Math.pow(Math.max(0, 1 - u * u), 0.58);
+        const haloT = haloThick * Math.pow(Math.max(0, 1 - u * u), 0.68);
+        const harmW = (isBuffed ? 4.2 : 2.8) * Math.pow(Math.max(0, 1 - u * u), 0.82);
+        const harmMid = ox - th * 0.34;
+        outerPts.push({ x: ox, y });
+        innerPts.push({ x: ox - th, y });
+        edgeInPts.push({ x: ox - edgeW, y });
+        haloOutPts.push({ x: ox + haloT * 0.42, y });
+        haloInPts.push({ x: ox - haloT * 0.78, y });
+        harmOutPts.push({ x: harmMid + harmW * 0.5, y });
+        harmInPts.push({ x: harmMid - harmW * 0.5, y });
+        shadowOutPts.push({ x: ox - 1.5, y });
+        shadowInPts.push({ x: ox - th - (7 + 7 * activeFade) * taper, y });
+      }
 
       ctx.save();
+      ctx.translate(hx, hy);
+      ctx.rotate(angle);
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
 
-      if (isWide) {
-        // Dramatic wide crescent/ribbon wall-phasing cleave corridor spanning full trail.width (~223px!)
-        const nextTr = i + 1 < phaseTrails.length ? phaseTrails[i + 1] : null;
-        const isHead = !nextTr || Math.hypot(nextTr.x0 - tr.x1, nextTr.y0 - tr.y1) > 40;
-        const prevTr = i > 0 ? phaseTrails[i - 1] : null;
-        const isTail = !prevTr || Math.hypot(tr.x0 - prevTr.x1, tr.y0 - prevTr.y1) > 40;
-        const bow = Math.min(46, halfW * 0.34);
-        const currHalfW = halfW * (0.90 + 0.10 * t);
-        const nextHalfW = isHead ? currHalfW : halfW * (0.90 + 0.10 * clamp(((nextTr.life !== undefined ? nextTr.life : maxLife) / Math.max(0.01, nextTr.maxLife || maxLife)), 0, 1));
-        const prevHalfW = isTail ? currHalfW * 0.90 : halfW * (0.90 + 0.10 * clamp(((prevTr.life !== undefined ? prevTr.life : maxLife) / Math.max(0.01, prevTr.maxLife || maxLife)), 0, 1));
-        const cxMid = (tr.x0 + tr.x1) * 0.5;
-        const cyMid = (tr.y0 + tr.y1) * 0.5;
-        const flx = tr.x1 + px * nextHalfW;
-        const fly = tr.y1 + py * nextHalfW;
-        const frx = tr.x1 - px * nextHalfW;
-        const fry = tr.y1 - py * nextHalfW;
-        const fcx = tr.x1 + nx * (bow * 1.42);
-        const fcy = tr.y1 + ny * (bow * 1.42);
-        const tlx = tr.x0 + px * prevHalfW;
-        const tly = tr.y0 + py * prevHalfW;
-        const trx = tr.x0 - px * prevHalfW;
-        const try_ = tr.y0 - py * prevHalfW;
-
-        // 1) Seamless translucent corridor swath (flat interior joints, bowed crescent front cap on head!)
-        const swathGrad = ctx.createLinearGradient(tr.x0, tr.y0, tr.x1 + nx * (isHead ? bow : 0), tr.y1 + ny * (isHead ? bow : 0));
-        swathGrad.addColorStop(0, hexToRgba(isBuffed ? '#f5a938' : baseCol, (isBuffed ? 0.12 : 0.09) * t));
-        swathGrad.addColorStop(1, hexToRgba(isBuffed ? '#ffd978' : '#f5d27e', (isBuffed ? 0.24 : 0.19) * t));
-        ctx.fillStyle = swathGrad;
+      // 1) Balanced soft arc-hugging slipstream wash trailing behind BOTH wings (never pinches into a cone spoke!)
+      if (bladeBodyAlpha > 0.02) {
+        const mistGrad = ctx.createRadialGradient(
+          arcCX, 0, Math.max(4, arcR - bladeThick * 2.55),
+          arcCX, 0, arcR + 2
+        );
+        mistGrad.addColorStop(0, 'rgba(232, 152, 48, 0)');
+        mistGrad.addColorStop(0.56, isBuffed
+          ? `rgba(255, 168, 42, ${(bladeBodyAlpha * 0.09).toFixed(3)})`
+          : `rgba(218, 146, 48, ${(bladeBodyAlpha * 0.065).toFixed(3)})`);
+        mistGrad.addColorStop(1, isBuffed
+          ? `rgba(255, 224, 128, ${(bladeBodyAlpha * 0.16).toFixed(3)})`
+          : `rgba(240, 200, 108, ${(bladeBodyAlpha * 0.11).toFixed(3)})`);
+        ctx.fillStyle = mistGrad;
         ctx.beginPath();
-        ctx.moveTo(tlx, tly);
-        ctx.lineTo(flx, fly);
-        if (isHead) ctx.quadraticCurveTo(fcx, fcy, frx, fry);
-        else ctx.lineTo(frx, fry);
-        ctx.lineTo(trx, try_);
-        if (isTail) ctx.quadraticCurveTo(tr.x0 + nx * (bow * 0.28), tr.y0 + ny * (bow * 0.28), tlx, tly);
+        for (let k = 0; k <= steps; k++) {
+          const p = outerPts[k];
+          if (k === 0) ctx.moveTo(p.x, p.y);
+          else ctx.lineTo(p.x, p.y);
+        }
+        for (let k = steps; k >= 0; k--) {
+          const u = -1 + (2 * k) / steps;
+          const taper = Math.pow(Math.max(0, 1 - u * u), 0.72);
+          ctx.lineTo(outerPts[k].x - (bladeThick + 46) * taper, outerPts[k].y);
+        }
         ctx.closePath();
         ctx.fill();
-
-        // Subtle outer edge trim rails delineating exact ~223px cleave corridor boundary
-        ctx.strokeStyle = hexToRgba(isBuffed ? '#ffd978' : '#e8b954', t * 0.62);
-        ctx.lineWidth = Math.max(1.2, 2.8 * t);
-        ctx.beginPath();
-        ctx.moveTo(tlx, tly);
-        ctx.lineTo(flx, fly);
-        ctx.moveTo(trx, try_);
-        ctx.lineTo(frx, fry);
-        ctx.stroke();
-
-        // 2) Forged steel-amber & dark-contrast motion streaks across the full width
-        const streakFracs = [-0.82, -0.56, -0.28, 0.28, 0.56, 0.82];
-        for (let k = 0; k < streakFracs.length; k++) {
-          const sf = streakFracs[k];
-          const off = sf * currHalfW;
-          const bulge = isHead ? (1 - sf * sf) * bow * 0.68 : 0;
-          const ex = tr.x1 + px * off + nx * bulge;
-          const ey = tr.y1 + py * off + ny * bulge;
-          const sx = tr.x0 + px * off;
-          const sy = tr.y0 + py * off;
-          if (k % 2 === 0) {
-            ctx.strokeStyle = `rgba(26, 20, 14, ${(t * 0.24).toFixed(3)})`;
-            ctx.lineWidth = Math.max(0.9, 1.8 * t);
-            ctx.beginPath();
-            ctx.moveTo(sx + px * 1.6, sy + py * 1.6);
-            ctx.lineTo(ex + px * 1.6, ey + py * 1.6);
-            ctx.stroke();
-          }
-          ctx.strokeStyle = k % 2 === 0
-            ? `rgba(255, 244, 208, ${(t * (isBuffed ? 0.58 : 0.42)).toFixed(3)})`
-            : hexToRgba(isBuffed ? '#ffbe4f' : '#e89c3a', t * 0.40);
-          ctx.lineWidth = Math.max(0.9, (k % 2 === 0 ? 1.8 : 2.3) * t);
-          ctx.beginPath();
-          ctx.moveTo(sx, sy);
-          ctx.lineTo(ex, ey);
-          ctx.stroke();
-        }
-
-        // Center phase seam connecting the whole dash
-        ctx.strokeStyle = `rgba(255, 250, 232, ${(t * 0.68).toFixed(3)})`;
-        ctx.lineWidth = Math.max(1.0, 2.8 * t);
-        ctx.beginPath();
-        ctx.moveTo(tr.x0, tr.y0);
-        ctx.lineTo(cxMid + nx * (len * 0.5 + (isHead ? bow * 0.72 : 0)), cyMid + ny * (len * 0.5 + (isHead ? bow * 0.72 : 0)));
-        ctx.stroke();
-
-        // 3) ONLY on the leading front edge: bold golden crescent blade band + ivory razor arc + glint star!
-        if (isHead) {
-          const bandBack = 28 + 14 * t;
-          const blx = tr.x1 - nx * bandBack * 0.65 + px * currHalfW;
-          const bly = tr.y1 - ny * bandBack * 0.65 + py * currHalfW;
-          const brx = tr.x1 - nx * bandBack * 0.65 - px * currHalfW;
-          const bry = tr.y1 - ny * bandBack * 0.65 - py * currHalfW;
-          const bcx = tr.x1 - nx * bandBack + nx * (bow * 1.12);
-          const bcy = tr.y1 - ny * bandBack + ny * (bow * 1.12);
-          ctx.fillStyle = hexToRgba(isBuffed ? '#fff0b2' : '#f2d382', t * (isBuffed ? 0.62 : 0.48));
-          ctx.beginPath();
-          ctx.moveTo(flx, fly);
-          ctx.quadraticCurveTo(fcx, fcy, frx, fry);
-          ctx.lineTo(brx, bry);
-          ctx.quadraticCurveTo(bcx, bcy, blx, bly);
-          ctx.closePath();
-          ctx.fill();
-
-          ctx.strokeStyle = hexToRgba(isBuffed ? '#ffcf64' : '#f2b850', t * 0.72);
-          ctx.lineWidth = Math.max(2.6, (isBuffed ? 12 : 9.5) * t);
-          ctx.beginPath();
-          ctx.moveTo(flx, fly);
-          ctx.quadraticCurveTo(fcx, fcy, frx, fry);
-          ctx.stroke();
-
-          ctx.strokeStyle = `rgba(255, 252, 234, ${(t * 0.98).toFixed(3)})`;
-          ctx.lineWidth = Math.max(1.8, (isBuffed ? 5.2 : 4.2) * t);
-          ctx.beginPath();
-          ctx.moveTo(flx, fly);
-          ctx.quadraticCurveTo(fcx, fcy, frx, fry);
-          ctx.stroke();
-
-          const tipX = tr.x1 + nx * (bow * 0.74);
-          const tipY = tr.y1 + ny * (bow * 0.74);
-          const gl = 7 + t * (isBuffed ? 13 : 10);
-          ctx.fillStyle = `rgba(255, 252, 236, ${t.toFixed(3)})`;
-          ctx.beginPath();
-          ctx.moveTo(tipX, tipY - gl); ctx.lineTo(tipX + 2.6, tipY - 2.6);
-          ctx.lineTo(tipX + gl, tipY); ctx.lineTo(tipX + 2.6, tipY + 2.6);
-          ctx.lineTo(tipX, tipY + gl); ctx.lineTo(tipX - 2.6, tipY + 2.6);
-          ctx.lineTo(tipX - gl, tipY); ctx.lineTo(tipX - 2.6, tipY - 2.6);
-          ctx.closePath();
-          ctx.fill();
-        }
-      } else {
-        // Legacy narrow phase-slice ribbon fallback (~40px)
-        ctx.strokeStyle = hexToRgba(baseCol, t * 0.34);
-        ctx.lineWidth = Math.max(4, width * 0.85 * t);
-        ctx.beginPath();
-        ctx.moveTo(tr.x0, tr.y0);
-        ctx.lineTo(tr.x1, tr.y1);
-        ctx.stroke();
-
-        const midW = Math.max(2, width * 0.4 * t);
-        ctx.fillStyle = hexToRgba(baseCol, t * 0.78);
-        ctx.beginPath();
-        ctx.moveTo(tr.x0, tr.y0);
-        ctx.lineTo(tr.x0 + nx * (len * 0.86) + px * midW, tr.y0 + ny * (len * 0.86) + py * midW);
-        ctx.lineTo(tr.x1, tr.y1);
-        ctx.lineTo(tr.x0 + nx * (len * 0.86) - px * midW, tr.y0 + ny * (len * 0.86) - py * midW);
-        ctx.closePath();
-        ctx.fill();
-
-        ctx.strokeStyle = `rgba(255, 250, 224, ${(t * 0.65).toFixed(3)})`;
-        ctx.lineWidth = Math.max(1, 2.2 * t);
-        for (const side of [-1, 1]) {
-          const off = side * (9 + (1 - t) * 8);
-          ctx.beginPath();
-          ctx.moveTo(tr.x0 + px * off, tr.y0 + py * off);
-          ctx.lineTo(tr.x1 + px * (off * 0.5), tr.y1 + py * (off * 0.5));
-          ctx.stroke();
-        }
-
-        ctx.strokeStyle = `rgba(255, 250, 232, ${(t * 0.98).toFixed(3)})`;
-        ctx.lineWidth = Math.max(1.5, 5.5 * t);
-        ctx.beginPath();
-        ctx.moveTo(tr.x0, tr.y0);
-        ctx.lineTo(tr.x1, tr.y1);
-        ctx.stroke();
       }
 
-      // Wall-entry & exit fracture sparks where the slice cuts straight through solid basalt walls!
-      if (map && map.grid) {
-        const lanes = isWide ? [-0.76, -0.38, 0, 0.38, 0.76] : [0];
-        const step = isWide ? 18 : 12;
-        const vMinX = camX - 36;
-        const vMaxX = camX + viewW + 36;
-        const vMinY = camY - 36;
-        const vMaxY = camY + viewH + 36;
-        for (let li = 0; li < lanes.length; li++) {
-          const off = lanes[li] * halfW;
-          const ox0 = tr.x0 + px * off;
-          const oy0 = tr.y0 + py * off;
-          let prevWall = isWallTile(map, Math.floor(ox0 / ts), Math.floor(oy0 / ts));
-          for (let d = step; d <= len; d += step) {
-            const sx = ox0 + nx * d;
-            const sy = oy0 + ny * d;
-            const inWall = isWallTile(map, Math.floor(sx / ts), Math.floor(sy / ts));
-            if (inWall !== prevWall) {
-              if (sx >= vMinX && sx <= vMaxX && sy >= vMinY && sy <= vMaxY) {
-                ctx.save();
-                ctx.translate(sx, sy);
-                ctx.rotate(angle);
-                const sparkR = (li === 2 || !isWide ? 18 : 13) * t + 5;
-                const fg = ctx.createRadialGradient(0, 0, 1, 0, 0, sparkR);
-                fg.addColorStop(0, `rgba(255, 252, 230, ${(t * 0.9).toFixed(3)})`);
-                fg.addColorStop(0.45, `rgba(240, 201, 110, ${(t * 0.58).toFixed(3)})`);
-                fg.addColorStop(1, 'rgba(240, 201, 110, 0)');
-                ctx.fillStyle = fg;
-                ctx.beginPath();
-                ctx.arc(0, 0, sparkR, 0, Math.PI * 2);
-                ctx.fill();
-
-                ctx.strokeStyle = `rgba(255, 250, 224, ${(t * 0.96).toFixed(3)})`;
-                ctx.lineWidth = Math.max(1.1, 2.2 * t);
-                const fh = (isWide ? 9 : 12) + t * 9 + Math.sin(time * 30 + d + li * 2.1) * 2;
-                ctx.beginPath();
-                ctx.moveTo(0, -fh); ctx.lineTo(0, fh);
-                ctx.moveTo(-5, -fh * 0.52); ctx.lineTo(5, fh * 0.52);
-                ctx.moveTo(-5, fh * 0.52); ctx.lineTo(5, -fh * 0.52);
-                ctx.stroke();
-                ctx.restore();
-              }
-              prevWall = inWall;
-            }
-          }
+      // 2) Balanced arc-swept curved wind-shear ribbons trailing BOTH upper & lower wings along slash tangent!
+      //    (ZERO harp-string spokes radiating from a single point, ZERO lopsided empty half!)
+      const wingFracs = [0.24, 0.50, 0.76];
+      for (let sideIdx = 0; sideIdx < 2; sideIdx++) {
+        const side = sideIdx === 0 ? -1 : 1;
+        for (let wi = 0; wi < wingFracs.length; wi++) {
+          const wh = hash2(chainSeed, sideIdx * 17 + wi + 5, 0x6f19);
+          const latF = (wingFracs[wi] + (((wh & 31) / 31) - 0.5) * 0.08) * side;
+          const auL = Math.abs(latF);
+          const tipX = (noseFwd - hornSweep * Math.pow(auL, 2.0) + asym * latF * 19) - (10 + ((wh >>> 5) & 7) * 2.5);
+          const tipY = latF * spanY * 0.96;
+          const ribbonLen = Math.min(wakeLen * 0.92, 46 + (((wh >>> 8) & 15) / 15) * 66);
+          const tailX = tipX - ribbonLen;
+          // Gentle slight sweep toward center along rear tangent — natural blade-wake flow, NEVER taut origin chords!
+          const driftIn = side * (6 + ribbonLen * 0.14);
+          const tailY = tipY - driftIn;
+          const ctrlX = tipX - ribbonLen * 0.48;
+          const ctrlY = tipY - driftIn * 0.24;
+          const hw = (wi === 1 ? 1.85 : 1.3) * (0.45 + 0.55 * fadeAlpha);
+          const wAlpha = (wi === 2 ? 0.36 : 0.48) * fadeAlpha * (isBuffed ? 1.18 : 1.0);
+          ctx.fillStyle = (wi + sideIdx) % 2 === 0
+            ? `rgba(255, 244, 198, ${(wAlpha * 0.9).toFixed(3)})`
+            : `rgba(242, 174, 54, ${(wAlpha * 0.9).toFixed(3)})`;
+          ctx.beginPath();
+          ctx.moveTo(tailX, tailY);
+          ctx.quadraticCurveTo(ctrlX, ctrlY - hw, tipX, tipY);
+          ctx.quadraticCurveTo(ctrlX, ctrlY + hw, tailX, tailY);
+          ctx.closePath();
+          ctx.fill();
         }
+      }
+
+      // 3) Soft broken whisper-thin rear slipstream arcs (avoids rigid bowstring silhouette!)
+      if (bladeBodyAlpha > 0.04) {
+        const segDefs = [
+          [2, 16, 17, 0.24],
+          [24, 38, 17, 0.22],
+          [5, 15, 31, 0.14],
+          [25, 35, 31, 0.13],
+        ];
+        for (let si = 0; si < segDefs.length; si++) {
+          const [k0, k1, backOff, baseA] = segDefs[si];
+          const a = baseA * bladeBodyAlpha * (isBuffed ? 1.18 : 1.0);
+          ctx.fillStyle = si < 2
+            ? `rgba(255, 214, 118, ${a.toFixed(3)})`
+            : `rgba(232, 154, 48, ${a.toFixed(3)})`;
+          ctx.beginPath();
+          for (let k = k0; k <= k1; k++) {
+            const localF = (k - k0) / Math.max(1, k1 - k0);
+            const tW = Math.sin(localF * Math.PI) * (si < 2 ? 2.1 : 1.3);
+            const x = innerPts[k].x - backOff + asymSign * (-1 + (2 * k) / steps) * 4;
+            const y = innerPts[k].y * (si < 2 ? 0.94 : 0.87);
+            if (k === k0) ctx.moveTo(x, y);
+            else ctx.lineTo(x + tW * 0.5, y);
+          }
+          for (let k = k1; k >= k0; k--) {
+            const localF = (k - k0) / Math.max(1, k1 - k0);
+            const tW = Math.sin(localF * Math.PI) * (si < 2 ? 2.1 : 1.3);
+            const x = innerPts[k].x - backOff + asymSign * (-1 + (2 * k) / steps) * 4;
+            const y = innerPts[k].y * (si < 2 ? 0.94 : 0.87);
+            ctx.lineTo(x - tW * 0.5, y);
+          }
+          ctx.closePath();
+          ctx.fill();
+        }
+      }
+
+      // 4) Arc-following soft dark forged-steel contrast shadow (makes gold scream off #666b66 wall caps!)
+      if (bladeBodyAlpha > 0.02) {
+        const shGrad = ctx.createRadialGradient(
+          arcCX, 0, Math.max(4, arcR - bladeThick - 18),
+          arcCX, 0, arcR + 1
+        );
+        shGrad.addColorStop(0, 'rgba(14, 11, 9, 0)');
+        shGrad.addColorStop(0.55, `rgba(14, 11, 9, ${(bladeBodyAlpha * 0.38).toFixed(3)})`);
+        shGrad.addColorStop(1, `rgba(14, 11, 9, ${(bladeBodyAlpha * 0.24).toFixed(3)})`);
+        ctx.fillStyle = shGrad;
+        ctx.beginPath();
+        for (let k = 0; k <= steps; k++) {
+          const p = shadowOutPts[k];
+          if (k === 0) ctx.moveTo(p.x, p.y);
+          else ctx.lineTo(p.x, p.y);
+        }
+        for (let k = steps; k >= 0; k--) {
+          const p = shadowInPts[k];
+          ctx.lineTo(p.x, p.y);
+        }
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // 5) Tapered amber outer halo sliver (ZERO blunt round-cap double-bar horn tips!)
+      if (bladeBodyAlpha > 0.02) {
+        ctx.fillStyle = isBuffed
+          ? `rgba(255, 166, 36, ${(bladeBodyAlpha * 0.34).toFixed(3)})`
+          : `rgba(232, 148, 38, ${(bladeBodyAlpha * 0.24).toFixed(3)})`;
+        ctx.beginPath();
+        for (let k = 0; k <= steps; k++) {
+          const p = haloOutPts[k];
+          if (k === 0) ctx.moveTo(p.x, p.y);
+          else ctx.lineTo(p.x, p.y);
+        }
+        for (let k = steps; k >= 0; k--) {
+          const p = haloInPts[k];
+          ctx.lineTo(p.x, p.y);
+        }
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // 6) Arc-following RADIAL molten-gold crescent body (rich bronze->gold->ivory ALL THE WAY to both needle horns!)
+      if (bladeBodyAlpha > 0.02) {
+        const bladeGrad = ctx.createRadialGradient(
+          arcCX, 0, Math.max(4, arcR - bladeThick * 1.16),
+          arcCX, 0, arcR + 1.5
+        );
+        if (isBuffed) {
+          bladeGrad.addColorStop(0, 'rgba(204, 88, 16, 0)');
+          bladeGrad.addColorStop(0.24, `rgba(238, 142, 30, ${(bladeBodyAlpha * 0.48).toFixed(3)})`);
+          bladeGrad.addColorStop(0.64, `rgba(255, 218, 102, ${(bladeBodyAlpha * 0.90).toFixed(3)})`);
+          bladeGrad.addColorStop(1, `rgba(255, 252, 232, ${(bladeBodyAlpha * 0.98).toFixed(3)})`);
+        } else {
+          bladeGrad.addColorStop(0, 'rgba(176, 94, 24, 0)');
+          bladeGrad.addColorStop(0.26, `rgba(226, 148, 42, ${(bladeBodyAlpha * 0.44).toFixed(3)})`);
+          bladeGrad.addColorStop(0.66, `rgba(246, 216, 132, ${(bladeBodyAlpha * 0.86).toFixed(3)})`);
+          bladeGrad.addColorStop(1, `rgba(255, 250, 228, ${(bladeBodyAlpha * 0.96).toFixed(3)})`);
+        }
+        ctx.fillStyle = bladeGrad;
+        ctx.beginPath();
+        for (let k = 0; k <= steps; k++) {
+          const p = outerPts[k];
+          if (k === 0) ctx.moveTo(p.x, p.y);
+          else ctx.lineTo(p.x, p.y);
+        }
+        for (let k = steps; k >= 0; k--) {
+          const p = innerPts[k];
+          ctx.lineTo(p.x, p.y);
+        }
+        ctx.closePath();
+        ctx.fill();
+
+        // Tapered Overdrive / forged inner harmonic ivory-gold highlight sliver (0px at both horn tips!)
+        if (isBuffed) {
+          ctx.fillStyle = `rgba(255, 248, 206, ${(bladeBodyAlpha * 0.68).toFixed(3)})`;
+          ctx.beginPath();
+          for (let k = 0; k <= steps; k++) {
+            const p = harmOutPts[k];
+            if (k === 0) ctx.moveTo(p.x, p.y);
+            else ctx.lineTo(p.x, p.y);
+          }
+          for (let k = steps; k >= 0; k--) {
+            const p = harmInPts[k];
+            ctx.lineTo(p.x, p.y);
+          }
+          ctx.closePath();
+          ctx.fill();
+        }
+      }
+
+      // 7) Needle-fine blazing white-hot cutting edge sliver (dissolves cleanly with bladeBodyAlpha!)
+      if (edgeAlpha > 0.02) {
+        ctx.fillStyle = `rgba(255, 253, 246, ${edgeAlpha.toFixed(3)})`;
+        ctx.beginPath();
+        for (let k = 0; k <= steps; k++) {
+          const p = outerPts[k];
+          if (k === 0) ctx.moveTo(p.x, p.y);
+          else ctx.lineTo(p.x, p.y);
+        }
+        for (let k = steps; k >= 0; k--) {
+          const p = edgeInPts[k];
+          ctx.lineTo(p.x, p.y);
+        }
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // 8) Compact razor-fine lunge gleam (collapses swiftly when t < 0.72 so no arrow shaft / aftermath glare over hero!)
+      const iaiAlpha = t > 0.72 ? fadeAlpha : fadeAlpha * Math.pow(clamp((t - 0.28) / 0.44, 0, 1), 1.6);
+      if (iaiAlpha > 0.03) {
+        const iaiBack = Math.min(wakeLen * 0.56, 108);
+        const iaiFwd = noseFwd + (isBuffed ? 15 : 11);
+        const iaiH = (isBuffed ? 2.0 : 1.55) * (0.4 + 0.6 * activeFade);
+        ctx.fillStyle = `rgba(255, 206, 98, ${(iaiAlpha * 0.34).toFixed(3)})`;
+        ctx.beginPath();
+        ctx.moveTo(-iaiBack, 0);
+        ctx.lineTo(0, -iaiH * 2.1);
+        ctx.lineTo(iaiFwd + 4, 0);
+        ctx.lineTo(0, iaiH * 2.1);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = `rgba(255, 253, 244, ${(iaiAlpha * 0.78).toFixed(3)})`;
+        ctx.beginPath();
+        ctx.moveTo(-iaiBack * 0.9, 0);
+        ctx.lineTo(noseFwd - 4, -iaiH);
+        ctx.lineTo(iaiFwd, 0);
+        ctx.lineTo(noseFwd - 4, iaiH);
+        ctx.closePath();
+        ctx.fill();
+
+        // Crisp delicate apex glint (single star at cutting center only)
+        const gx = noseFwd + 2;
+        const gy = asymSign * 1.5;
+        const gH = (isBuffed ? 14 : 10) * (0.45 + 0.55 * activeFade);
+        const gW = (isBuffed ? 20 : 14) * (0.45 + 0.55 * activeFade);
+        ctx.fillStyle = `rgba(255, 253, 244, ${(iaiAlpha * 0.88).toFixed(3)})`;
+        ctx.beginPath();
+        ctx.moveTo(gx - gW * 0.35, gy);
+        ctx.lineTo(gx, gy - 1.2);
+        ctx.lineTo(gx + gW * 0.65, gy);
+        ctx.lineTo(gx, gy + 1.2);
+        ctx.closePath();
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(gx - 1.3, gy - gH * 0.8);
+        ctx.lineTo(gx + 1.0, gy);
+        ctx.lineTo(gx + 1.3, gy + gH * 0.8);
+        ctx.lineTo(gx - 1.0, gy);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // 9) Cooling diagonal ember needle flecks carrying the aftermath (extra rich as crescent dissolves!)
+      const moteCount = t < 0.78 ? 18 : 8;
+      for (let mi = 0; mi < moteCount; mi++) {
+        const mh = hash2(chainSeed, mi + 91, 0x2d4b);
+        const age = 1 - t;
+        const u = -0.94 + (((mh & 255) / 255) * 1.88);
+        const baseOx = noseFwd - hornSweep * Math.pow(Math.abs(u), 2.02) + asym * u * 18;
+        const mx = baseOx - (8 + (((mh >>> 8) & 63) / 63) * (66 + age * 92));
+        const my = u * spanY * (0.94 + (((mh >>> 14) & 7) - 3.5) * 0.025);
+        const ml = 5 + (((mh >>> 17) & 15) / 15) * 11;
+        const ma = fadeAlpha * (0.48 + (((mh >>> 21) & 7) / 7) * 0.45);
+        ctx.fillStyle = mi % 3 === 0
+          ? `rgba(255, 250, 218, ${ma.toFixed(3)})`
+          : `rgba(255, 178, 56, ${(ma * 0.88).toFixed(3)})`;
+        ctx.beginPath();
+        ctx.moveTo(mx - ml, my);
+        ctx.lineTo(mx, my - 1.1);
+        ctx.lineTo(mx + ml * 0.42, my);
+        ctx.lineTo(mx, my + 1.1);
+        ctx.closePath();
+        ctx.fill();
       }
 
       ctx.restore();
+
+      // 10) REAL directional molten wall-cleave sparks ONLY where the curved arc crosses solid basalt wall seams!
+      if (hasGrid) {
+        const cosA = Math.cos(angle);
+        const sinA = Math.sin(angle);
+        const sparkHits = [];
+        const addHit = (wx, wy, seedSalt) => {
+          if (sparkHits.length >= 9) return;
+          if (wx < camX - 40 || wx > camX + viewW + 40 || wy < camY - 40 || wy > camY + viewH + 40) return;
+          for (let j = 0; j < sparkHits.length; j++) {
+            if (Math.hypot(sparkHits[j].x - wx, sparkHits[j].y - wy) < 18) return;
+          }
+          sparkHits.push({ x: wx, y: wy, s: seedSalt });
+        };
+
+        // Sample actual curved crescent edge in world space for real wall intersections / edge seams
+        for (let k = 0; k <= steps; k++) {
+          const lx = outerPts[k].x - 2;
+          const ly = outerPts[k].y;
+          const wx = hx + lx * cosA - ly * sinA;
+          const wy = hy + lx * sinA + ly * cosA;
+          const inWall = isWallTile(map, Math.floor(wx / ts), Math.floor(wy / ts));
+          if (!inWall) continue;
+          const bx = hx + (lx - 11) * cosA - ly * sinA;
+          const by = hy + (lx - 11) * sinA + ly * cosA;
+          const fx = hx + (lx + 11) * cosA - ly * sinA;
+          const fy = hy + (lx + 11) * sinA + ly * cosA;
+          const entrySeam = !isWallTile(map, Math.floor(bx / ts), Math.floor(by / ts));
+          const exitSeam = !isWallTile(map, Math.floor(fx / ts), Math.floor(fy / ts));
+          if (entrySeam || exitSeam || k % 6 === 0) {
+            addHit(wx, wy, k * 19 + 7);
+          }
+        }
+        // Also check center dash axis for wall-entry / wall-exit seams
+        let prevAxisWall = isWallTile(map, Math.floor(sx / ts), Math.floor(sy / ts));
+        const axisStep = 14;
+        for (let d = axisStep; d <= chainLen; d += axisStep) {
+          const wx = sx + nx * d;
+          const wy = sy + ny * d;
+          const inW = isWallTile(map, Math.floor(wx / ts), Math.floor(wy / ts));
+          if (inW !== prevAxisWall) {
+            addHit(wx, wy, d * 3 + 101);
+            prevAxisWall = inW;
+          }
+        }
+
+        // Draw explosive wider-fan backward-spraying directional needle sparks with varied lengths
+        for (let hi = 0; hi < sparkHits.length; hi++) {
+          const hit = sparkHits[hi];
+          const hh = hash2(chainSeed, hit.s, 0x9b31);
+          ctx.save();
+          ctx.translate(hit.x, hit.y);
+          ctx.rotate(angle);
+
+          // Tight molten slit glow hugging the basalt cut
+          const sg = ctx.createRadialGradient(0, 0, 1, 0, 0, 16 * fadeAlpha + 4);
+          sg.addColorStop(0, `rgba(255, 248, 214, ${(fadeAlpha * 0.84).toFixed(3)})`);
+          sg.addColorStop(0.45, `rgba(240, 152, 42, ${(fadeAlpha * 0.44).toFixed(3)})`);
+          sg.addColorStop(1, 'rgba(218, 92, 22, 0)');
+          ctx.fillStyle = sg;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 10 * fadeAlpha + 3, 18 * fadeAlpha + 4, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          const nSparks = 6 + (hh % 3);
+          for (let sp = 0; sp < nSparks; sp++) {
+            const sh = hash2(hh, sp + Math.floor(time * 22), 0x4e77);
+            const side = (sp & 1) === 0 ? 1 : -1;
+            // Wider varied fan spraying backward-and-outward from sheared stone seam
+            const sAng = Math.PI + side * (0.18 + (((sh & 63) / 63) * 1.12));
+            const lenBase = sp % 3 === 0 ? 18 : 8;
+            const lenSp = (lenBase + (((sh >>> 6) & 15) / 15) * (isBuffed ? 18 : 14)) * (0.50 + 0.50 * activeFade);
+            const d0 = 1.5 + (((sh >>> 10) & 7) * 1.1);
+            const ex = Math.cos(sAng) * (d0 + lenSp);
+            const ey = Math.sin(sAng) * (d0 + lenSp);
+            const bx = Math.cos(sAng) * d0;
+            const by = Math.sin(sAng) * d0;
+            const px = -Math.sin(sAng);
+            const py = Math.cos(sAng);
+            const hw = (sp % 2 === 0 ? 1.7 : 1.05) * (0.5 + 0.5 * activeFade);
+
+            ctx.strokeStyle = `rgba(148, 48, 12, ${(fadeAlpha * 0.72).toFixed(3)})`;
+            ctx.lineWidth = hw * 2.1;
+            ctx.beginPath();
+            ctx.moveTo(bx, by);
+            ctx.lineTo(ex, ey);
+            ctx.stroke();
+
+            ctx.fillStyle = sp % 2 === 0
+              ? `rgba(255, 252, 224, ${(fadeAlpha * 0.98).toFixed(3)})`
+              : `rgba(255, 186, 62, ${(fadeAlpha * 0.94).toFixed(3)})`;
+            ctx.beginPath();
+            ctx.moveTo(bx, by);
+            ctx.lineTo(bx + (ex - bx) * 0.24 + px * hw, by + (ey - by) * 0.24 + py * hw);
+            ctx.lineTo(ex, ey);
+            ctx.lineTo(bx + (ex - bx) * 0.24 - px * hw, by + (ey - by) * 0.24 - py * hw);
+            ctx.closePath();
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+      }
     }
   }
 
@@ -16201,7 +16558,13 @@ function createRenderer(canvas) {
     }
 
     // 8) Player (8 class-distinct silhouettes + reload / dash / Overdrive / ignited dock / laser & blaster refund pulses)
-    if (state.player && !isTitle) {
+    const swordPhaseDashing = Boolean(
+      state.player &&
+      !isTitle &&
+      state.player.classId === 'sword' &&
+      ((state.player.dashTimer || 0) > 0 || (state.phaseTrails && state.phaseTrails.some((pt) => (pt.life || 0) > 0.08)))
+    );
+    if (state.player && !isTitle && !swordPhaseDashing) {
       drawPlayer(state.player, time, state.blades, laserRefundT, blasterRefundT);
     }
 
@@ -16221,6 +16584,11 @@ function createRenderer(canvas) {
 
     // 11.2) ABOVE-WALL Sword Wide Wall-Phasing Slash-Dash Trails (clearly cuts through walls!)
     drawPhaseTrails(state.phaseTrails, map, camX, camY, time);
+
+    // 11.25) Sword Hero rendered crisply on top during Space wall-phasing lunge & aftermath fade
+    if (swordPhaseDashing) {
+      drawPlayer(state.player, time, state.blades, laserRefundT, blasterRefundT);
+    }
 
     // 11.3) ABOVE-WALL Glaive Spinning, Ignited & Returning Razor Blades (recall slices through walls + wall-grind sparks!)
     drawBlades(state.blades, state.player, camX, camY, time, map, glaiveIgnited);
